@@ -77,6 +77,8 @@ void InitializeWebView(HWND hwnd,
 void InitializeMainWebView(HWND hwnd) {
     CreateWebView(hwnd, &g_mainViewController,
                   [](ComPtr<ICoreWebView2>& webView) {
+                      InstallMainNavigationVisibility(webView.Get(),
+                                                      g_mainViewController.Get());
                       InstallTaskInputFocus(webView.Get(), g_mainViewController.Get());
                       InstallTestDomDump(webView.Get(), TaskAsset(g_currentTask));
                       NavigateMainToTask(g_currentTask);

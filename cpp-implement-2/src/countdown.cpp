@@ -83,13 +83,15 @@ const wchar_t* TaskAsset(TaskType task) {
 
 void NavigateMainToTask(TaskType task) {
     g_currentTask = task;
-    if (!g_mainViewController) {
-        return;
-    }
+    if (!g_mainViewController) return;
     ComPtr<ICoreWebView2> webView;
-    if (SUCCEEDED(g_mainViewController->get_CoreWebView2(&webView)) && webView) {
-        const std::wstring url = AppAssetUrl(TaskAsset(task));
-        webView->Navigate(url.c_str());
+    if (FAILED(g_mainViewController->get_CoreWebView2(&webView)) || !webView) return;
+    const std::wstring url = AppAssetUrl(TaskAsset(task));
+
+    // Hide the old page until NavigationCompleted shows the next one.
+    g_mainViewController->put_IsVisible(FALSE);
+    if (FAILED(webView->Navigate(url.c_str()))) {
+        g_mainViewController->put_IsVisible(TRUE);
     }
 }
 

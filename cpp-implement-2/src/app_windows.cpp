@@ -5,6 +5,12 @@ namespace wordlock {
 void ShowMainWindow() {
     StopCountdown();
     if (g_mainWindow && IsWindow(g_mainWindow)) {
+        // Hide the old task before the window becomes visible again. Otherwise
+        // the previous page can flash while the next navigation is starting.
+        if (g_mainViewController) {
+            g_mainViewController->put_IsVisible(FALSE);
+        }
+
         ShowWindow(g_mainWindow, SW_MAXIMIZE);
         BringWindowToForeground(g_mainWindow);
         SyncChromeFreeze();

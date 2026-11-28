@@ -38,6 +38,7 @@ void BroadcastTheme(const std::wstring& theme) {
     for (const WebViewBinding& binding : g_webViewBindings) {
         ComPtr<ICoreWebView2> webView;
         if (SUCCEEDED(binding.controller->get_CoreWebView2(&webView)) && webView) {
+            ConfigureControllerDefaults(binding.controller.Get());
             if (g_mainViewController &&
                 binding.controller.Get() == g_mainViewController.Get()) {
                 BOOL visible = FALSE;

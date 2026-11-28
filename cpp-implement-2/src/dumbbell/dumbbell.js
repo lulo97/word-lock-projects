@@ -150,7 +150,7 @@
     stop();
     renderReps();
     doneEl.classList.remove('hidden');
-    setTimeout(function () { window.app.send('app:exitInfo'); }, 300);
+    setTimeout(function () { window.app.exitTask(); }, 300);
   }
 
   function stop() {
@@ -169,6 +169,7 @@
   async function start() {
     buildProgress();
     renderReps();
+    window.app.reveal();   // the layout is static, no need to wait for camera or model
 
     if (mockMode) {
       gpuInfoEl.textContent = 'GPU: unavailable (mock)';

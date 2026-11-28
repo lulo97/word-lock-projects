@@ -21,6 +21,7 @@
 
     if (!currentWord) {
       wordEl.textContent = 'No words available';
+      window.app.reveal();
       return;
     }
 
@@ -29,7 +30,7 @@
     hiraganaEl.textContent = currentWord.hiragana;
     katakanaEl.textContent = currentWord.katakana;
     romajiEl.textContent = currentWord.romaji;
-    answerEl.focus();
+    window.app.reveal(function () { answerEl.focus(); });
   }
 
   answerEl.addEventListener('input', async function () {

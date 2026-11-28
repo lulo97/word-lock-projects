@@ -209,6 +209,7 @@ extern bool g_settingsNavigationStarted;
 // One-line switch for the finished-task behavior:
 //   false -> keep the main WebView alive and hidden
 //   true  -> destroy it and recreate it for the next task
+// IMPORTANT: the hide mode still have flickering, the kill mode work fine for my eye so the kill mode is used
 constexpr bool kKillMainWebViewOnTaskFinish = true;
 extern int g_mainWebViewGeneration;
 

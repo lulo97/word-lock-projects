@@ -21,6 +21,8 @@
 * { box-sizing: border-box; }
 
 html, body { height: 100%; }
+html { background: var(--c-bg); }
+html[data-loading] body { visibility: hidden; }
 
 body {
   margin: 0;

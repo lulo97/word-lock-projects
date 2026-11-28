@@ -13,6 +13,7 @@
 
     if (!row) {
       window.infoUI.setText('word', 'Word not found');
+      window.app.reveal();
       return;
     }
 
@@ -29,8 +30,15 @@
     });
     window.infoUI.renderExamples('examples', rows, 'en');
 
-    window.speakUI.speak(row.word, 'en', document.getElementById('speak-word'),
-      { userInitiated: false });
+    var icon = document.getElementById('svg_icon');
+    try { if (icon.src) await icon.decode(); } catch (e) {}
+    window.app.reveal();
+
+    // Speak after the first paint, so audio work can't delay it.
+    setTimeout(function () {
+      window.speakUI.speak(row.word, 'en', document.getElementById('speak-word'),
+        { userInitiated: false });
+    }, 200);
   }
 
   window.speakUI.bindSpeakButton('speak-word', function () {
@@ -40,7 +48,7 @@
   window.addEventListener('keydown', function (event) {
     if (event.key === 'Enter') {
       event.preventDefault();
-      window.app.send('app:exitInfo');
+      window.app.exitTask();
     }
   });
 

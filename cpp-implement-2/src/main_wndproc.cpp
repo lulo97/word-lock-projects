@@ -6,12 +6,9 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam) 
     switch (message) {
     case WM_CREATE:
         g_mainWindow = hwnd;
-        g_trayIcon.cbSize = sizeof(g_trayIcon);
-        g_trayIcon.hWnd = hwnd;
-        g_trayIcon.uID = kTrayIconId;
-        g_trayIcon.uFlags = NIF_MESSAGE | NIF_ICON | NIF_TIP;
-        g_trayIcon.uCallbackMessage = kTrayMessage;
-        g_trayIcon.hIcon = LoadAppIcon(16, 16);
+        g_trayIcon.cbSize = sizeof(g_trayIcon); g_trayIcon.hWnd = hwnd;
+        g_trayIcon.uID = kTrayIconId; g_trayIcon.uFlags = NIF_MESSAGE | NIF_ICON | NIF_TIP;
+        g_trayIcon.uCallbackMessage = kTrayMessage; g_trayIcon.hIcon = LoadAppIcon(16, 16);
         wcscpy_s(g_trayIcon.szTip, kTrayTip);
 
         if (!Shell_NotifyIconW(NIM_ADD, &g_trayIcon)) {
@@ -57,6 +54,10 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam) 
         HandleDpiChanged(hwnd, lParam);
         return 0;
 
+    case WM_ERASEBKGND:
+        PaintThemedWindowBackground(hwnd, reinterpret_cast<HDC>(wParam));
+        return TRUE;
+
     case WM_TIMER:
         if (wParam == kChromeFreezeTimerId && g_settings.chromeFreeze && IsWindowVisible(hwnd)) {
             FreezeChromeProcesses();
@@ -84,9 +85,7 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam) 
         Shell_NotifyIconW(NIM_DELETE, &g_trayIcon);
         DestroyMainWebView();
         UnfreezeChromeOnExit();
-        g_mainWindow = nullptr;
-        g_countDownWindow = nullptr;
-        g_ignoreWordsWindow = nullptr;
+        g_mainWindow = nullptr; g_countDownWindow = nullptr; g_ignoreWordsWindow = nullptr;
         PostQuitMessage(0);
         return 0;
 

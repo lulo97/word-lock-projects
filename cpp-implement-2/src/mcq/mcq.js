@@ -16,6 +16,7 @@
 
     if (!currentMcq) {
       questionEl.textContent = 'No questions available';
+      window.app.reveal();
       return;
     }
 
@@ -28,6 +29,7 @@
       button.addEventListener('click', function () { choose(index); });
       optionsEl.appendChild(button);
     });
+    window.app.reveal();
   }
 
   function choose(index) {

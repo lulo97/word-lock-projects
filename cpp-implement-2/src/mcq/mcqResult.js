@@ -26,6 +26,7 @@
 
     if (!mcq) {
       resultEl.textContent = 'Question not found';
+      window.app.reveal();
       return;
     }
 
@@ -37,12 +38,13 @@
     addField('your answer', mcq.answers[selected]);
     addField('correct answer', mcq.answers[mcq.correct_answer_idx]);
     addField('explanation', mcq.explanation);
+    window.app.reveal();
   }
 
   window.addEventListener('keydown', function (event) {
     if (event.key === 'Enter') {
       event.preventDefault();
-      window.app.send('app:exitInfo');
+      window.app.exitTask();
     }
   });
 

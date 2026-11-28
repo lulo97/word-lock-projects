@@ -18,12 +18,13 @@
 
     if (!currentWord) {
       wordEl.textContent = 'No words available';
+      window.app.reveal();
       return;
     }
 
     wordEl.textContent = currentWord.word;
     wordEl.dataset.id = String(currentWord.id);
-    answerEl.focus();
+    window.app.reveal(function () { answerEl.focus(); });
   }
 
   answerEl.addEventListener('input', async function () {

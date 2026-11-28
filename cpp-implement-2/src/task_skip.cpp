@@ -12,8 +12,11 @@ void FinishCurrentTask() {
     AppendTestMessageLog(L"test:task-finish");
 
     // The old task must not be shown again while the next theme is broadcast.
-    // The one-line mode switch chooses hide-only or full teardown.
-    SuspendMainWebViewForTaskChange();
+    // Keeping the controller hidden also covers delayed navigation callbacks
+    // from the page that is being left.
+    if (g_mainViewController) {
+        g_mainViewController->put_IsVisible(FALSE);
+    }
 
     if (g_settings.autoTheme) {
         AdvanceTheme();

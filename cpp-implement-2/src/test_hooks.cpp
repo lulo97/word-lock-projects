@@ -2,10 +2,6 @@
 
 namespace wordlock {
 
-namespace {
-bool g_testDomDumpWritten = false;
-}
-
 bool IsTestDomDumpEnabled() {
     return IsTestModeEnabled() && !GetEnvironmentValue(kTestDomDumpFileEnv).empty();
 }
@@ -15,10 +11,11 @@ void WriteTestDomDump(const std::wstring& contents) {
         return;
     }
 
-    if (g_testDomDumpWritten) {
+    static bool written = false;
+    if (written) {
         return;
     }
-    g_testDomDumpWritten = true;
+    written = true;
 
     const std::filesystem::path path(GetEnvironmentValue(kTestDomDumpFileEnv));
     if (path.has_parent_path()) {
@@ -28,10 +25,6 @@ void WriteTestDomDump(const std::wstring& contents) {
     if (output) {
         output << WideToUtf8(contents);
     }
-}
-
-void ResetTestDomDump() {
-    g_testDomDumpWritten = false;
 }
 
 void AppendTestMessageLog(const std::wstring& type) {

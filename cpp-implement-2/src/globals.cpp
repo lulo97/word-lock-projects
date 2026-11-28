@@ -20,7 +20,6 @@ WebViewEnvironmentState g_webViewEnvironment;
 std::vector<PendingWebViewCreate> g_pendingWebViewCreates;
 bool g_settingsOpenRequested = false;
 bool g_settingsNavigationStarted = false;
-int g_mainWebViewGeneration = 0;
 
 // Held for the lifetime of the winning instance; OS releases it on process exit.
 HANDLE g_singleInstanceMutex = nullptr;
@@ -33,8 +32,6 @@ bool g_mainWebViewInitialized = false;
 bool g_isQuitting = false;
 NOTIFYICONDATAW g_trayIcon{};
 ComPtr<ICoreWebView2Controller> g_mainViewController;
-std::shared_ptr<ComPtr<ICoreWebView2Controller>>
-    g_mainWebViewControllerRequest;
 ComPtr<ICoreWebView2Controller> g_webViewController;
 ComPtr<ICoreWebView2Controller> g_ignoreWordsController;
 

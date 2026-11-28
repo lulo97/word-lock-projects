@@ -82,7 +82,8 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam) 
             DestroyWindow(g_countDownWindow);
         }
         Shell_NotifyIconW(NIM_DELETE, &g_trayIcon);
-        DestroyMainWebView();
+        UnregisterWebViewBinding(g_mainViewController.Get());
+        g_mainViewController.Reset();
         UnfreezeChromeOnExit();
         g_mainWindow = nullptr;
         g_countDownWindow = nullptr;
@@ -93,7 +94,6 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam) 
     default:
         return DefWindowProcW(hwnd, message, wParam, lParam);
     }
-    return 0;
 }
 
 }  // namespace wordlock

@@ -3,14 +3,19 @@
 namespace wordlock {
 
 void InstallTestDomDump(ICoreWebView2* webView, const wchar_t* htmlFile) {
-    if (!IsTestDomDumpEnabled()) return;
+    if (!IsTestDomDumpEnabled()) {
+        return;
+    }
     const std::wstring domHtmlFile(htmlFile != nullptr ? htmlFile : L"");
     const bool settingsDump = wcscmp(htmlFile, L"settings.html") == 0;
     const bool ignoreDump = wcscmp(htmlFile, L"ignoreWords.html") == 0;
     const bool dumbbellDump = wcscmp(htmlFile, L"dumbbell.html") == 0;
     const bool wordDump = wcscmp(htmlFile, L"english.html") == 0 ||
                           wcscmp(htmlFile, L"japanese.html") == 0;
-    if (!settingsDump && !ignoreDump && !dumbbellDump && !wordDump) return;
+    if (!settingsDump && !ignoreDump && !dumbbellDump && !wordDump) {
+        return;
+    }
+
     const std::wstring dumpScript = dumbbellDump
         ? L"JSON.stringify({status:(document.getElementById('status')||{}).innerText,"
           L"overall:(document.getElementById('overall')||{}).innerText,"
@@ -21,6 +26,7 @@ void InstallTestDomDump(ICoreWebView2* webView, const wchar_t* htmlFile) {
                 L"answer:(document.getElementById('answer')||{}).value,"
                 L"feedback:(document.getElementById('feedback')||{}).textContent})"
               : L"document.body ? document.body.innerText : ''";
+
     webView->add_NavigationCompleted(
         Callback<ICoreWebView2NavigationCompletedEventHandler>(
             [dumpScript, domHtmlFile](ICoreWebView2* sender,
@@ -34,6 +40,7 @@ void InstallTestDomDump(ICoreWebView2* webView, const wchar_t* htmlFile) {
                     WriteTestDomDump(L"{\"navigationFailed\":true}");
                     return S_OK;
                 }
+
                 ComPtr<ICoreWebView2> view = sender;
                 const HRESULT hr = view->ExecuteScript(
                     dumpScript.c_str(),
@@ -47,12 +54,16 @@ void InstallTestDomDump(ICoreWebView2* webView, const wchar_t* htmlFile) {
                             }
                             return S_OK;
                         }).Get());
-                if (FAILED(hr)) WriteTestDomDump(L"{\"domScriptStartFailed\":true}");
+                if (FAILED(hr)) {
+                    WriteTestDomDump(L"{\"domScriptStartFailed\":true}");
+                }
                 return S_OK;
             }).Get(),
         nullptr);
 }
-void InitializeWebView(HWND hwnd, const wchar_t* htmlFile,
+
+void InitializeWebView(HWND hwnd,
+                       const wchar_t* htmlFile,
                        ComPtr<ICoreWebView2Controller>* controllerOut) {
     const std::wstring htmlPath = AppAssetUrl(htmlFile);
     const std::wstring htmlFileValue(htmlFile);
@@ -63,36 +74,16 @@ void InitializeWebView(HWND hwnd, const wchar_t* htmlFile,
                       webView->Navigate(htmlPath.c_str());
                   });
 }
-void InitializeMainWebView(HWND hwnd, TaskType task) {
-    const int generation = ++g_mainWebViewGeneration;
-    auto controllerRequest = std::make_shared<ComPtr<ICoreWebView2Controller>>();
-    g_mainWebViewControllerRequest = controllerRequest;
-    CreateWebView(hwnd, controllerRequest.get(),
-                   [generation, task, controllerRequest](ComPtr<ICoreWebView2>& webView) {
-        ComPtr<ICoreWebView2Controller> controller = *controllerRequest;
-        if (generation != g_mainWebViewGeneration || g_isQuitting) {
-            if (controller) {
-                UnregisterWebViewBinding(controller.Get());
-                controller->Close();
-                controllerRequest->Reset();
-            }
-            if (g_mainWebViewControllerRequest == controllerRequest)
-                g_mainWebViewControllerRequest.reset();
-            return;
-        }
-        if (!controller || !webView) {
-            if (g_mainWebViewControllerRequest == controllerRequest)
-                g_mainWebViewControllerRequest.reset();
-            return;
-        }
-        g_mainViewController = controller;
-        g_mainWebViewInitialized = true;
-        if (g_mainWebViewControllerRequest == controllerRequest)
-            g_mainWebViewControllerRequest.reset();
-        InstallMainNavigationVisibility(webView.Get(), controller.Get());
-        InstallTaskInputFocus(webView.Get(), controller.Get());
-        InstallTestDomDump(webView.Get(), TaskAsset(task));
-        NavigateMainToTask(task);
-    });
+
+void InitializeMainWebView(HWND hwnd) {
+    CreateWebView(hwnd, &g_mainViewController,
+                  [](ComPtr<ICoreWebView2>& webView) {
+                      InstallMainNavigationVisibility(webView.Get(),
+                                                      g_mainViewController.Get());
+                      InstallTaskInputFocus(webView.Get(), g_mainViewController.Get());
+                      InstallTestDomDump(webView.Get(), TaskAsset(g_currentTask));
+                      NavigateMainToTask(g_currentTask);
+                  });
 }
+
 }  // namespace wordlock

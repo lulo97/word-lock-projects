@@ -50,9 +50,6 @@ void BroadcastTheme(const std::wstring& theme) {
             RefreshBootScript(webView.Get(), binding.controller.Get(), normalized);
         }
     }
-    if (!g_mainViewController) {
-        AppendTestMessageLog(L"test:main-theme-message:visible:0");
-    }
 }
 
 void SendHostReply(ICoreWebView2* sender,

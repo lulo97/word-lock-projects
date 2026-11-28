@@ -16,6 +16,10 @@ bool g_countDownPositionValid = false;
 std::vector<WebViewBinding> g_webViewBindings;
 std::unordered_map<DWORD, FILETIME> g_heldChromeProcesses;
 bool g_chromeFreezeShutdownDone = false;
+WebViewEnvironmentState g_webViewEnvironment;
+std::vector<PendingWebViewCreate> g_pendingWebViewCreates;
+bool g_settingsOpenRequested = false;
+bool g_settingsNavigationStarted = false;
 
 // Held for the lifetime of the winning instance; OS releases it on process exit.
 HANDLE g_singleInstanceMutex = nullptr;

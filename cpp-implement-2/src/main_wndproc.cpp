@@ -6,7 +6,6 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam) 
     switch (message) {
     case WM_CREATE:
         g_mainWindow = hwnd;
-
         g_trayIcon.cbSize = sizeof(g_trayIcon);
         g_trayIcon.hWnd = hwnd;
         g_trayIcon.uID = kTrayIconId;
@@ -33,8 +32,13 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam) 
         }
 
     case kTestQuitMessage:
+    case kTestOpenSettingsMessage:
         if (IsTestModeEnabled()) {
-            QuitApp();
+            if (message == kTestQuitMessage) {
+                QuitApp();
+            } else {
+                OpenSettingWindow();
+            }
             return 0;
         }
         break;
@@ -90,8 +94,6 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam) 
     default:
         return DefWindowProcW(hwnd, message, wParam, lParam);
     }
-
-    return DefWindowProcW(hwnd, message, wParam, lParam);
 }
 
 }  // namespace wordlock

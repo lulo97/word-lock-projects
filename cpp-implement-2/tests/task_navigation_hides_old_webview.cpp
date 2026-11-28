@@ -2,143 +2,59 @@
 
 #include "app_harness.h"
 
-namespace {
-
-struct WebViewWindowState {
-    int total = 0;
-    int visible = 0;
-};
-
-BOOL CALLBACK CountWebViewWindows(HWND hwnd, LPARAM lParam) {
-    auto* state = reinterpret_cast<WebViewWindowState*>(lParam);
-    wchar_t className[64]{};
-    const int length = GetClassNameW(hwnd, className, _countof(className));
-    if (length > 0 && wcsncmp(className, L"Chrome_WidgetWin_", 17) == 0) {
-        ++state->total;
-        if (IsWindowVisible(hwnd)) {
-            ++state->visible;
-        }
-    }
-    return TRUE;
-}
-
-WebViewWindowState GetWebViewWindowState(HWND mainWindow) {
-    WebViewWindowState state;
-    EnumChildWindows(mainWindow, CountWebViewWindows,
-                     reinterpret_cast<LPARAM>(&state));
-    return state;
-}
-
-bool WaitForWebViewVisible(HWND mainWindow, DWORD timeoutMs) {
-    const auto deadline = std::chrono::steady_clock::now() +
-                          std::chrono::milliseconds(timeoutMs);
-    while (std::chrono::steady_clock::now() < deadline) {
-        if (GetWebViewWindowState(mainWindow).visible > 0) {
-            return true;
-        }
-        std::this_thread::sleep_for(std::chrono::milliseconds(10));
-    }
-    return false;
-}
-
-}  // namespace
-
-TEST_CASE("Task navigation hides the old WebView until the next page loads",
-          "[webview][navigation][runtime]") {
+TEST_CASE("Task transition never reveals the old page with the next theme",
+          "[webview][navigation][theme][runtime]") {
     REQUIRE(std::filesystem::exists(AppExecutablePath()));
 
     TestApp::Options options;
-    options.env = {{L"WORDLOCK_TEST_COUNTDOWN_SECONDS", L"1"}};
+    options.env = {
+        {L"WORDLOCK_TEST_COUNTDOWN_SECONDS", L"1"},
+        {L"WORDLOCK_TEST_AUTO_THEME", L"1"},
+    };
     options.countdownTickMs = 100;
-    options.prefix = L"PomodoroLockNavVisibility";
+    options.prefix = L"PomodoroLockTaskTransitionAtomicity";
     TestApp app(options);
 
     HWND hiddenMain = WaitForWindow(app.mainClass, false, 5000);
     REQUIRE(hiddenMain != nullptr);
+
+    // Test-data task order starts with English and then MCQ.
     REQUIRE(PostMessageW(hiddenMain, wordlock::kTrayMessage, 0, WM_LBUTTONUP));
     REQUIRE(app.WaitForMessage("word:getRandom", 5000));
+    REQUIRE(WaitForFileContains(
+        app.messageLog, "test:main-controller-visible:english.html", 5000));
 
     HWND mainWindow = app.Main();
     REQUIRE(mainWindow != nullptr);
     REQUIRE(IsWindowVisible(mainWindow));
-    REQUIRE(WaitForWebViewVisible(mainWindow, 3000));
 
-    const WebViewWindowState initial = GetWebViewWindowState(mainWindow);
-    INFO("Initial WebView windows: " << initial.total
-                                     << ", visible: " << initial.visible);
-    REQUIRE(initial.total > 0);
-    REQUIRE(initial.visible > 0);
-
-    // WM_CLOSE starts the countdown. The next task page is navigated when the
-    // countdown finishes and the main window comes back.
-    using Clock = std::chrono::steady_clock;
-    const auto closeAt = Clock::now();
-    REQUIRE(PostMessageW(mainWindow, WM_CLOSE, 0, 0));
+    // Finish the English task. The next task gets a different theme because
+    // auto-theme is enabled.
+    SendMessageW(mainWindow, WM_CLOSE, 0, 0);
     REQUIRE(WaitForHiddenWindow(mainWindow, 2000));
-    REQUIRE(!IsWindowVisible(mainWindow));
-    const auto hiddenAt = Clock::now();
+    REQUIRE(app.WaitForMessage("mcq:getRandom", 10000));
+    REQUIRE(WaitForFileContains(
+        app.messageLog, "test:main-controller-visible:mcq.html", 5000));
 
-    const auto deadline = closeAt + std::chrono::seconds(10);
-    bool mainReappeared = false;
-    bool oldWebViewStayedVisible = false;
-    bool nextPageLoaded = false;
-    Clock::time_point mainReappearedAt{};
-    Clock::time_point oldWebViewVisibleAt{};
-    Clock::time_point nextPageLoadedAt{};
-    int visibleSamples = 0;
-    int hiddenSamples = 0;
+    const std::string log = ReadFile(app.messageLog);
+    INFO("Host and test events:\n" << log);
 
-    while (Clock::now() < deadline) {
-        const auto sampleAt = Clock::now();
-        const std::string messages = ReadFile(app.messageLog);
-        if (messages.find("mcq:getRandom") != std::string::npos) {
-            nextPageLoaded = true;
-            nextPageLoadedAt = sampleAt;
-            break;  // The next task's page has requested its content.
-        }
+    const std::size_t taskFinished = log.find("test:task-finish");
+    const std::size_t mcqVisible = log.find("test:main-controller-visible:mcq.html", taskFinished);
+    REQUIRE(taskFinished != std::string::npos);
+    REQUIRE(mcqVisible != std::string::npos);
 
-        const HWND currentMain = app.Main();
-        if (currentMain != nullptr && IsWindowVisible(currentMain)) {
-            if (!mainReappeared) {
-                mainReappeared = true;
-                mainReappearedAt = sampleAt;
-            }
-            const WebViewWindowState state = GetWebViewWindowState(currentMain);
-            if (state.visible > 0) {
-                ++visibleSamples;
-                if (!oldWebViewStayedVisible) {
-                    oldWebViewVisibleAt = sampleAt;
-                }
-                oldWebViewStayedVisible = true;
-            } else {
-                ++hiddenSamples;
-            }
-        }
-        std::this_thread::sleep_for(std::chrono::milliseconds(5));
-    }
+    // A delayed completion from the previous navigation must not make the old
+    // English document visible after the task transition has begun.
+    REQUIRE(log.find("test:main-controller-visible:english.html", taskFinished) ==
+            std::string::npos);
 
-    const auto elapsedMs = [](Clock::time_point from, Clock::time_point to) {
-        return std::chrono::duration_cast<std::chrono::milliseconds>(to - from).count();
-    };
-    std::string mainVisibleDuration = "n/a";
-    if (mainReappeared && nextPageLoaded) {
-        mainVisibleDuration = std::to_string(elapsedMs(mainReappearedAt, nextPageLoadedAt)) + "ms";
-    }
-    std::string oldWebViewDuration = "n/a";
-    if (oldWebViewStayedVisible && nextPageLoaded) {
-        oldWebViewDuration =
-            std::to_string(elapsedMs(oldWebViewVisibleAt, nextPageLoadedAt)) + "ms";
-    }
-    INFO("Host messages: " << ReadFile(app.messageLog));
-    INFO("WM_CLOSE -> main hidden: " << elapsedMs(closeAt, hiddenAt) << "ms");
-    INFO("Main visible -> next page script: " << mainVisibleDuration);
-    INFO("Old WebView visible -> next page script: " << oldWebViewDuration);
-    INFO("Main window reappeared: " << mainReappeared);
-    INFO("Visible samples before next page: " << visibleSamples);
-    INFO("Hidden samples before next page: " << hiddenSamples);
+    // Auto-theme must not be delivered to the old main document while its
+    // controller is still visible. The probe logs the actual controller
+    // visibility at the moment BroadcastTheme sends the message.
+    REQUIRE(log.find("test:theme-broadcast") != std::string::npos);
+    REQUIRE(log.find("test:main-theme-message:visible:1", taskFinished) ==
+            std::string::npos);
 
-    REQUIRE(mainReappeared);
-    REQUIRE(nextPageLoaded);
-    REQUIRE_FALSE(oldWebViewStayedVisible);
     app.Quit();
 }

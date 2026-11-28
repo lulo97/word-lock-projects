@@ -29,12 +29,46 @@ void InstallMainNavigationVisibility(ICoreWebView2* webView,
     webView->add_NavigationCompleted(
         Callback<ICoreWebView2NavigationCompletedEventHandler>(
             [controllerRef, latestNavigationId](
-                ICoreWebView2*, ICoreWebView2NavigationCompletedEventArgs* args) -> HRESULT {
+                ICoreWebView2* sender, ICoreWebView2NavigationCompletedEventArgs* args) -> HRESULT {
+                BOOL success = FALSE;
+                if (args == nullptr || FAILED(args->get_IsSuccess(&success)) || !success) {
+                    // A failed or stale navigation must never reveal the old
+                    // document while the next task is being prepared.
+                    return S_OK;
+                }
+
                 UINT64 id = 0;
                 const bool isLatest =
-                    args && SUCCEEDED(args->get_NavigationId(&id)) &&
-                    id == *latestNavigationId;
+                    SUCCEEDED(args->get_NavigationId(&id)) && id == *latestNavigationId;
                 if (isLatest) {
+                    LPWSTR source = nullptr;
+                    if (sender && SUCCEEDED(sender->get_Source(&source)) && source) {
+                        const std::wstring uri(source);
+                        CoTaskMemFree(source);
+                        const std::size_t slash = uri.find_last_of(L'/');
+                        const std::wstring page =
+                            slash == std::wstring::npos ? uri : uri.substr(slash + 1);
+                        AppendTestMessageLog(L"test:main-controller-visible:" + page);
+                    }
+                    controllerRef->put_IsVisible(TRUE);
+                }
+                return S_OK;
+            }).Get(),
+        nullptr);
+}
+
+void InstallInitialNavigationVisibility(ICoreWebView2* webView,
+                                        ICoreWebView2Controller* controller) {
+    if (!webView || !controller) {
+        return;
+    }
+    ComPtr<ICoreWebView2Controller> controllerRef(controller);
+    webView->add_NavigationCompleted(
+        Callback<ICoreWebView2NavigationCompletedEventHandler>(
+            [controllerRef](ICoreWebView2*,
+                            ICoreWebView2NavigationCompletedEventArgs* args) -> HRESULT {
+                BOOL success = FALSE;
+                if (args && SUCCEEDED(args->get_IsSuccess(&success)) && success) {
                     controllerRef->put_IsVisible(TRUE);
                 }
                 return S_OK;

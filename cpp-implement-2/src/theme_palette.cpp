@@ -33,4 +33,14 @@ ThemePalette GetThemePalette(const std::wstring& theme) {
     return kPalettes[0].palette;
 }
 
+void PaintThemedWindowBackground(HWND hwnd, HDC hdc) {
+    RECT rect{};
+    GetClientRect(hwnd, &rect);
+    HBRUSH brush = CreateSolidBrush(GetThemePalette(g_settings.theme).background);
+    if (brush != nullptr) {
+        FillRect(hdc, &rect, brush);
+        DeleteObject(brush);
+    }
+}
+
 }  // namespace wordlock

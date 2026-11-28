@@ -22,12 +22,13 @@ void ConfigureWebViewPermissions(ICoreWebView2* webView) {
 void ConfigureControllerDefaults(ICoreWebView2Controller* controller) {
     ComPtr<ICoreWebView2Controller2> controller2;
     if (SUCCEEDED(controller->QueryInterface(IID_PPV_ARGS(&controller2))) && controller2) {
-        COREWEBVIEW2_COLOR white{};
-        white.A = 255;
-        white.R = 255;
-        white.G = 255;
-        white.B = 255;
-        controller2->put_DefaultBackgroundColor(white);
+        const ThemePalette palette = GetThemePalette(g_settings.theme);
+        COREWEBVIEW2_COLOR background{};
+        background.A = 255;
+        background.R = GetRValue(palette.background);
+        background.G = GetGValue(palette.background);
+        background.B = GetBValue(palette.background);
+        controller2->put_DefaultBackgroundColor(background);
     }
 }
 

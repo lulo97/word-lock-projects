@@ -88,10 +88,11 @@ void NavigateMainToTask(TaskType task) {
     if (FAILED(g_mainViewController->get_CoreWebView2(&webView)) || !webView) return;
     const std::wstring url = AppAssetUrl(TaskAsset(task));
 
-    // Hide the old page until NavigationCompleted shows the next one.
+    // Hide the old page until NavigationCompleted shows the next one. A failed
+    // Navigate must not restore the previous task's document.
     g_mainViewController->put_IsVisible(FALSE);
     if (FAILED(webView->Navigate(url.c_str()))) {
-        g_mainViewController->put_IsVisible(TRUE);
+        return;
     }
 }
 

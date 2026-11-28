@@ -155,6 +155,21 @@ extern std::vector<WebViewBinding> g_webViewBindings;
 extern std::unordered_map<DWORD, FILETIME> g_heldChromeProcesses;
 extern bool g_chromeFreezeShutdownDone;
 
+// Created once during startup and shared by every WebView controller. Creating
+// the environment lazily inside each window made the first open of that window
+// pay the whole WebView2 runtime initialization cost.
+struct WebViewEnvironmentState {
+    ComPtr<ICoreWebView2Environment> environment;
+    ComPtr<ICoreWebView2Environment2> environment2;
+    std::wstring assetFolder;
+    bool hasVirtualHostMapping = false;
+    bool started = false;
+    bool ready = false;
+    bool failed = false;
+    HRESULT failure = S_OK;
+};
+extern WebViewEnvironmentState g_webViewEnvironment;
+
 // Held for the lifetime of the winning instance; OS releases it on process exit.
 extern HANDLE g_singleInstanceMutex;
 extern HINSTANCE g_hInstance;
@@ -177,6 +192,16 @@ constexpr wchar_t kTestMessageLogFileEnv[] = L"WORDLOCK_TEST_MESSAGE_LOG_FILE";
 constexpr wchar_t kAppUriPrefix[] = L"https://app/";
 
 using WebViewReady = std::function<void(ComPtr<ICoreWebView2>&)>;
+
+struct PendingWebViewCreate {
+    HWND hwnd = nullptr;
+    ComPtr<ICoreWebView2Controller>* controllerOut = nullptr;
+    WebViewReady onReady;
+};
+extern std::vector<PendingWebViewCreate> g_pendingWebViewCreates;
+extern bool g_settingsOpenRequested;
+extern bool g_settingsNavigationStarted;
+
 using NtProcessFn = LONG(NTAPI*)(HANDLE);
 struct ReplyFn {
     std::function<void(const std::wstring&, const std::wstring&)> fn;
@@ -391,15 +416,28 @@ void ConfigureWebViewResources(ICoreWebView2* webView,
                                std::wstring assetFolder, bool hasVirtualHostMapping);
 void InstallWebViewBridge(ICoreWebView2* webView, ICoreWebView2Controller* controller,
                           WebViewReady onReady);
+void InitializeWebViewEnvironment();
+void ReportWebViewError(HWND hwnd, const wchar_t* testDump, const wchar_t* message);
+void RequestWebViewController(HWND hwnd, ComPtr<ICoreWebView2Controller>* controllerOut,
+                              WebViewReady onReady);
+void CreateControllerForWindow(HWND hwnd, ComPtr<ICoreWebView2Controller>* controllerOut,
+                               WebViewReady onReady);
+void DrainPendingWebViewCreates();
 void CreateWebView(HWND hwnd, ComPtr<ICoreWebView2Controller>* controllerOut,
                    WebViewReady onReady);
 void InstallTestDomDump(ICoreWebView2* webView, const wchar_t* htmlFile);
+void PaintThemedWindowBackground(HWND hwnd, HDC hdc);
 void InstallMainNavigationVisibility(ICoreWebView2* webView,
                                      ICoreWebView2Controller* controller);
+void InstallInitialNavigationVisibility(ICoreWebView2* webView,
+                                        ICoreWebView2Controller* controller);
 void InstallTaskInputFocus(ICoreWebView2* webView, ICoreWebView2Controller* controller);
 void InitializeWebView(HWND hwnd,
                        const wchar_t* htmlFile,
                        ComPtr<ICoreWebView2Controller>* controllerOut);
+void PrecreateSettingsWindow();
+void InitializeSettingsWebView(HWND hwnd);
+void RequestSettingsNavigation();
 void InitializeMainWebView(HWND hwnd);
 HRESULT HandleAppWebResourceRequest(
     ComPtr<ICoreWebView2Environment2> environment2,

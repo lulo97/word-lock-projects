@@ -46,6 +46,10 @@ LRESULT CALLBACK IgnoreWordsWndProc(HWND hwnd, UINT message, WPARAM wParam, LPAR
         InitializeWebView(hwnd, L"ignoreWords.html", &g_ignoreWordsController);
         return 0;
 
+    case WM_ERASEBKGND:
+        PaintThemedWindowBackground(hwnd, reinterpret_cast<HDC>(wParam));
+        return TRUE;
+
     case WM_DPICHANGED:
         HandleDpiChanged(hwnd, lParam);
         return 0;

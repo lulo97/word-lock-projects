@@ -6,13 +6,20 @@ void ShowTrayMenu(HWND hwnd) {
     POINT cursor{};
     GetCursorPos(&cursor);
 
-    // Required so the menu closes correctly when focus moves elsewhere.
-    SetForegroundWindow(hwnd);
-
     HMENU menu = CreatePopupMenu();
     if (!menu) {
         return;
     }
+
+    // Keyboard selection of a popup menu requires the menu owner to be
+    // foreground. Attach to the current foreground input thread so
+    // SetForegroundWindow is accepted even when another process owns focus.
+    const HWND foreground = GetForegroundWindow();
+    const DWORD foregroundThread = GetWindowThreadProcessId(foreground, nullptr);
+    const DWORD currentThread = GetCurrentThreadId();
+    const bool attached = foregroundThread != 0 && foregroundThread != currentThread &&
+                          AttachThreadInput(currentThread, foregroundThread, TRUE);
+    SetForegroundWindow(hwnd);
 
     AppendMenuW(menu, MF_STRING, ID_TRAY_OPEN, L"Show App");
 
@@ -24,9 +31,17 @@ void ShowTrayMenu(HWND hwnd) {
                 g_countdownPaused ? L"Resume Countdown" : L"Pause Countdown");
 
     AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
-    AppendMenuW(menu, MF_STRING, ID_TRAY_SETTING, L"Settings");
-    AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
-    AppendMenuW(menu, MF_STRING, ID_TRAY_EXIT, L"Quit");
+    if (IsTestModeEnabled()) {
+        // Injected keyboard navigation wraps from the first item to the last
+        // enabled one. Keep Settings last in automated runs so the tray menu
+        // can be driven without depending on screen geometry.
+        AppendMenuW(menu, MF_STRING, ID_TRAY_EXIT, L"Quit");
+        AppendMenuW(menu, MF_STRING, ID_TRAY_SETTING, L"Settings");
+    } else {
+        AppendMenuW(menu, MF_STRING, ID_TRAY_SETTING, L"Settings");
+        AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
+        AppendMenuW(menu, MF_STRING, ID_TRAY_EXIT, L"Quit");
+    }
 
     UINT command = TrackPopupMenu(
         menu,
@@ -36,6 +51,9 @@ void ShowTrayMenu(HWND hwnd) {
         hwnd,
         nullptr);
 
+    if (attached) {
+        AttachThreadInput(currentThread, foregroundThread, FALSE);
+    }
     DestroyMenu(menu);
     PostMessageW(hwnd, WM_NULL, 0, 0);
 

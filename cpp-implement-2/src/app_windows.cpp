@@ -5,25 +5,26 @@ namespace wordlock {
 void ShowMainWindow() {
     StopCountdown();
     if (g_mainWindow && IsWindow(g_mainWindow)) {
-        // Hide the old task before the window becomes visible again. Otherwise
-        // the previous page can flash while the next navigation is starting.
-        if (g_mainViewController) {
+        const TaskType task = GetNextTaskType();
+
+        if (g_mainWebViewInitialized && g_mainViewController) {
+            // Start the next navigation before exposing the native window. A
+            // stale NavigationCompleted from the previous document can no
+            // longer make the old task visible with the new theme.
             g_mainViewController->put_IsVisible(FALSE);
+            NavigateMainToTask(task);
         }
 
         ShowWindow(g_mainWindow, SW_MAXIMIZE);
         BringWindowToForeground(g_mainWindow);
         SyncChromeFreeze();
 
-        const TaskType task = GetNextTaskType();
-
-        // WebView2 renders reliably only after its parent window has been shown.
+        // The first WebView still needs its parent window to be shown before
+        // controller creation; keep that separate from task navigation.
         if (!g_mainWebViewInitialized) {
             g_mainWebViewInitialized = true;
             g_currentTask = task;
             InitializeMainWebView(g_mainWindow);
-        } else {
-            NavigateMainToTask(task);
         }
     }
 }

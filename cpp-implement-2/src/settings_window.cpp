@@ -2,24 +2,16 @@
 
 namespace wordlock {
 
-void OpenSettingWindow() {
-    // Keep the countdown window visible, but stop its timer while settings are
-    // open. This is independent of a tray pause.
-    PauseCountdownForSettings();
-    if (g_settingWindow && IsWindow(g_settingWindow)) {
-        SendSettingsToSettingsWebView();
-        ShowWindow(g_settingWindow, SW_SHOW);
-        SetForegroundWindow(g_settingWindow);
-        return;
-    }
+namespace {
 
+HWND CreateSettingWindow() {
     UINT dpi = GetDpiForSystem();
     if (dpi == 0) {
         dpi = USER_DEFAULT_SCREEN_DPI;
     }
 
     const std::wstring settingClass = WindowClassForCurrentProcess(kSettingClass);
-    g_settingWindow = CreateWindowExW(
+    return CreateWindowExW(
         0,
         settingClass.c_str(),
         kSettingTitle,
@@ -31,10 +23,35 @@ void OpenSettingWindow() {
         nullptr,
         g_hInstance,
         nullptr);
+}
+
+}  // namespace
+
+void PrecreateSettingsWindow() {
+    // Build the native window and its WebView controller at startup, while the
+    // window stays hidden. Opening Settings then only has to make it visible;
+    // it no longer pays the controller-creation cost on the first click.
+    if (g_settingWindow && IsWindow(g_settingWindow)) {
+        return;
+    }
+    g_settingWindow = CreateSettingWindow();
+}
+
+void OpenSettingWindow() {
+    // Keep the countdown window visible, but stop its timer while settings are
+    // open. This is independent of a tray pause.
+    PauseCountdownForSettings();
+    AppendTestMessageLog(L"test:settings-open-requested");
+    g_settingsOpenRequested = true;
+    if (!g_settingWindow || !IsWindow(g_settingWindow)) {
+        g_settingWindow = CreateSettingWindow();
+    }
 
     if (g_settingWindow) {
+        RequestSettingsNavigation();
+        SendSettingsToSettingsWebView();
         ShowWindow(g_settingWindow, SW_SHOW);
-        UpdateWindow(g_settingWindow);
+        SetForegroundWindow(g_settingWindow);
     } else {
         ResumeCountdownForSettings();
     }
@@ -43,8 +60,12 @@ void OpenSettingWindow() {
 LRESULT CALLBACK SettingWndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam) {
     switch (message) {
     case WM_CREATE:
-        InitializeWebView(hwnd, L"settings.html", &g_webViewController);
+        InitializeSettingsWebView(hwnd);
         return 0;
+
+    case WM_ERASEBKGND:
+        PaintThemedWindowBackground(hwnd, reinterpret_cast<HDC>(wParam));
+        return TRUE;
 
     case WM_DPICHANGED:
         HandleDpiChanged(hwnd, lParam);

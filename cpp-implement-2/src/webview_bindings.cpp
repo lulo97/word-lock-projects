@@ -28,6 +28,7 @@ void UnregisterWebViewBinding(ICoreWebView2Controller* controller) {
 
 void BroadcastTheme(const std::wstring& theme) {
     const std::wstring normalized = NormalizeTheme(theme);
+    AppendTestMessageLog(L"test:theme-broadcast");
     g_countDownTheme = normalized;
     if (g_countDownWindow && IsWindow(g_countDownWindow)) {
         PostMessageW(g_countDownWindow, kThemeChangedMessage, 0, 0);
@@ -37,6 +38,14 @@ void BroadcastTheme(const std::wstring& theme) {
     for (const WebViewBinding& binding : g_webViewBindings) {
         ComPtr<ICoreWebView2> webView;
         if (SUCCEEDED(binding.controller->get_CoreWebView2(&webView)) && webView) {
+            if (g_mainViewController &&
+                binding.controller.Get() == g_mainViewController.Get()) {
+                BOOL visible = FALSE;
+                if (SUCCEEDED(binding.controller->get_IsVisible(&visible))) {
+                    AppendTestMessageLog(visible ? L"test:main-theme-message:visible:1"
+                                                 : L"test:main-theme-message:visible:0");
+                }
+            }
             webView->PostWebMessageAsJson(message.c_str());
             RefreshBootScript(webView.Get(), binding.controller.Get(), normalized);
         }

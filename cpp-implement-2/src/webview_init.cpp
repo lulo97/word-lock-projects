@@ -68,8 +68,9 @@ void InitializeWebView(HWND hwnd,
     const std::wstring htmlPath = AppAssetUrl(htmlFile);
     const std::wstring htmlFileValue(htmlFile);
     CreateWebView(hwnd, controllerOut,
-                  [htmlPath, htmlFileValue](ComPtr<ICoreWebView2>& webView) {
+                  [htmlPath, htmlFileValue, controllerOut](ComPtr<ICoreWebView2>& webView) {
                       InstallTestDomDump(webView.Get(), htmlFileValue.c_str());
+                      InstallInitialNavigationVisibility(webView.Get(), controllerOut->Get());
                       webView->Navigate(htmlPath.c_str());
                   });
 }

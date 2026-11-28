@@ -34,6 +34,11 @@ int Run(HINSTANCE hInstance, int nCmdShow) {
     SyncAutoStartOnStartup();
 
     const bool comInitialized = SUCCEEDED(CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED));
+    // Warm the single WebView2 environment at startup. Idling after launch no
+    // longer leaves the first window's WebView uninitialized.
+    if (comInitialized) {
+        InitializeWebViewEnvironment();
+    }
     if (!IsTestModeEnabled()) {
         StartGpuInfoMonitor();
     }
@@ -61,6 +66,7 @@ int Run(HINSTANCE hInstance, int nCmdShow) {
         return 1;
     }
     CreateCountDownWindow(hInstance, classes.countDown.c_str(), dpi);
+    PrecreateSettingsWindow();
 
     SyncChromeFreeze();
     (void)nCmdShow;

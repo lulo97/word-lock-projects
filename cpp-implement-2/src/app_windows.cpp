@@ -6,25 +6,35 @@ void ShowMainWindow() {
     StopCountdown();
     if (g_mainWindow && IsWindow(g_mainWindow)) {
         const TaskType task = GetNextTaskType();
+        AppendTestMessageLog(
+            std::wstring(L"test:main-task-selected:") +
+            TaskAsset(task));
+        const bool reuseMain = g_mainWebViewInitialized && g_mainViewController;
 
-        if (g_mainWebViewInitialized && g_mainViewController) {
+        if (reuseMain) {
             // Start the next navigation before exposing the native window. A
             // stale NavigationCompleted from the previous document can no
             // longer make the old task visible with the new theme.
             g_mainViewController->put_IsVisible(FALSE);
             NavigateMainToTask(task);
+        } else if (kKillMainWebViewOnTaskFinish) {
+            // Recreate the whole controller before showing the window. The
+            // controller stays hidden until its own navigation succeeds.
+            g_currentTask = task;
+
+            InitializeMainWebView(g_mainWindow, task);
         }
 
         ShowWindow(g_mainWindow, SW_MAXIMIZE);
         BringWindowToForeground(g_mainWindow);
         SyncChromeFreeze();
 
-        // The first WebView still needs its parent window to be shown before
-        // controller creation; keep that separate from task navigation.
-        if (!g_mainWebViewInitialized) {
-            g_mainWebViewInitialized = true;
+        // In hide mode the first WebView still needs its parent window shown
+        // before controller creation.
+        if (!reuseMain && !kKillMainWebViewOnTaskFinish) {
             g_currentTask = task;
-            InitializeMainWebView(g_mainWindow);
+
+            InitializeMainWebView(g_mainWindow, task);
         }
     }
 }

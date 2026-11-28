@@ -26,6 +26,7 @@
 #include <cstdint>
 #include <functional>
 #include <iterator>
+#include <memory>
 #include <stdexcept>
 #include <string>
 #include <unordered_map>
@@ -181,6 +182,9 @@ extern bool g_mainWebViewInitialized;
 extern bool g_isQuitting;
 extern NOTIFYICONDATAW g_trayIcon;
 extern ComPtr<ICoreWebView2Controller> g_mainViewController;
+// Holds the controller output for the currently requested main WebView.
+extern std::shared_ptr<ComPtr<ICoreWebView2Controller>>
+    g_mainWebViewControllerRequest;
 extern ComPtr<ICoreWebView2Controller> g_webViewController;
 extern ComPtr<ICoreWebView2Controller> g_ignoreWordsController;
 
@@ -201,6 +205,12 @@ struct PendingWebViewCreate {
 extern std::vector<PendingWebViewCreate> g_pendingWebViewCreates;
 extern bool g_settingsOpenRequested;
 extern bool g_settingsNavigationStarted;
+
+// One-line switch for the finished-task behavior:
+//   false -> keep the main WebView alive and hidden
+//   true  -> destroy it and recreate it for the next task
+constexpr bool kKillMainWebViewOnTaskFinish = true;
+extern int g_mainWebViewGeneration;
 
 using NtProcessFn = LONG(NTAPI*)(HANDLE);
 struct ReplyFn {
@@ -348,6 +358,7 @@ void OpenSettingWindow();
 LRESULT CALLBACK SettingWndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam);
 bool IsTestDomDumpEnabled();
 void WriteTestDomDump(const std::wstring& contents);
+void ResetTestDomDump();
 void AppendTestMessageLog(const std::wstring& type);
 void ExecuteTestCommand(ICoreWebView2* webView, const wchar_t* htmlFile);
 std::wstring Utf8ToWide(const std::string& text);
@@ -423,6 +434,7 @@ void RequestWebViewController(HWND hwnd, ComPtr<ICoreWebView2Controller>* contro
 void CreateControllerForWindow(HWND hwnd, ComPtr<ICoreWebView2Controller>* controllerOut,
                                WebViewReady onReady);
 void DrainPendingWebViewCreates();
+void CancelPendingWebViewCreatesFor(ComPtr<ICoreWebView2Controller>* controllerOut);
 void CreateWebView(HWND hwnd, ComPtr<ICoreWebView2Controller>* controllerOut,
                    WebViewReady onReady);
 void InstallTestDomDump(ICoreWebView2* webView, const wchar_t* htmlFile);
@@ -438,7 +450,9 @@ void InitializeWebView(HWND hwnd,
 void PrecreateSettingsWindow();
 void InitializeSettingsWebView(HWND hwnd);
 void RequestSettingsNavigation();
-void InitializeMainWebView(HWND hwnd);
+void InitializeMainWebView(HWND hwnd, TaskType task);
+void DestroyMainWebView();
+void SuspendMainWebViewForTaskChange();
 HRESULT HandleAppWebResourceRequest(
     ComPtr<ICoreWebView2Environment2> environment2,
     ComPtr<ICoreWebView2Environment> environmentRef,

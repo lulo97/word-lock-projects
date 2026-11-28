@@ -122,3 +122,10 @@ cpp-implement-2/release/
 cpp-implement-2/pose_landmarker_lite.task
 # The real MediaPipe model is intentionally tracked for the C++ app build.
 !cpp-implement-2/pose_landmarker_heavy.task
+cpp-implement-2/a
+cpp-implement-2/yolo11s-pose.pt
+cpp-implement-2/bug
+cpp-implement-2/yolo11m-pose.pt
+cpp-implement-2/yolo11n-pose.onnx
+cpp-implement-2/src/dumbbell/onnxruntime
+cpp-implement-2/yolo11s-pose.onnx

@@ -20,12 +20,17 @@ New-Item -ItemType Directory -Force -Path $packageDir | Out-Null
 
 # Everything at the top level of build\Release is an app asset or runtime DLL.
 # WebView2 user-data folders are intentionally excluded.
-Get-ChildItem -LiteralPath $source -File | ForEach-Object {
-    Copy-Item -LiteralPath $_.FullName -Destination $packageDir -Force
-}
+Get-ChildItem -LiteralPath $source -File |
+    Where-Object { $_.Name -ne 'mainScreens.html' } |
+    ForEach-Object {
+        Copy-Item -LiteralPath $_.FullName -Destination $packageDir -Force
+    }
 
 Copy-Item -LiteralPath (Join-Path $source 'mediapipe') `
           -Destination (Join-Path $packageDir 'mediapipe') -Recurse -Force
+
+Copy-Item -LiteralPath (Join-Path $source 'onnxruntime') `
+          -Destination (Join-Path $packageDir 'onnxruntime') -Recurse -Force
 
 # MSVC runtime DLLs are bundled so the target PC does not need a C++ redistributable.
 foreach ($dll in @('msvcp140.dll', 'vcruntime140.dll', 'vcruntime140_1.dll')) {
@@ -44,6 +49,16 @@ $required = @(
     'pose_landmarker_heavy.task',
     'mediapipe\vision_bundle.mjs',
     'mediapipe\wasm\vision_wasm_internal.wasm',
+    'yolo-tracker.js',
+    'pose-select.js',
+    'yolo11n-pose.onnx',
+    'yolo11s-pose.onnx',
+    'onnxruntime\ort.wasm.min.js',
+    'onnxruntime\ort.webgpu.min.js',
+    'onnxruntime\ort-wasm-simd-threaded.mjs',
+    'onnxruntime\ort-wasm-simd-threaded.wasm',
+    'onnxruntime\ort-wasm-simd-threaded.jsep.mjs',
+    'onnxruntime\ort-wasm-simd-threaded.jsep.wasm',
     'msvcp140.dll',
     'vcruntime140.dll',
     'vcruntime140_1.dll'
@@ -71,7 +86,8 @@ Requirements:
   Windows asks. Dumbbell pages are served from https://app/, a secure origin.
 
 Do not copy only PomodoroLockCpp.exe: the HTML/CSS/JS, MediaPipe WebAssembly,
-pose_landmarker_heavy.task and DLLs must stay next to the executable.
+pose_landmarker_heavy.task, yolo11s-pose.onnx, the onnxruntime folder and the
+DLLs must stay next to the executable.
 '@
 Set-Content -LiteralPath (Join-Path $packageDir 'README.txt') -Value $readme -Encoding UTF8
 

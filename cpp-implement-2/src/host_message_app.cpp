@@ -6,6 +6,8 @@ void HandleAppMessage(const std::wstring& type, const std::wstring& message,
                       const ReplyFn& reply) {
     if (type == L"countdown:finished") {
         ShowMainWindow();
+    } else if (type == L"gpu:info") {
+        reply(GetGpuInfoJson());
     } else if (type == L"app:exitInfo") {
         FinishCurrentTask();
     } else if (type == L"tts:speak") {

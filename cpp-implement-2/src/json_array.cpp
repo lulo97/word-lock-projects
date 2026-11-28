@@ -6,7 +6,20 @@ bool TryGetStringArrayField(const std::wstring& json,
                             const std::wstring& key,
                             std::vector<std::wstring>& out) {
     const std::wstring needle = L"\"" + key + L"\":";
-    const size_t start = json.find(needle);
+    auto IsKeyStart = [&json](size_t position) {
+        while (position > 0 && (json[position - 1] == L' ' ||
+                                json[position - 1] == L'\t' ||
+                                json[position - 1] == L'\r' ||
+                                json[position - 1] == L'\n')) {
+            --position;
+        }
+        return position == 0 || json[position - 1] == L',' ||
+               json[position - 1] == L'{';
+    };
+    size_t start = json.find(needle);
+    while (start != std::wstring::npos && !IsKeyStart(start)) {
+        start = json.find(needle, start + 1);
+    }
     if (start == std::wstring::npos) {
         return false;
     }

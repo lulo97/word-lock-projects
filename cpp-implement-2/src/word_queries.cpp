@@ -38,22 +38,22 @@ std::wstring GetRandomJapaneseWordJson() {
         "SELECT j.* FROM japanese_word j "
         "LEFT JOIN word_show_progress p ON p.language='japanese' AND p.word_id=j.id";
     if (!ignored.empty()) {
-        sql += " WHERE LOWER(j.kanji) NOT IN (";
+        sql += " WHERE COALESCE(LOWER(j.kanji),'') NOT IN (";
         for (size_t i = 0; i < ignored.size(); ++i) {
             if (i != 0) sql += ",";
             sql += "?";
         }
-        sql += ") AND LOWER(j.hiragana) NOT IN (";
+        sql += ") AND COALESCE(LOWER(j.hiragana),'') NOT IN (";
         for (size_t i = 0; i < ignored.size(); ++i) {
             if (i != 0) sql += ",";
             sql += "?";
         }
-        sql += ") AND LOWER(j.katakana) NOT IN (";
+        sql += ") AND COALESCE(LOWER(j.katakana),'') NOT IN (";
         for (size_t i = 0; i < ignored.size(); ++i) {
             if (i != 0) sql += ",";
             sql += "?";
         }
-        sql += ") AND LOWER(j.romaji) NOT IN (";
+        sql += ") AND COALESCE(LOWER(j.romaji),'') NOT IN (";
         for (size_t i = 0; i < ignored.size(); ++i) {
             if (i != 0) sql += ",";
             sql += "?";

@@ -34,6 +34,9 @@ int Run(HINSTANCE hInstance, int nCmdShow) {
     SyncAutoStartOnStartup();
 
     const bool comInitialized = SUCCEEDED(CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED));
+    if (!IsTestModeEnabled()) {
+        StartGpuInfoMonitor();
+    }
     if (!SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2)) {
         SetProcessDPIAware();
     }
@@ -47,12 +50,14 @@ int Run(HINSTANCE hInstance, int nCmdShow) {
         WindowClassForCurrentProcess(kSettingClass),
         WindowClassForCurrentProcess(kIgnoreClass)};
     if (!RegisterAllWindowClasses(hInstance, classes)) {
+        if (comInitialized) CoUninitialize();
         return 1;
     }
 
     const UINT dpi = SystemDpi();
     HWND hwnd = CreateMainWindow(hInstance, classes.main.c_str(), dpi);
     if (!hwnd) {
+        if (comInitialized) CoUninitialize();
         return 1;
     }
     CreateCountDownWindow(hInstance, classes.countDown.c_str(), dpi);

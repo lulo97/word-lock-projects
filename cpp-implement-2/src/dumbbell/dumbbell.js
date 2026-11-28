@@ -17,6 +17,9 @@
   var videoEl = $('camera');
   var overlayEl = $('overlay');
   var statusEl = $('status');
+  var poseInfoEl = $('pose-info');
+  var gpuInfoEl = $('gpu-info');
+  var vramInfoEl = $('vram-info');
   var doneEl = $('done');
   var overallEl = $('overall');
   var arms = { left: new RepCounter(TARGET_REPS), right: new RepCounter(TARGET_REPS) };
@@ -27,6 +30,31 @@
   var testPaused = false;
   var mockMode = window.__WORDLOCK_DUMBBELL_MOCK__ === true ||
       window.location.search.indexOf('mock=1') !== -1;
+  var gpuInfoTimer = null;
+
+  function updateGpuInfo() {
+    if (!window.app || !window.app.call) return;
+    window.app.call('gpu:info').then(function (info) {
+      if (finished) return;
+      if (!info || !info.available) {
+        gpuInfoEl.textContent = 'GPU: unavailable';
+        vramInfoEl.textContent = 'VRAM: unavailable';
+        return;
+      }
+      gpuInfoEl.textContent = 'GPU: ' + (info.name || 'unknown GPU');
+      if (typeof info.usedMb === 'number' && typeof info.totalMb === 'number') {
+        vramInfoEl.textContent = 'VRAM: ' + info.usedMb.toFixed(0) + ' / ' +
+            info.totalMb.toFixed(0) + ' MB';
+      } else if (typeof info.totalMb === 'number') {
+        vramInfoEl.textContent = 'VRAM: ' + info.totalMb.toFixed(0) + ' MB';
+      } else {
+        vramInfoEl.textContent = 'VRAM: unavailable';
+      }
+    }).catch(function () {
+      gpuInfoEl.textContent = 'GPU: unavailable';
+      vramInfoEl.textContent = 'VRAM: unavailable';
+    });
+  }
 
   function installMockVideo() {
     Object.defineProperty(videoEl, 'videoWidth', {
@@ -68,14 +96,21 @@
   }
 
   var lastVideoTime = -1;
+  var busy = false;
   function poseLoop() {
     if (finished) return;
 
-    if (!testPaused && pose && videoEl.readyState >= 2 &&
+    if (!testPaused && pose && !busy && videoEl.readyState >= 2 &&
         videoEl.currentTime !== lastVideoTime) {
       lastVideoTime = videoEl.currentTime;
+      busy = true;
       var now = performance.now();
-      processPose(pose.detect(videoEl, now), now);
+      Promise.resolve(pose.detect(videoEl, now))
+        .then(function (result) {
+          if (!finished && pose) processPose(result, now);
+        })
+        .catch(function (error) { console.error(error); })
+        .then(function () { busy = false; });
     }
     requestAnimationFrame(poseLoop);
   }
@@ -112,7 +147,7 @@
   }
 
   function complete() {
-    finished = true;
+    stop();
     renderReps();
     doneEl.classList.remove('hidden');
     setTimeout(function () { window.app.send('app:exitInfo'); }, 300);
@@ -120,6 +155,10 @@
 
   function stop() {
     finished = true;
+    if (gpuInfoTimer) {
+      clearInterval(gpuInfoTimer);
+      gpuInfoTimer = null;
+    }
     if (pose) pose.close();
     pose = null;
     if (stream) stream.getTracks().forEach(function (track) { track.stop(); });
@@ -132,10 +171,15 @@
     renderReps();
 
     if (mockMode) {
+      gpuInfoEl.textContent = 'GPU: unavailable (mock)';
+      vramInfoEl.textContent = 'VRAM: unavailable (mock)';
       installMockVideo();
     } else {
+      updateGpuInfo();
+      gpuInfoTimer = setInterval(updateGpuInfo, 2000);
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         statusEl.textContent = 'Camera error: mediaDevices unavailable';
+        poseInfoEl.textContent = 'Pose: unavailable';
         return;
       }
 
@@ -150,6 +194,7 @@
         await videoEl.play();
       } catch (error) {
         statusEl.textContent = 'Camera error: ' + error.message;
+        poseInfoEl.textContent = 'Pose: unavailable';
         return;
       }
     }
@@ -166,8 +211,15 @@
       }
     } catch (error) {
       statusEl.textContent = 'Pose model error: ' + error.message;
+      poseInfoEl.textContent = 'Pose: unavailable';
       return;
     }
+
+    var poseDetails = [];
+    if (pose.model) poseDetails.push('model: ' + pose.model);
+    if (pose.device) poseDetails.push('device: ' + pose.device);
+    poseInfoEl.textContent = 'Pose: ' +
+        (poseDetails.length ? poseDetails.join(' · ') : 'ready');
 
     statusEl.textContent = 'Pose tracker ready';
     requestAnimationFrame(poseLoop);

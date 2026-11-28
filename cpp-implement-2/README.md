@@ -47,8 +47,14 @@ automatically.
 - **Multiple choice:** choose an option once; the result screen compares the selected index
   with `correct_answer_idx`.
 - **Dumbbell:** each arm needs 10 confirmed reps (20 total); completion shows `Training done`
-  and exits after 300 ms. MediaPipe assets are used when installed; otherwise the tracker
-  still exposes `window.__dumbbellTest.feedPose(left, right, null, now)` for synthetic poses.
+  and exits after 300 ms. The default backend is YOLO11-Pose on ONNX Runtime WebGPU, with a
+  WASM/CPU fallback; the status area shows the model file, active device, GPU name, and live
+  VRAM usage (summed across the app's process tree via PDH, so WebView2 GPU-process memory is
+  included). WebView2 is launched with `--force_high_performance_gpu`, and ORT requests a
+  high-performance WebGPU adapter, so a discrete GPU such as an RTX 4050 is preferred over the
+  integrated one. Switch `BACKEND` in `pose-select.js` to `'mediapipe'` to use MediaPipe instead.
+  The tracker still exposes `window.__dumbbellTest.feedPose(left, right, null, now)` for
+  synthetic poses.
 - **Enter** on any info/result screen exits to the countdown, advancing the theme first when
   `autoTheme` is enabled.
 - English and Japanese info screens show the word's most common part of speech

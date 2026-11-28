@@ -1,0 +1,207 @@
+// YOLO11-Pose via onnxruntime-web (WebGPU, with a WASM/CPU fallback).
+(function () {
+  'use strict';
+
+  var MODEL_PATH = 'yolo11s-pose.onnx';
+  // Keep these absolute: ORT 1.20.1 dynamically imports the WASM glue module,
+  // and a bare specifier like "onnxruntime/ort-wasm-simd-threaded.mjs" cannot
+  // be resolved by the browser without an import map.
+  var ORT_SCRIPT = new URL('onnxruntime/ort.webgpu.min.js', document.baseURI).href;
+  var ORT_WASM_DIR = new URL('onnxruntime/', document.baseURI).href;
+  var IMG_SIZE = 480;        // must match the export imgsz
+  var CONF_PERSON = 0.3;
+  var CONF_KP = 0.4;
+  var MIN_CUTOFF = 1.0;      // lower = smoother drawing
+  var BETA = 0.02;           // higher = less lag when moving fast
+  var ARMS = { left: [5, 7, 9], right: [6, 8, 10] };
+
+  function OneEuro() { this.x = null; this.dx = null; this.t = null; }
+  function alpha(cutoff, dt) { return 1 / (1 + (1 / (2 * Math.PI * cutoff)) / dt); }
+  OneEuro.prototype.filter = function (p, t) {
+    if (this.x === null) {
+      this.x = [p[0], p[1]]; this.dx = [0, 0]; this.t = t;
+      return this.x.slice();
+    }
+    var dt = Math.max(t - this.t, 1e-3);
+    this.t = t;
+    var ad = alpha(1.0, dt);
+    this.dx = [
+      ad * ((p[0] - this.x[0]) / dt) + (1 - ad) * this.dx[0],
+      ad * ((p[1] - this.x[1]) / dt) + (1 - ad) * this.dx[1]
+    ];
+    var a = alpha(MIN_CUTOFF + BETA * Math.hypot(this.dx[0], this.dx[1]), dt);
+    this.x = [a * p[0] + (1 - a) * this.x[0], a * p[1] + (1 - a) * this.x[1]];
+    return this.x.slice();
+  };
+
+  function loadScript(src) {
+    return new Promise(function (resolve, reject) {
+      var s = document.createElement('script');
+      s.src = src;
+      s.onload = resolve;
+      s.onerror = function () { reject(new Error('Cannot load ' + src)); };
+      document.head.appendChild(s);
+    });
+  }
+
+  async function createYoloTracker() {
+    var head = null;
+    try { head = await fetch(MODEL_PATH, { method: 'HEAD' }); } catch (e) { head = null; }
+    if (!head || !head.ok) {
+      throw new Error('YOLO model is not installed: ' + MODEL_PATH);
+    }
+
+    if (!window.ort) await loadScript(ORT_SCRIPT);
+    ort.env.wasm.wasmPaths = ORT_WASM_DIR;
+    ort.env.wasm.numThreads = Math.min(4, navigator.hardwareConcurrency || 1);
+    if (ort.env.webgpu) ort.env.webgpu.powerPreference = 'high-performance';
+
+    var session;
+    var device;
+    try {
+      session = await ort.InferenceSession.create(MODEL_PATH, {
+        executionProviders: ['webgpu'],
+        graphOptimizationLevel: 'all'
+      });
+      var adapterName = '';
+      try {
+        var adapter = ort.env.webgpu && ort.env.webgpu.adapter;
+        if (adapter) {
+          var info = adapter.info ||
+              (adapter.requestAdapterInfo ? await adapter.requestAdapterInfo() : null);
+          adapterName = (info && (info.description || info.device)) || '';
+        }
+      } catch (infoError) { adapterName = ''; }
+      device = adapterName ? 'GPU (' + adapterName + ')' : 'GPU';
+      console.log('YOLO running on WebGPU');
+    } catch (gpuError) {
+      console.warn('WebGPU failed, using CPU:', gpuError);
+      session = await ort.InferenceSession.create(MODEL_PATH, {
+        executionProviders: ['wasm'],
+        graphOptimizationLevel: 'all'
+      });
+      device = 'CPU';
+      console.log('YOLO running on CPU (wasm)');
+    }
+    var inputName = session.inputNames[0];
+    var outputName = session.outputNames[0];
+
+    var canvas = document.createElement('canvas');
+    canvas.width = canvas.height = IMG_SIZE;
+    var ctx = canvas.getContext('2d', { willReadFrequently: true });
+    var area = IMG_SIZE * IMG_SIZE;
+    var input = new Float32Array(3 * area);
+    var filters = {
+      left: [new OneEuro(), new OneEuro(), new OneEuro()],
+      right: [new OneEuro(), new OneEuro(), new OneEuro()]
+    };
+    var closed = false;
+    var runQueue = Promise.resolve();
+
+    // Serialize inference so close() never releases a session mid-run.
+    function runInference(feeds) {
+      var pending = runQueue.then(function () {
+        if (closed) return null;
+        return session.run(feeds);
+      });
+      runQueue = pending.catch(function () {});
+      return pending;
+    }
+
+    // Warm-up so the first real frame is not slow.
+    await runInference({
+      [inputName]: new ort.Tensor('float32', new Float32Array(3 * area), [1, 3, IMG_SIZE, IMG_SIZE])
+    });
+
+    function resetFilters(side) {
+      filters[side] = [new OneEuro(), new OneEuro(), new OneEuro()];
+    }
+
+    async function detect(videoEl, nowMs) {
+      var out = { left: null, right: null };
+      var vw = videoEl.videoWidth, vh = videoEl.videoHeight;
+      if (closed || !vw || !vh) return out;
+
+      // Letterbox the video into IMG_SIZE x IMG_SIZE.
+      var scale = Math.min(IMG_SIZE / vw, IMG_SIZE / vh);
+      var dw = Math.round(vw * scale), dh = Math.round(vh * scale);
+      var padX = Math.floor((IMG_SIZE - dw) / 2);
+      var padY = Math.floor((IMG_SIZE - dh) / 2);
+      ctx.fillStyle = 'rgb(114,114,114)';
+      ctx.fillRect(0, 0, IMG_SIZE, IMG_SIZE);
+      ctx.drawImage(videoEl, padX, padY, dw, dh);
+      var rgba = ctx.getImageData(0, 0, IMG_SIZE, IMG_SIZE).data;
+      for (var i = 0; i < area; i++) {
+        input[i] = rgba[i * 4] / 255;
+        input[area + i] = rgba[i * 4 + 1] / 255;
+        input[2 * area + i] = rgba[i * 4 + 2] / 255;
+      }
+
+      var results = await runInference({
+        [inputName]: new ort.Tensor('float32', input, [1, 3, IMG_SIZE, IMG_SIZE])
+      });
+      if (!results || closed) return out;
+
+      // Output layout: [1, 56, N] -> 4 box, 1 conf, 17 * (x, y, conf)
+      var tensor = results[outputName];
+      var data = tensor.data;
+      var N = tensor.dims[2];
+
+      var best = -1, bestArea = 0;
+      for (var n = 0; n < N; n++) {
+        if (data[4 * N + n] < CONF_PERSON) continue;
+        var a = data[2 * N + n] * data[3 * N + n];
+        if (a > bestArea) { bestArea = a; best = n; }
+      }
+      if (best < 0) {
+        resetFilters('left'); resetFilters('right');
+        return out;
+      }
+
+      var kp = [];
+      for (var k = 0; k < 17; k++) {
+        kp.push({
+          x: (data[(5 + 3 * k) * N + best] - padX) / scale,   // video pixels
+          y: (data[(6 + 3 * k) * N + best] - padY) / scale,
+          c: data[(7 + 3 * k) * N + best]
+        });
+      }
+
+      // Left/right sanity check on the raw frame (same as the Python version).
+      var map = { left: ARMS.left, right: ARMS.right };
+      if (kp[5].c > CONF_KP && kp[6].c > CONF_KP && kp[5].x < kp[6].x) {
+        map = { left: ARMS.right, right: ARMS.left };
+      }
+
+      var t = nowMs / 1000;
+      ['left', 'right'].forEach(function (side) {
+        var pts = map[side].map(function (j) { return kp[j]; });
+        if (!pts.every(function (p) { return p.c > CONF_KP; })) {
+          resetFilters(side);
+          return;
+        }
+        var angle = window.DumbbellPose.calculateAngle(pts[0], pts[1], pts[2]);
+        var smooth = pts.map(function (p, idx) {
+          var s = filters[side][idx].filter([p.x, p.y], t);
+          return { x: s[0] / vw, y: s[1] / vh };   // normalized, like MediaPipe
+        });
+        out[side] = { angle: angle, points: smooth };
+      });
+      return out;
+    }
+
+    return {
+      model: MODEL_PATH,
+      device: device,
+      detect: detect,
+      close: function () {
+        closed = true;
+        return runQueue.then(function () {
+          try { session.release(); } catch (e) { /* already gone */ }
+        }).catch(function () {});
+      }
+    };
+  }
+
+  window.DumbbellPose.createYoloTracker = createYoloTracker;
+})();

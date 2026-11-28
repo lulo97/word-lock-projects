@@ -23,6 +23,8 @@ target_compile_definitions(wordlock_core PUBLIC UNICODE _UNICODE)
 target_include_directories(wordlock_core PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src")
 target_link_libraries(wordlock_core PUBLIC
     shell32.lib
+    dxgi.lib
+    pdh.lib
     winhttp.lib
     unofficial::sqlite3::sqlite3
     unofficial::webview2::webview2
@@ -66,9 +68,19 @@ foreach(asset mcq.html mcqResult.html mcq.js mcqResult.js)
     copy_webview_asset("${CMAKE_CURRENT_SOURCE_DIR}/src/mcq/${asset}" "${asset}")
 endforeach()
 
-foreach(asset dumbbell.html rep-counter.js overlay.js pose-tracker.js dumbbell.js)
+foreach(asset dumbbell.html rep-counter.js overlay.js pose-tracker.js
+                 yolo-tracker.js pose-select.js dumbbell.js)
     copy_webview_asset("${CMAKE_CURRENT_SOURCE_DIR}/src/dumbbell/${asset}" "${asset}")
 endforeach()
+
+foreach(model yolo11n-pose.onnx yolo11s-pose.onnx)
+    copy_webview_asset("${CMAKE_CURRENT_SOURCE_DIR}/${model}" "${model}")
+endforeach()
+add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+            "${CMAKE_CURRENT_SOURCE_DIR}/src/dumbbell/onnxruntime"
+            "$<TARGET_FILE_DIR:${PROJECT_NAME}>/onnxruntime"
+)
 
 copy_webview_asset("${CMAKE_CURRENT_SOURCE_DIR}/pose_landmarker_heavy.task"
                    "pose_landmarker_heavy.task")

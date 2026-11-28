@@ -9,6 +9,7 @@
 #include <wrl.h>
 #include <wrl/client.h>
 #include <WebView2.h>
+#include <WebView2EnvironmentOptions.h>
 #include <sqlite3.h>
 
 #include "app_messages.h"
@@ -251,6 +252,9 @@ void SeedTestData();
 void RecordWordShow(const std::string& language, int wordId);
 std::wstring GetWordProgressJson();
 std::wstring GetDatabaseInfoJson();
+void StartGpuInfoMonitor();
+std::wstring GetGpuInfoJson();
+double QueryProcessTreeVramMb();
 int ScaleForDpi(int value, UINT dpi);
 void HandleDpiChanged(HWND hwnd, LPARAM lParam);
 bool EnvFlagEnabled(const wchar_t* name);
@@ -281,8 +285,6 @@ bool TryGetNumberField(const std::wstring& json, const std::wstring& key, double
 bool TryGetBoolField(const std::wstring& json,
                      const std::wstring& key,
                      bool defaultValue = false);
-std::string BuildMainHtml();
-void UpdateMainContent();
 LRESULT CALLBACK WndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam);
 const std::vector<std::wstring>& ThemeIds();
 int NormalizeCountdownSeconds(double value);

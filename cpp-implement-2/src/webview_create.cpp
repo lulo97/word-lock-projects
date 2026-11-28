@@ -4,8 +4,17 @@ namespace wordlock {
 
 void CreateWebView(HWND hwnd, ComPtr<ICoreWebView2Controller>* controllerOut,
                    WebViewReady onReady) {
+    // Force the discrete GPU in the real app. Test harnesses inject keystrokes
+    // via HWND messages, which this Chromium flag makes unreliable.
+    ComPtr<ICoreWebView2EnvironmentOptions> options;
+    if (!IsTestModeEnabled()) {
+        auto requested = Microsoft::WRL::Make<CoreWebView2EnvironmentOptions>();
+        requested->put_AdditionalBrowserArguments(L"--force_high_performance_gpu");
+        options = requested;
+    }
+
     HRESULT hr = CreateCoreWebView2EnvironmentWithOptions(
-        nullptr, nullptr, nullptr,
+        nullptr, nullptr, options.Get(),
         Callback<ICoreWebView2CreateCoreWebView2EnvironmentCompletedHandler>(
             [hwnd, controllerOut, onReady](HRESULT result,
                                            ICoreWebView2Environment* environment) -> HRESULT {

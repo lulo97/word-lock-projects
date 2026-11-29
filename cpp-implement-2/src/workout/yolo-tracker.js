@@ -1,4 +1,6 @@
-// YOLO11-Pose via onnxruntime-web (WebGPU, with a WASM/CPU fallback).
+// Shared YOLO11-Pose engine for workout tasks (dumbbell and squat).
+// Runs via onnxruntime-web (WebGPU, with a WASM/CPU fallback).
+// Exposes all 17 keypoints plus the arm-angle results on window.WorkoutPose.
 (function () {
   'use strict';
 
@@ -118,7 +120,7 @@
     }
 
     async function detect(videoEl, nowMs) {
-      var out = { left: null, right: null };
+      var out = { left: null, right: null, keypoints: null };
       var vw = videoEl.videoWidth, vh = videoEl.videoHeight;
       if (closed || !vw || !vh) return out;
 
@@ -167,6 +169,16 @@
         });
       }
 
+      // Expose all 17 YOLO keypoints.
+      // Coordinates are normalized to the original video dimensions.
+      out.keypoints = kp.map(function (p) {
+        return {
+          x: p.x / vw,
+          y: p.y / vh,
+          c: p.c
+        };
+      });
+
       // Left/right sanity check on the raw frame (same as the Python version).
       var map = { left: ARMS.left, right: ARMS.right };
       if (kp[5].c > CONF_KP && kp[6].c > CONF_KP && kp[5].x < kp[6].x) {
@@ -180,7 +192,7 @@
           resetFilters(side);
           return;
         }
-        var angle = window.DumbbellPose.calculateAngle(pts[0], pts[1], pts[2]);
+        var angle = window.WorkoutPose.calculateAngle(pts[0], pts[1], pts[2]);
         var smooth = pts.map(function (p, idx) {
           var s = filters[side][idx].filter([p.x, p.y], t);
           return { x: s[0] / vw, y: s[1] / vh };   // normalized, like MediaPipe
@@ -203,5 +215,5 @@
     };
   }
 
-  window.DumbbellPose.createYoloTracker = createYoloTracker;
+  window.WorkoutPose.createYoloTracker = createYoloTracker;
 })();

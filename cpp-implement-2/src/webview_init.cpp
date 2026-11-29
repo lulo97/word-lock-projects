@@ -8,10 +8,12 @@ void InstallTestDomDump(ICoreWebView2* webView, const wchar_t* htmlFile) {
     const bool settingsDump = wcscmp(htmlFile, kSettingsHtml) == 0;
     const bool ignoreDump = wcscmp(htmlFile, kIgnoreWordsHtml) == 0;
     const bool dumbbellDump = wcscmp(htmlFile, kDumbbellHtml) == 0;
+    const bool squatDump = wcscmp(htmlFile, kSquatHtml) == 0;
     const bool alphabetDump = wcscmp(htmlFile, kAlphabetHtml) == 0;
     const bool wordDump = wcscmp(htmlFile, kEnglishHtml) == 0 ||
                           wcscmp(htmlFile, kJapaneseHtml) == 0;
-    if (!settingsDump && !ignoreDump && !dumbbellDump && !alphabetDump && !wordDump) return;
+    if (!settingsDump && !ignoreDump && !dumbbellDump && !squatDump &&
+        !alphabetDump && !wordDump) return;
     const std::wstring dumpScript = alphabetDump
         ? L"JSON.stringify({romaji:(document.getElementById('romaji')||{}).textContent,"
           L"example:(document.getElementById('example')||{}).textContent,"
@@ -21,6 +23,12 @@ void InstallTestDomDump(ICoreWebView2* webView, const wchar_t* htmlFile) {
         ? L"JSON.stringify({status:(document.getElementById('status')||{}).innerText,"
           L"overall:(document.getElementById('overall')||{}).innerText,"
           L"mock:window.__dumbbellMock||null})"
+        : squatDump
+        ? L"JSON.stringify({status:(document.getElementById('status')||{}).innerText,"
+          L"reps:(document.getElementById('squat-reps')||{}).innerText,"
+          L"stage:(document.getElementById('squat-stage')||{}).innerText,"
+          L"movement:(document.getElementById('squat-movement')||{}).innerText,"
+          L"pose:(document.getElementById('pose-info')||{}).innerText})"
         : wordDump
               ? L"JSON.stringify({word:(document.getElementById('word')||{}).textContent,"
                 L"id:(document.getElementById('word')||{}).dataset.id,"

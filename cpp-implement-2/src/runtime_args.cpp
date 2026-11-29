@@ -33,6 +33,10 @@ bool WantsTestDumbbellOpen() {
     return HasTestArg(kTestOpenDumbbellArg);
 }
 
+bool WantsTestSquatOpen() {
+    return HasTestArg(kTestOpenSquatArg);
+}
+
 bool WantsTestEnglishOpen() {
     return HasTestArg(kTestOpenEnglishArg);
 }

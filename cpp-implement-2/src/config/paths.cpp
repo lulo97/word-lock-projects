@@ -13,6 +13,7 @@ const char kInMemoryDatabase[] = ":memory:";
 const wchar_t kSettingsHtml[] = L"settings.html";
 const wchar_t kIgnoreWordsHtml[] = L"ignoreWords.html";
 const wchar_t kDumbbellHtml[] = L"dumbbell.html";
+const wchar_t kSquatHtml[] = L"squat.html";
 const wchar_t kAlphabetHtml[] = L"alphabet.html";
 const wchar_t kEnglishHtml[] = L"english.html";
 const wchar_t kJapaneseHtml[] = L"japanese.html";

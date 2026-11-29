@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en" data-loading>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Squat Workout</title>
+  <link rel="stylesheet" href="ui.css">
+  <link rel="stylesheet" href="themes.css">
+</head>
+<body>
+  <main class="flex h-full w-full">
+    <section class="ui-stage relative flex h-full w-[70%] items-center justify-center overflow-hidden">
+      <video id="camera" autoplay playsinline muted class="mirror h-full w-full object-cover"></video>
+      <canvas id="overlay" class="mirror pointer-events-none absolute inset-0 h-full w-full"></canvas>
+    </section>
+
+    <aside class="ui-aside flex h-full w-[30%] min-w-0 flex-col gap-3 overflow-y-auto p-4">
+      <h1 class="ui-title">Squat workout</h1>
+      <p id="squat-reps" class="ui-chip self-start">0 / 10</p>
+
+      <section id="squat-panel" class="ui-panel">
+        <div class="flex items-baseline justify-between">
+          <b>Squat progress</b>
+          <span id="squat-count" class="text-2xl font-bold">0 / 10</span>
+        </div>
+        <div id="squat-bar" class="mt-2 flex gap-0.5"></div>
+        <p id="squat-stage" class="ui-hint mt-2">Stage: calibrating</p>
+      </section>
+
+      <section class="ui-panel">
+        <b>Pose information</b>
+        <p id="squat-anchor" class="ui-hint mt-2">Tracking: ...</p>
+        <p id="squat-movement" class="ui-hint mt-2">Movement: ...</p>
+      </section>
+
+      <p id="status" class="ui-hint truncate">Starting YOLO...</p>
+      <p id="pose-info" class="ui-hint truncate">Model: loading...</p>
+      <p id="done" class="ui-done hidden">Workout completed!</p>
+    </aside>
+  </main>
+
+  <!-- Shared workout engine first, then squat-specific scripts. -->
+  <!-- MediaPipe pose-tracker.js / pose-select.js are not needed here. -->
+  <script src="workout/workout-pose.js"></script>
+  <script src="workout/yolo-tracker.js"></script>
+  <script src="squat/squat-counter.js"></script>
+  <script src="squat/squat.js"></script>
+</body>
+</html>

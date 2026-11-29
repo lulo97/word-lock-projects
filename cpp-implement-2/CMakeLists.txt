@@ -74,9 +74,28 @@ foreach(asset mcq.html mcqResult.html mcq.js mcqResult.js)
     copy_webview_asset("${CMAKE_CURRENT_SOURCE_DIR}/src/mcq/${asset}" "${asset}")
 endforeach()
 
-foreach(asset dumbbell.html rep-counter.js overlay.js pose-tracker.js
-                 yolo-tracker.js pose-select.js dumbbell.js)
-    copy_webview_asset("${CMAKE_CURRENT_SOURCE_DIR}/src/dumbbell/${asset}" "${asset}")
+# Both workout screens share the YOLO engine and its ONNX Runtime assets.
+# Scripts are deployed into per-task folders; the HTML pages stay at the asset
+# root so their relative model/asset URLs keep resolving correctly.
+add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E make_directory
+            "$<TARGET_FILE_DIR:${PROJECT_NAME}>/workout"
+            "$<TARGET_FILE_DIR:${PROJECT_NAME}>/dumbbell"
+            "$<TARGET_FILE_DIR:${PROJECT_NAME}>/squat"
+)
+
+foreach(asset workout-pose.js yolo-tracker.js)
+    copy_webview_asset("${CMAKE_CURRENT_SOURCE_DIR}/src/workout/${asset}" "workout/${asset}")
+endforeach()
+
+copy_webview_asset("${CMAKE_CURRENT_SOURCE_DIR}/src/dumbbell/dumbbell.html" "dumbbell.html")
+foreach(asset rep-counter.js overlay.js pose-tracker.js pose-select.js dumbbell.js)
+    copy_webview_asset("${CMAKE_CURRENT_SOURCE_DIR}/src/dumbbell/${asset}" "dumbbell/${asset}")
+endforeach()
+
+copy_webview_asset("${CMAKE_CURRENT_SOURCE_DIR}/src/squat/squat.html" "squat.html")
+foreach(asset squat-counter.js squat.js)
+    copy_webview_asset("${CMAKE_CURRENT_SOURCE_DIR}/src/squat/${asset}" "squat/${asset}")
 endforeach()
 
 foreach(model yolo11n-pose.onnx yolo11s-pose.onnx)
@@ -84,7 +103,7 @@ foreach(model yolo11n-pose.onnx yolo11s-pose.onnx)
 endforeach()
 add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_directory
-            "${CMAKE_CURRENT_SOURCE_DIR}/src/dumbbell/onnxruntime"
+            "${CMAKE_CURRENT_SOURCE_DIR}/src/workout/onnxruntime"
             "$<TARGET_FILE_DIR:${PROJECT_NAME}>/onnxruntime"
 )
 

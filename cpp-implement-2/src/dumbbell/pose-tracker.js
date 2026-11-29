@@ -150,7 +150,7 @@
           return { x: p.x * width, y: p.y * height };
         });
         out[side] = {
-          angle: window.DumbbellPose.calculateAngle(pixels[0], pixels[1], pixels[2]),
+          angle: window.WorkoutPose.calculateAngle(pixels[0], pixels[1], pixels[2]),
           points: points
         };
       });

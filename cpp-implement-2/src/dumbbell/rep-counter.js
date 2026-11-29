@@ -11,14 +11,9 @@
   var MIN_REP_MS = 800;
   var LOST_FRAMES = 10;
 
-  function calculateAngle(a, b, c) {
-    var ba = [a.x - b.x, a.y - b.y];
-    var bc = [c.x - b.x, c.y - b.y];
-    var denom = Math.hypot(ba[0], ba[1]) * Math.hypot(bc[0], bc[1]);
-    if (!denom) return 0;
-    var cos = Math.max(-1, Math.min(1, (ba[0] * bc[0] + ba[1] * bc[1]) / denom));
-    return (Math.acos(cos) * 180) / Math.PI;
-  }
+  // Shared helper from workout/workout-pose.js; kept here as a convenience
+  // export for existing callers.
+  var calculateAngle = window.WorkoutPose.calculateAngle;
 
   function median(values) {
     var sorted = values.slice().sort(function (a, b) { return a - b; });

@@ -47,9 +47,10 @@ struct TaskSettings {
     bool japaneseWord = kDefaultJapaneseTask;
     bool dumbbellWorkout = kDefaultDumbbellTask;
     bool japaneseAlphabet = kDefaultAlphabetTask;
+    bool squatWorkout = kDefaultSquatTask;
 };
 
-enum class TaskType { English, Mcq, Japanese, Dumbbell, Alphabet };
+enum class TaskType { English, Mcq, Japanese, Dumbbell, Alphabet, Squat };
 
 struct IgnoreWords {
     std::vector<std::wstring> english;
@@ -268,6 +269,7 @@ int RunMessageLoop();
 int Run(HINSTANCE hInstance, int nCmdShow);
 bool WantsTestSettingsOpen();
 bool WantsTestDumbbellOpen();
+bool WantsTestSquatOpen();
 bool WantsTestEnglishOpen();
 bool WantsTestJapaneseOpen();
 bool WantsTestAlphabetOpen();

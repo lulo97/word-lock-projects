@@ -9,6 +9,7 @@ TaskType GetNextTaskType() {
     if (g_settings.tasks.japaneseWord) enabled.push_back(TaskType::Japanese);
     if (g_settings.tasks.dumbbellWorkout) enabled.push_back(TaskType::Dumbbell);
     if (g_settings.tasks.japaneseAlphabet) enabled.push_back(TaskType::Alphabet);
+    if (g_settings.tasks.squatWorkout) enabled.push_back(TaskType::Squat);
 
     if (enabled.empty()) {
         return TaskType::English;

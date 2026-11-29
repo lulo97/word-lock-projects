@@ -63,6 +63,21 @@ TEST_CASE("String array lookup matches exact keys", "[unit][json]") {
     REQUIRE(words[1] == L"apple");
 }
 
+TEST_CASE("Workout scripts are deployed in task folders", "[unit][assets]") {
+    const std::filesystem::path dir = std::filesystem::path(APP_EXE).parent_path();
+    REQUIRE(std::filesystem::exists(dir / L"workout" / L"workout-pose.js"));
+    REQUIRE(std::filesystem::exists(dir / L"workout" / L"yolo-tracker.js"));
+    REQUIRE(std::filesystem::exists(dir / L"dumbbell" / L"rep-counter.js"));
+    REQUIRE(std::filesystem::exists(dir / L"dumbbell" / L"overlay.js"));
+    REQUIRE(std::filesystem::exists(dir / L"dumbbell" / L"pose-tracker.js"));
+    REQUIRE(std::filesystem::exists(dir / L"dumbbell" / L"pose-select.js"));
+    REQUIRE(std::filesystem::exists(dir / L"dumbbell" / L"dumbbell.js"));
+    REQUIRE(std::filesystem::exists(dir / L"squat" / L"squat-counter.js"));
+    REQUIRE(std::filesystem::exists(dir / L"squat" / L"squat.js"));
+    REQUIRE(std::filesystem::exists(dir / L"dumbbell.html"));
+    REQUIRE(std::filesystem::exists(dir / L"squat.html"));
+}
+
 TEST_CASE("WebGPU assets are deployed next to the app", "[unit][assets]") {
     const std::filesystem::path dir = std::filesystem::path(APP_EXE).parent_path();
     const std::filesystem::path runtime = dir / L"onnxruntime";

@@ -44,11 +44,13 @@
     </aside>
   </main>
 
-  <script src="rep-counter.js"></script>
-  <script src="overlay.js"></script>
-  <script src="pose-tracker.js"></script>
-  <script src="yolo-tracker.js"></script>
-  <script src="pose-select.js"></script>
-  <script src="dumbbell.js"></script>
+  <!-- Shared workout engine first, then dumbbell-specific scripts. -->
+  <script src="workout/workout-pose.js"></script>
+  <script src="workout/yolo-tracker.js"></script>
+  <script src="dumbbell/rep-counter.js"></script>
+  <script src="dumbbell/overlay.js"></script>
+  <script src="dumbbell/pose-tracker.js"></script>
+  <script src="dumbbell/pose-select.js"></script>
+  <script src="dumbbell/dumbbell.js"></script>
 </body>
 </html>

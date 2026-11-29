@@ -1,0 +1,68 @@
+#include <catch2/catch_test_macros.hpp>
+
+#include "app_harness.h"
+
+namespace {
+
+constexpr char kSquatScript[] = R"JS((function () {
+  var seen = {};
+  function signal(type) {
+    if (!seen[type]) { seen[type] = true; window.app.send(type); }
+  }
+  var timer = setInterval(function () {
+    var mock = window.__squatMock;
+    if (mock && mock.enabled && !mock.cameraRequested) signal('squat:no-camera');
+    if (mock && mock.detectCount > 30) signal('squat:detecting');
+
+    var reps = document.getElementById('squat-reps');
+    if (reps && reps.textContent === '10 / 10') signal('squat:10-reps');
+    var stage = document.getElementById('squat-stage');
+    if (stage && stage.textContent.indexOf('DONE') >= 0) signal('squat:done');
+
+    // Confirm the fake keypoints were actually drawn on the overlay.
+    if (!seen['squat:overlay-drawn'] && mock && mock.detectCount > 5) {
+      var canvas = document.getElementById('overlay');
+      if (canvas && canvas.width > 0 && canvas.height > 0) {
+        var data = canvas.getContext('2d')
+          .getImageData(0, 0, canvas.width, canvas.height).data;
+        for (var i = 3; i < data.length; i += 4) {
+          if (data[i] > 0) { signal('squat:overlay-drawn'); break; }
+        }
+      }
+    }
+
+    if (seen['squat:no-camera'] && seen['squat:detecting'] &&
+        seen['squat:overlay-drawn'] && seen['squat:10-reps'] &&
+        seen['squat:done']) {
+      clearInterval(timer);
+    }
+  }, 50);
+})();)JS";
+
+}  // namespace
+
+TEST_CASE("Squat mock runs the full ten reps without a camera",
+          "[squat][workout][mock][runtime]") {
+    const std::filesystem::path app = AppExecutablePath();
+    REQUIRE(std::filesystem::exists(app));
+
+    TestApp::Options options;
+    options.args = L"--test-open-squat";
+    options.commandScript = kSquatScript;
+    options.wantDomDump = true;
+    options.env = {{L"WORDLOCK_SQUAT_MOCK", L"1"}};
+    options.prefix = L"PomodoroLockSquatMock";
+    TestApp testApp(options);
+
+    REQUIRE(WaitForWindow(testApp.mainClass, true, 3000) != nullptr);
+    REQUIRE(WaitForNonEmptyFile(testApp.dumpFile, 3000));
+
+    const std::vector<std::string> requiredMessages{
+        "squat:no-camera", "squat:detecting", "squat:overlay-drawn",
+        "squat:10-reps", "squat:done"};
+    REQUIRE(WaitForAllMessages(testApp.messageLog, requiredMessages, 15000));
+
+    INFO("Squat DOM dump: " << ReadFile(testApp.dumpFile));
+    INFO("Host messages: " << ReadFile(testApp.messageLog));
+    testApp.Quit();
+}

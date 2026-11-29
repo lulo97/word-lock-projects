@@ -33,6 +33,7 @@ void LoadSettings() {
     g_settings.tasks.japaneseWord = TryGetBoolField(json, L"japaneseWord", kDefaultJapaneseTask);
     g_settings.tasks.dumbbellWorkout = TryGetBoolField(json, L"dumbbellWorkout", kDefaultDumbbellTask);
     g_settings.tasks.japaneseAlphabet = TryGetBoolField(json, L"japaneseAlphabet", kDefaultAlphabetTask);
+    g_settings.tasks.squatWorkout = TryGetBoolField(json, L"squatWorkout", kDefaultSquatTask);
     if (TryGetNumberField(json, L"countdownSeconds", number)) {
         g_settings.countdownSeconds = NormalizeCountdownSeconds(number);
     }
@@ -80,6 +81,7 @@ void SaveSettings() {
     json += L"  \"japaneseWord\": " + std::wstring(BoolLiteral(g_settings.tasks.japaneseWord)) + L",\n";
     json += L"  \"dumbbellWorkout\": " + std::wstring(BoolLiteral(g_settings.tasks.dumbbellWorkout)) + L",\n";
     json += L"  \"japaneseAlphabet\": " + std::wstring(BoolLiteral(g_settings.tasks.japaneseAlphabet)) + L",\n";
+    json += L"  \"squatWorkout\": " + std::wstring(BoolLiteral(g_settings.tasks.squatWorkout)) + L",\n";
     json += L"  \"masterVolume\": " + std::to_wstring(g_settings.masterVolume) + L",\n";
     json += L"  \"countdownSeconds\": " + std::to_wstring(g_settings.countdownSeconds) + L",\n";
     json += L"  \"chromeFreeze\": " + std::wstring(BoolLiteral(g_settings.chromeFreeze)) + L",\n";

@@ -54,6 +54,7 @@ std::wstring BuildBootScript(const std::wstring& theme) {
   };
   window.app = api;
   window.__WORDLOCK_DUMBBELL_MOCK__ = __DUMBBELL_MOCK__;
+  window.__WORDLOCK_SQUAT_MOCK__ = __SQUAT_MOCK__;
   applyTheme(api.theme);
   api.on('theme:changed', function (data) { try { if (document.documentElement && data && data.theme) document.documentElement.dataset.theme = data.theme; } catch (error) {} });
   if (window.chrome && window.chrome.webview) {
@@ -82,6 +83,12 @@ std::wstring BuildBootScript(const std::wstring& theme) {
     if (mockPosition != std::wstring::npos) {
         script.replace(mockPosition, mockPlaceholder.size(),
                        BoolLiteral(EnvFlagEnabled(kDumbbellMockEnv)));
+    }
+    const std::wstring squatMockPlaceholder = L"__SQUAT_MOCK__";
+    const size_t squatMockPosition = script.find(squatMockPlaceholder);
+    if (squatMockPosition != std::wstring::npos) {
+        script.replace(squatMockPosition, squatMockPlaceholder.size(),
+                       BoolLiteral(EnvFlagEnabled(kSquatMockEnv)));
     }
     const std::wstring exitPlaceholder = L"__EXIT_FALLBACK_MS__";
     const size_t exitPosition = script.find(exitPlaceholder);

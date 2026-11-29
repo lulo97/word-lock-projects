@@ -32,6 +32,12 @@ Copy-Item -LiteralPath (Join-Path $source 'mediapipe') `
 Copy-Item -LiteralPath (Join-Path $source 'onnxruntime') `
           -Destination (Join-Path $packageDir 'onnxruntime') -Recurse -Force
 
+# Workout scripts live in per-task folders next to the HTML pages.
+foreach ($folder in @('workout', 'dumbbell', 'squat')) {
+    Copy-Item -LiteralPath (Join-Path $source $folder) `
+              -Destination (Join-Path $packageDir $folder) -Recurse -Force
+}
+
 # MSVC runtime DLLs are bundled so the target PC does not need a C++ redistributable.
 foreach ($dll in @('msvcp140.dll', 'vcruntime140.dll', 'vcruntime140_1.dll')) {
     $systemDll = Join-Path $env:WINDIR "System32\$dll"
@@ -49,8 +55,15 @@ $required = @(
     'pose_landmarker_heavy.task',
     'mediapipe\vision_bundle.mjs',
     'mediapipe\wasm\vision_wasm_internal.wasm',
-    'yolo-tracker.js',
-    'pose-select.js',
+    'workout\workout-pose.js',
+    'workout\yolo-tracker.js',
+    'dumbbell\rep-counter.js',
+    'dumbbell\overlay.js',
+    'dumbbell\pose-tracker.js',
+    'dumbbell\pose-select.js',
+    'dumbbell\dumbbell.js',
+    'squat\squat-counter.js',
+    'squat\squat.js',
     'yolo11n-pose.onnx',
     'yolo11s-pose.onnx',
     'onnxruntime\ort.wasm.min.js',
@@ -82,8 +95,9 @@ Requirements:
 - Microsoft Edge WebView2 Runtime. It is preinstalled on most Windows 11 PCs.
   If WebView2 fails to start, install "Microsoft Edge WebView2 Runtime"
   (Evergreen Runtime Bootstrapper, x64) and run the app again.
-- A webcam if you want to use the dumbbell workout. Allow camera access when
-  Windows asks. Dumbbell pages are served from https://app/, a secure origin.
+- A webcam if you want to use the dumbbell or squat workout. Allow camera
+  access when Windows asks. Workout pages are served from https://app/, a
+  secure origin.
 
 Do not copy only PomodoroLockCpp.exe: the HTML/CSS/JS, MediaPipe WebAssembly,
 pose_landmarker_heavy.task, yolo11s-pose.onnx, the onnxruntime folder and the

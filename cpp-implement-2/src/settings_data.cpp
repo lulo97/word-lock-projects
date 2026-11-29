@@ -9,6 +9,7 @@ std::wstring BuildSettingsDataJson() {
     json += L",\"japaneseWord\":" + std::wstring(BoolLiteral(g_settings.tasks.japaneseWord));
     json += L",\"dumbbellWorkout\":" + std::wstring(BoolLiteral(g_settings.tasks.dumbbellWorkout));
     json += L",\"japaneseAlphabet\":" + std::wstring(BoolLiteral(g_settings.tasks.japaneseAlphabet));
+    json += L",\"squatWorkout\":" + std::wstring(BoolLiteral(g_settings.tasks.squatWorkout));
     json += L",\"masterVolume\":" + std::to_wstring(g_settings.masterVolume);
     json += L",\"countdownSeconds\":" + std::to_wstring(g_settings.countdownSeconds);
     json += L",\"chromeFreeze\":" + std::wstring(BoolLiteral(g_settings.chromeFreeze));

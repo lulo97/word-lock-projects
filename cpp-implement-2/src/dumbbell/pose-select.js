@@ -7,7 +7,7 @@
   var mock = window.__WORDLOCK_DUMBBELL_MOCK__ === true ||
       window.location.search.indexOf('mock=1') !== -1;
   var createMediapipe = window.DumbbellPose.createPoseTracker;  // set by pose-tracker.js
-  var createYolo = window.DumbbellPose.createYoloTracker;
+  var createYolo = window.WorkoutPose.createYoloTracker;
 
   window.DumbbellPose.createPoseTracker = function () {
     // Tests use the synthetic MediaPipe mock, so keep that path for them.

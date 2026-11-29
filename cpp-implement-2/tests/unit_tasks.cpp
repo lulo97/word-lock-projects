@@ -23,12 +23,14 @@ void EnableOnly(TaskType task) {
     g_settings.tasks.japaneseWord = task == TaskType::Japanese;
     g_settings.tasks.dumbbellWorkout = task == TaskType::Dumbbell;
     g_settings.tasks.japaneseAlphabet = task == TaskType::Alphabet;
+    g_settings.tasks.squatWorkout = task == TaskType::Squat;
 }
 
 }  // namespace
 
 TEST_CASE("GetNextTaskType cycles through enabled tasks", "[unit][tasks]") {
     SettingsGuard guard;
+    g_settings.tasks.squatWorkout = false;
     g_nextTaskIndex = 0;
 
     REQUIRE(GetNextTaskType() == TaskType::English);
@@ -49,6 +51,16 @@ TEST_CASE("GetNextTaskType skips disabled tasks", "[unit][tasks]") {
     REQUIRE(GetNextTaskType() == TaskType::Japanese);
 }
 
+TEST_CASE("GetNextTaskType includes squat when its setting is enabled",
+          "[unit][tasks]") {
+    SettingsGuard guard;
+    EnableOnly(TaskType::Squat);
+    g_nextTaskIndex = 0;
+
+    REQUIRE(GetNextTaskType() == TaskType::Squat);
+    REQUIRE(GetNextTaskType() == TaskType::Squat);
+}
+
 TEST_CASE("GetNextTaskType falls back to English when nothing is enabled",
           "[unit][tasks]") {
     SettingsGuard guard;
@@ -57,6 +69,7 @@ TEST_CASE("GetNextTaskType falls back to English when nothing is enabled",
     g_settings.tasks.japaneseWord = false;
     g_settings.tasks.dumbbellWorkout = false;
     g_settings.tasks.japaneseAlphabet = false;
+    g_settings.tasks.squatWorkout = false;
     g_nextTaskIndex = 3;
 
     REQUIRE(GetNextTaskType() == TaskType::English);

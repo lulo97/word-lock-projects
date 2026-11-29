@@ -19,7 +19,9 @@ void InitializeDatabase() {
                "svg_icon TEXT NOT NULL DEFAULT '')");
     ExecuteSql("CREATE TABLE IF NOT EXISTS mcq ("
                "id INTEGER PRIMARY KEY, question TEXT NOT NULL, answers TEXT NOT NULL, "
-               "correct_answer_idx INTEGER NOT NULL, explanation TEXT NOT NULL)");
+               "correct_answer_idx INTEGER NOT NULL, explanation TEXT NOT NULL, "
+               "CONSTRAINT chk_mcq_explanation CHECK ("
+               "explanation IS NOT NULL AND length(trim(explanation)) > 0))");
     ExecuteSql("CREATE TABLE IF NOT EXISTS japanese_word ("
                "id INTEGER PRIMARY KEY, kanji TEXT NOT NULL, hiragana TEXT NOT NULL, "
                "katakana TEXT NOT NULL, romaji TEXT NOT NULL DEFAULT '', meaning_en TEXT NOT NULL, "

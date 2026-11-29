@@ -23,6 +23,7 @@ std::wstring BuildSettingsDataJson() {
     json += L",\"igpuAvailable\":" + std::wstring(BoolLiteral(capabilities.igpu));
     json += L",\"gpuAvailable\":" + std::wstring(BoolLiteral(capabilities.gpu));
     json += L",\"isGPU\":" + std::wstring(BoolLiteral(g_settings.isGPU));
+    json += L",\"gpuName\":" + JsLiteral(g_settings.gpuName);
     json += L",\"caloriePerRep\":" + std::to_wstring(kCaloriePerRep);
     json += L",\"ignoreWords\":{\"english\":" + JsonStringArray(g_settings.ignoreWords.english) +
             L",\"japanese\":" + JsonStringArray(g_settings.ignoreWords.japanese) +

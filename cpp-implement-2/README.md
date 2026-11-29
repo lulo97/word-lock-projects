@@ -53,7 +53,7 @@ automatically.
   WASM/CPU fallback; the status area shows the model file, active device, GPU name, and live
   VRAM usage (summed across the app's process tree via PDH, so WebView2 GPU-process memory is
   included). WebView2 is launched with `--force_high_performance_gpu`, and ORT requests a
-  high-performance WebGPU adapter, so a discrete GPU such as an RTX 4050 is preferred over the
+  high-performance WebGPU adapter, so a discrete NVIDIA GPU is preferred over the
   integrated one. Switch `BACKEND` in `pose-select.js` to `'mediapipe'` to use MediaPipe instead.
   The tracker still exposes `window.__dumbbellTest.feedPose(left, right, null, now)` for
   synthetic poses.

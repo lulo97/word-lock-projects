@@ -28,12 +28,13 @@ std::wstring Mb(double megabytes) {
 }
 
 std::wstring ModeJson(const std::wstring& mode, const std::wstring& name,
-                      bool available, double rtxUsed, double rtxTotal,
-                      double igpuUsed) {
+                      bool available, double gpuUsed, double gpuTotal,
+                      double igpuUsed, const std::wstring& gpuName) {
     std::wstring json = L"{\"mode\":" + JsLiteral(mode) + L",\"available\":" +
                         std::wstring(BoolLiteral(available)) + L",\"name\":" +
-                        JsLiteral(name) + L",\"rtx4050UsedMb\":" + Mb(rtxUsed) +
-                        L",\"rtx4050TotalMb\":" + Mb(rtxTotal) +
+                        JsLiteral(name) + L",\"gpuName\":" + JsLiteral(gpuName) +
+                        L",\"gpuUsedMb\":" + Mb(gpuUsed) +
+                        L",\"gpuTotalMb\":" + Mb(gpuTotal) +
                         L",\"igpuUsedMb\":";
     json += igpuUsed < 0 ? L"null" : Mb(igpuUsed);
     return json + L"}";
@@ -41,20 +42,22 @@ std::wstring ModeJson(const std::wstring& mode, const std::wstring& name,
 
 std::wstring QueryGpuInfoJson() {
     const std::wstring mode = EffectiveYoloDevice();
+    const std::wstring gpuName = g_settings.gpuName;
     if (mode == L"cpu") {
-        return ModeJson(mode, L"CPU (WASM)", false, 0, 0, 0);
+        return ModeJson(mode, L"CPU (WASM)", false, 0, 0, 0, gpuName);
     }
     if (mode == L"igpu") {
-        return ModeJson(mode, L"Integrated GPU (iGPU)", true, 0, 0, -1);
+        return ModeJson(mode, L"Integrated GPU (iGPU)", true, 0, 0, -1, gpuName);
     }
 
-    // RTX 4050 numbers come from nvidia-smi only; generic GPU counters are
-    // deliberately not mixed into this report.
+    // Dedicated GPU numbers come from nvidia-smi only; generic GPU counters
+    // are deliberately not mixed into this report.
     const NvidiaSmiResult smi = QueryNvidiaSmi();
     if (!smi.available) {
-        return ModeJson(mode, L"RTX 4050 unavailable", false, 0, 0, 0);
+        return ModeJson(mode, L"GPU unavailable", false, 0, 0, 0, gpuName);
     }
-    return ModeJson(mode, smi.name, true, smi.usedMb, smi.totalMb, 0);
+    const std::wstring label = gpuName.empty() ? smi.name : gpuName;
+    return ModeJson(mode, label, true, smi.usedMb, smi.totalMb, 0, gpuName);
 }
 
 void RefreshGpuInfo() {

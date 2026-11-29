@@ -53,6 +53,13 @@ TEST_CASE("Workout devices fall back to hardware that is present",
     REQUIRE(NormalizeYoloDeviceForCapabilities(L"gpu", gpuOnly) == L"gpu");
 }
 
+TEST_CASE("GPU model name is reduced to its model number", "[unit][gpu]") {
+    REQUIRE(ExtractGpuNumber("NVIDIA GeForce RTX 4050 Laptop GPU") == L"4050");
+    REQUIRE(ExtractGpuNumber("NVIDIA GeForce RTX 4090") == L"4090");
+    REQUIRE(ExtractGpuNumber("No digits here") == L"");
+    REQUIRE(ExtractGpuNumber("") == L"");
+}
+
 TEST_CASE("Theme ids normalize and cycle deterministically", "[unit][normalize]") {
     REQUIRE(ThemeIds().size() == 10);
     REQUIRE(NormalizeTheme(L"midnight") == L"midnight");

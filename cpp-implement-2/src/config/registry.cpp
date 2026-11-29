@@ -19,6 +19,7 @@ const wchar_t kDataDirectoryName[] = L"pomodoro_lock_cpp\\";
 // Hardware probes can be forced in tests so UI options stay deterministic.
 const wchar_t kTestIgpuAvailableEnv[] = L"WORDLOCK_TEST_IGPU_AVAILABLE";
 const wchar_t kTestGpuAvailableEnv[] = L"WORDLOCK_TEST_GPU_AVAILABLE";
+const wchar_t kTestGpuNameEnv[] = L"WORDLOCK_TEST_GPU_NAME";
 
 // Environment flag values and name helpers.
 const wchar_t kEnvFlagEnabledValue[] = L"1";

@@ -68,6 +68,7 @@ struct AppSettings {
     std::wstring theme = kDefaultThemeId;
     std::wstring yoloDevice = kDefaultYoloDevice;  // "cpu", "igpu", or "gpu"
     bool isGPU = false;  // cached dedicated-GPU probe; persisted in settings.json
+    std::wstring gpuName;  // short GPU model number, persisted in settings.json
     IgnoreWords ignoreWords;
 };
 
@@ -241,6 +242,9 @@ std::wstring GetGpuInfoJson();
 bool IsIGPU();
 bool IsGPU();
 void SetGpuAvailability(bool available);
+std::wstring GetGpuName();
+void SetGpuName(const std::wstring& name);
+std::wstring ExtractGpuNumber(const std::string& text);
 const std::vector<std::wstring>& IgpuCpuKeywords();
 WorkoutDeviceCapabilities GetDeviceCapabilities();
 std::wstring EffectiveYoloDevice();
@@ -276,6 +280,7 @@ std::vector<std::wstring> ParseIgnoreKana(const std::wstring& value);
 bool TryGetStringArrayField(const std::wstring& json,
                             const std::wstring& key,
                             std::vector<std::wstring>& out);
+std::wstring JsonStringArray(const std::vector<std::wstring>& values);
 bool TryGetStringField(const std::wstring& json, const std::wstring& key, std::wstring& out);
 bool TryGetNumberField(const std::wstring& json, const std::wstring& key, double& out);
 bool TryGetBoolField(const std::wstring& json,

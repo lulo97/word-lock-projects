@@ -374,7 +374,7 @@
       <div class="row">
         <div class="row__text">
           <label for="yoloDevice">Workout inference device</label>
-          <small>CPU (WASM), iGPU (integrated), or GPU (NVIDIA RTX 4050)</small>
+          <small id="yoloGpuHint">CPU (WASM), iGPU (integrated), or GPU (NVIDIA)</small>
           <small id="yoloNoIGpuNote" hidden>No integrated GPU detected on this CPU — iGPU mode is unavailable.</small>
           <small id="yoloNoGpuNote" hidden>No dedicated NVIDIA GPU detected — GPU mode is unavailable.</small>
           <small id="yoloRestartHint">Changes to this setting require an app restart.</small>
@@ -383,7 +383,7 @@
         <select id="yoloDevice">
           <option value="cpu">CPU</option>
           <option value="igpu">iGPU</option>
-          <option value="gpu" selected>GPU (RTX 4050)</option>
+          <option value="gpu" selected>GPU</option>
         </select>
       </div>
 

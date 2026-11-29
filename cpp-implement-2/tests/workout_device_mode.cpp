@@ -6,6 +6,7 @@ namespace {
 
 constexpr char kUiScript[] = R"JS((async function () {
   function send(type) { window.app.send(type); }
+  var gpuName = '4050';
   var originalCall = window.app.call;
   var activeSettings = { yoloDevice: 'gpu' };
   var activeInfo = null;
@@ -28,12 +29,12 @@ constexpr char kUiScript[] = R"JS((async function () {
   }
 
   var cpu = harness({ yoloDevice: 'cpu' }, {
-    mode: 'cpu', available: false, name: 'CPU (WASM)', rtx4050UsedMb: 0,
-    rtx4050TotalMb: 0, igpuUsedMb: 0
+    mode: 'cpu', available: false, name: 'CPU (WASM)', gpuName: gpuName,
+    gpuUsedMb: 0, gpuTotalMb: 0, igpuUsedMb: 0
   });
   await new Promise(function (resolve) { setTimeout(resolve, 60); });
   if (cpu.gpu.textContent === 'Device: CPU (WASM)') send('ui:cpu-device');
-  if (cpu.vram.textContent === 'VRAM: RTX 4050 = 0 MB · iGPU = 0 MB') {
+  if (cpu.vram.textContent === 'VRAM: ' + gpuName + ' = 0 MB · iGPU = 0 MB') {
     send('ui:cpu-vram');
   }
   if (cpu.calls.indexOf('gpu:info') >= 0) send('ui:cpu-host-info');
@@ -41,24 +42,24 @@ constexpr char kUiScript[] = R"JS((async function () {
   cpu.handle.stop();
 
   var igpu = harness({ yoloDevice: 'igpu' }, {
-    mode: 'igpu', available: true, name: 'Integrated GPU (iGPU)', rtx4050UsedMb: 0,
-    rtx4050TotalMb: 0, igpuUsedMb: null
+    mode: 'igpu', available: true, name: 'Integrated GPU (iGPU)', gpuName: gpuName,
+    gpuUsedMb: 0, gpuTotalMb: 0, igpuUsedMb: null
   });
   await new Promise(function (resolve) { setTimeout(resolve, 60); });
   if (igpu.gpu.textContent === 'Device: Integrated GPU (iGPU)') send('ui:igpu-device');
-  if (igpu.vram.textContent === 'VRAM: RTX 4050 = 0 MB · iGPU = active') {
+  if (igpu.vram.textContent === 'VRAM: ' + gpuName + ' = 0 MB · iGPU = active') {
     send('ui:igpu-vram');
   }
   if (await window.WorkoutPose.getPreferredDevice() === 'igpu') send('pref:igpu');
   igpu.handle.stop();
 
   var gpu = harness({ yoloDevice: 'gpu' }, {
-    mode: 'gpu', available: true, name: 'RTX 4050', rtx4050UsedMb: 123,
-    rtx4050TotalMb: 456, igpuUsedMb: 0
+    mode: 'gpu', available: true, name: gpuName, gpuName: gpuName,
+    gpuUsedMb: 123, gpuTotalMb: 456, igpuUsedMb: 0
   });
   await new Promise(function (resolve) { setTimeout(resolve, 60); });
-  if (gpu.gpu.textContent === 'Device: RTX 4050') send('ui:gpu-device');
-  if (gpu.vram.textContent === 'VRAM: RTX 4050 = 123 / 456 MB · iGPU = 0 MB') {
+  if (gpu.gpu.textContent === 'Device: ' + gpuName) send('ui:gpu-device');
+  if (gpu.vram.textContent === 'VRAM: ' + gpuName + ' = 123 / 456 MB · iGPU = 0 MB') {
     send('ui:gpu-vram');
   }
   if (await window.WorkoutPose.getPreferredDevice() === 'gpu') send('pref:gpu');
@@ -75,16 +76,16 @@ constexpr char kHostScript[] = R"JS((async function () {
     var info = await window.app.call('gpu:info');
     if (!settings || settings.yoloDevice !== device || !info || info.mode !== device) return;
     if (device === 'cpu' && info.available === false && info.name === 'CPU (WASM)' &&
-        info.rtx4050UsedMb === 0 && info.rtx4050TotalMb === 0 && info.igpuUsedMb === 0) {
+        info.gpuUsedMb === 0 && info.gpuTotalMb === 0 && info.igpuUsedMb === 0) {
       send(tag);
     }
     if (device === 'igpu' && info.available === true &&
-        info.name === 'Integrated GPU (iGPU)' && info.rtx4050UsedMb === 0 &&
-        info.rtx4050TotalMb === 0 && info.igpuUsedMb === null) {
+        info.name === 'Integrated GPU (iGPU)' && info.gpuUsedMb === 0 &&
+        info.gpuTotalMb === 0 && info.igpuUsedMb === null) {
       send(tag);
     }
-    if (device === 'gpu' && typeof info.rtx4050UsedMb === 'number' &&
-        typeof info.rtx4050TotalMb === 'number' && info.igpuUsedMb === 0) {
+    if (device === 'gpu' && typeof info.gpuUsedMb === 'number' &&
+        typeof info.gpuTotalMb === 'number' && info.igpuUsedMb === 0) {
       send(tag);
     }
   }

@@ -13,6 +13,7 @@ void LoadSettings() {
             catch (...) { /* keep the default */ }
         }
         g_settings.isGPU = IsGPU();
+        g_settings.gpuName = GetGpuName();
         g_settings.yoloDevice = EffectiveYoloDevice();
         return;
     }
@@ -25,8 +26,10 @@ void LoadSettings() {
     std::wstring json = Utf8ToWide(bytes);
 
     const bool hasGpuSetting = json.find(L"\"isGPU\":") != std::wstring::npos;
+    const bool hasNameSetting = TryGetStringField(json, L"gpuName", g_settings.gpuName);
     g_settings.isGPU = TryGetBoolField(json, L"isGPU", false);
     if (hasGpuSetting) SetGpuAvailability(g_settings.isGPU);
+    if (hasNameSetting) SetGpuName(g_settings.gpuName);
 
     double number = 0.0;
     g_settings.tasks.englishWord = TryGetBoolField(json, L"englishWord", kDefaultEnglishTask);
@@ -50,20 +53,11 @@ void LoadSettings() {
     if (TryGetStringArrayField(json, L"kana", words)) g_settings.ignoreWords.kana = words;
 
     g_settings.yoloDevice = EffectiveYoloDevice();
-    if (!hasGpuSetting) {
+    if (!hasGpuSetting || !hasNameSetting) {
         g_settings.isGPU = IsGPU();  // Probe once, then persist for later launches.
+        g_settings.gpuName = GetGpuName();
         SaveSettings();
     }
-}
-
-std::wstring JsonStringArray(const std::vector<std::wstring>& values) {
-    std::wstring out = L"[";
-    for (size_t i = 0; i < values.size(); ++i) {
-        if (i != 0) out += L",";
-        out += L"\"" + JsonEscape(values[i]) + L"\"";
-    }
-    out += L"]";
-    return out;
 }
 
 void SaveSettings() {
@@ -87,6 +81,7 @@ void SaveSettings() {
     json += L"  \"theme\": \"" + JsonEscape(g_settings.theme) + L"\",\n";
     json += L"  \"yoloDevice\": \"" + JsonEscape(g_settings.yoloDevice) + L"\",\n";
     json += L"  \"isGPU\": " + std::wstring(BoolLiteral(g_settings.isGPU)) + L",\n";
+    json += L"  \"gpuName\": \"" + JsonEscape(g_settings.gpuName) + L"\",\n";
     json += L"  \"ignoreWords\": {\n";
     json += L"    \"english\": " + JsonStringArray(g_settings.ignoreWords.english) + L",\n";
     json += L"    \"japanese\": " + JsonStringArray(g_settings.ignoreWords.japanese) + L",\n";

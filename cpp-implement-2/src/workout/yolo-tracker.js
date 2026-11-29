@@ -58,6 +58,14 @@
     return 'gpu';
   }
 
+  async function getGpuName() {
+    try {
+      var settings = await window.app.call('settings:get');
+      if (settings && settings.gpuName) return settings.gpuName;
+    } catch (e) { /* keep the generic GPU label */ }
+    return '';
+  }
+
   async function describeAdapter(preferredDevice) {
     var adapter = ort.env.webgpu && ort.env.webgpu.adapter;
     if (!adapter && navigator.gpu) {
@@ -88,6 +96,7 @@
     ort.env.wasm.numThreads = Math.min(4, navigator.hardwareConcurrency || 1);
 
     var preferredDevice = await getPreferredDevice();
+    var gpuName = await getGpuName();
     if (ort.env.webgpu) {
       ort.env.webgpu.powerPreference =
           preferredDevice === 'igpu' ? 'low-power' : 'high-performance';
@@ -114,7 +123,8 @@
           if (/intel|amd|radeon|vega|iris|uhd/i.test(adapterLabel)) {
             console.warn('WebGPU selected an integrated adapter:', adapterLabel);
           }
-          device = adapterLabel ? 'GPU (' + adapterLabel + ')' : 'GPU (RTX 4050)';
+          device = adapterLabel ? 'GPU (' + adapterLabel + ')'
+                                : (gpuName ? 'GPU (' + gpuName + ')' : 'GPU');
         }
         console.log('YOLO running on ' + device);
       } catch (gpuError) {

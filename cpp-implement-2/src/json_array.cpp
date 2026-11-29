@@ -70,4 +70,14 @@ bool TryGetStringArrayField(const std::wstring& json,
     return false;
 }
 
+std::wstring JsonStringArray(const std::vector<std::wstring>& values) {
+    std::wstring out = L"[";
+    for (std::size_t i = 0; i < values.size(); ++i) {
+        if (i != 0) out += L",";
+        out += L"\"" + JsonEscape(values[i]) + L"\"";
+    }
+    out += L"]";
+    return out;
+}
+
 }  // namespace wordlock

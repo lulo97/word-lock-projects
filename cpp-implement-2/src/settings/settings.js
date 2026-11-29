@@ -27,9 +27,10 @@
   var yoloWarnEl = document.getElementById('yoloRestartWarn');
   var noIGpuEl = document.getElementById('yoloNoIGpuNote');
   var noGpuEl = document.getElementById('yoloNoGpuNote');
+  var gpuHintEl = document.getElementById('yoloGpuHint');
   var savedYoloDevice = 'gpu';
   var deviceOrder = ['cpu', 'igpu', 'gpu'];
-  var deviceLabels = { cpu: 'CPU', igpu: 'iGPU', gpu: 'GPU (RTX 4050)' };
+  var deviceLabels = { cpu: 'CPU', igpu: 'iGPU', gpu: 'GPU' };
   var deviceAvailability = { cpu: true, igpu: true, gpu: true };
   var themeGridEl = document.getElementById('themeGrid');
   var selectedTheme = 'paper';
@@ -39,12 +40,17 @@
   }
   yoloDeviceEl.addEventListener('change', updateRestartWarning);
 
-  function renderDeviceOptions(availability, requested) {
+  function renderDeviceOptions(availability, requested, gpuName) {
     deviceAvailability = {
       cpu: true,
       igpu: availability.igpu !== false,
       gpu: availability.gpu !== false
     };
+    deviceLabels.gpu = gpuName ? 'GPU (' + gpuName + ')' : 'GPU';
+    if (gpuHintEl) {
+      gpuHintEl.textContent = 'CPU (WASM), iGPU (integrated), or GPU (NVIDIA' +
+          (gpuName ? ' ' + gpuName : '') + ')';
+    }
     yoloDeviceEl.replaceChildren();
     deviceOrder.forEach(function (value) {
       if (!deviceAvailability[value]) return;
@@ -68,7 +74,7 @@
     if (!settings) return;
     renderDeviceOptions(
         { igpu: settings.igpuAvailable, gpu: settings.gpuAvailable },
-        settings.yoloDevice);
+        settings.yoloDevice, settings.gpuName);
   });
 
   function renderThemeCards(themes) {
@@ -126,7 +132,7 @@
     countdownSecondsEl.value = settings.countdownSeconds;
     renderDeviceOptions(
         { igpu: settings.igpuAvailable, gpu: settings.gpuAvailable },
-        settings.yoloDevice);
+        settings.yoloDevice, settings.gpuName);
     selectedTheme = settings.theme || 'paper';
     renderVolume();
     renderThemeCards(themes);

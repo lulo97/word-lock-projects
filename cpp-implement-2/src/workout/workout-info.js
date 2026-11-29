@@ -33,27 +33,28 @@
           show(gpuEl, vramEl, 'unavailable');
           return;
         }
+        var gpuLabel = info.gpuName || info.name || 'GPU';
 
         if (info.mode === 'cpu') {
           if (gpuEl) gpuEl.textContent = 'Device: CPU (WASM)';
-          if (vramEl) vramEl.textContent = 'VRAM: RTX 4050 = 0 MB · iGPU = 0 MB';
+          if (vramEl) vramEl.textContent = 'VRAM: ' + gpuLabel + ' = 0 MB · iGPU = 0 MB';
           return;
         }
 
         if (info.mode === 'igpu') {
           if (gpuEl) gpuEl.textContent = 'Device: ' + (info.name || 'Integrated GPU');
-          if (vramEl) vramEl.textContent = 'VRAM: RTX 4050 = 0 MB · iGPU = active';
+          if (vramEl) vramEl.textContent = 'VRAM: ' + gpuLabel + ' = 0 MB · iGPU = active';
           return;
         }
 
         if (!info.available) {
-          show(gpuEl, vramEl, 'RTX 4050 unavailable');
+          show(gpuEl, vramEl, gpuLabel + ' unavailable');
           return;
         }
-        if (gpuEl) gpuEl.textContent = 'Device: ' + (info.name || 'RTX 4050');
+        if (gpuEl) gpuEl.textContent = 'Device: ' + (info.name || gpuLabel);
         if (vramEl) {
-          vramEl.textContent = 'VRAM: RTX 4050 = ' + whole(info.rtx4050UsedMb) +
-              ' / ' + whole(info.rtx4050TotalMb) + ' MB · iGPU = 0 MB';
+          vramEl.textContent = 'VRAM: ' + gpuLabel + ' = ' + whole(info.gpuUsedMb) +
+              ' / ' + whole(info.gpuTotalMb) + ' MB · iGPU = 0 MB';
         }
       } catch (error) {
         if (!stopped) show(gpuEl, vramEl, 'unavailable');

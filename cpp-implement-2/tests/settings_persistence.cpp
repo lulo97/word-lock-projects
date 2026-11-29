@@ -38,6 +38,7 @@ TEST_CASE("Settings persist in settings.json across an app restart",
         "window.app.send('settings:persist-saved'); })();";
     firstOptions.useTestData = false;
     firstOptions.testHome = home.path.wstring();
+    firstOptions.env = {{L"WORDLOCK_TEST_GPU_NAME", L"4050"}};
     firstOptions.prefix = L"PomodoroLockSettingsPersistFirst";
 
     {
@@ -53,13 +54,16 @@ TEST_CASE("Settings persist in settings.json across an app restart",
     const std::string savedSettings = ReadFile(home.path / L"settings.json");
     INFO("Saved settings: " << savedSettings);
     REQUIRE(savedSettings.find("\"isGPU\": true") != std::string::npos);
+    REQUIRE(savedSettings.find("\"gpuName\": \"4050\"") != std::string::npos);
 
     TestApp::Options secondOptions = firstOptions;
+    secondOptions.env.clear();  // No probe override: gpuName must come from settings.json.
     secondOptions.commandScript =
         "(async function () { var data = await window.app.call('settings:get'); "
         "if (data) window.app.send('settings:persist-' + data.theme + '-' + "
         "data.countdownSeconds); "
-        "if (data && data.isGPU === true) window.app.send('settings:gpu-cached'); })();";
+        "if (data && data.isGPU === true) window.app.send('settings:gpu-cached'); "
+        "if (data && data.gpuName === '4050') window.app.send('settings:name-cached'); })();";
     secondOptions.prefix = L"PomodoroLockSettingsPersistSecond";
 
     TestApp second(secondOptions);
@@ -67,6 +71,7 @@ TEST_CASE("Settings persist in settings.json across an app restart",
     REQUIRE(WaitForNonEmptyFile(second.dumpFile, 5000));
     REQUIRE(second.WaitForMessage("settings:persist-midnight-42", 4000));
     REQUIRE(second.WaitForMessage("settings:gpu-cached", 4000));
+    REQUIRE(second.WaitForMessage("settings:name-cached", 4000));
     INFO("Host messages after restart: " << ReadFile(second.messageLog));
     second.Quit();
 }

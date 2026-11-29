@@ -26,6 +26,15 @@ bool HandleContentMessage(const std::wstring& type, const std::wstring& message,
         reply(GetRandomJapaneseWordJson());
     } else if (type == L"japanese:get") {
         reply(GetJapaneseWordJson(number));
+    } else if (type == L"kana:getRandom") {
+        std::wstring script;
+        TryGetStringField(message, L"script", script);  // optional, defaults to hiragana
+        reply(GetRandomKanaJson(script));
+    } else if (type == L"kana:get") {
+        reply(GetKanaJson(number));
+    } else if (type == L"kana:correct") {
+        RecordWordShow("kana", number);
+        reply(LR"({"ok":true})");
     } else if (type == L"settings:get") {
         reply(BuildSettingsDataJson());
     } else if (type == L"settings:set") {

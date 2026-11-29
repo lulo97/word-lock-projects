@@ -31,6 +31,7 @@ const wchar_t kTestOpenSettingsArg[] = L"--test-open-settings";
 const wchar_t kTestOpenDumbbellArg[] = L"--test-open-dumbbell";
 const wchar_t kTestOpenEnglishArg[] = L"--test-open-english";
 const wchar_t kTestOpenJapaneseArg[] = L"--test-open-japanese";
+const wchar_t kTestOpenAlphabetArg[] = L"--test-open-alphabet";
 
 // Feature flag: finished-task WebView behavior.
 const bool kKillMainWebViewOnTaskFinish = true;

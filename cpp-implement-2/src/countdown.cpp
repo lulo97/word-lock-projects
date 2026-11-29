@@ -78,6 +78,7 @@ const wchar_t* TaskAsset(TaskType task) {
     case TaskType::Mcq: return kMcqHtml;
     case TaskType::Japanese: return kJapaneseHtml;
     case TaskType::Dumbbell: return kDumbbellHtml;
+    case TaskType::Alphabet: return kAlphabetHtml;
     }
     return kEnglishHtml;
 }

@@ -46,13 +46,15 @@ struct TaskSettings {
     bool multipleChoice = kDefaultMcqTask;
     bool japaneseWord = kDefaultJapaneseTask;
     bool dumbbellWorkout = kDefaultDumbbellTask;
+    bool japaneseAlphabet = kDefaultAlphabetTask;
 };
 
-enum class TaskType { English, Mcq, Japanese, Dumbbell };
+enum class TaskType { English, Mcq, Japanese, Dumbbell, Alphabet };
 
 struct IgnoreWords {
     std::vector<std::wstring> english;
     std::vector<std::wstring> japanese;
+    std::vector<std::wstring> kana;
 };
 
 struct AppSettings {
@@ -208,6 +210,8 @@ bool ExecuteSql(const char* sql);
 bool EnsureColumn(const char* table, const char* column, const char* definition);
 void InitializeDatabase();
 void SeedTestData();
+void EnsureKanaTable();
+void SeedKanaData();
 void RecordWordShow(const std::string& language, int wordId);
 std::wstring GetWordProgressJson();
 std::wstring GetDatabaseInfoJson();
@@ -236,6 +240,7 @@ void HideIgnoreWordsWindow();
 LRESULT CALLBACK IgnoreWordsWndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam);
 bool IsJapaneseScriptWord(const std::wstring& word);
 std::vector<std::wstring> ParseIgnoreWords(const std::wstring& value, bool japanese);
+std::vector<std::wstring> ParseIgnoreKana(const std::wstring& value);
 bool TryGetStringArrayField(const std::wstring& json,
                             const std::wstring& key,
                             std::vector<std::wstring>& out);
@@ -265,6 +270,7 @@ bool WantsTestSettingsOpen();
 bool WantsTestDumbbellOpen();
 bool WantsTestEnglishOpen();
 bool WantsTestJapaneseOpen();
+bool WantsTestAlphabetOpen();
 UINT SystemDpi();
 HWND CreateMainWindow(HINSTANCE hInstance, const wchar_t* className, UINT dpi);
 void CreateCountDownWindow(HINSTANCE hInstance, const wchar_t* className, UINT dpi);
@@ -388,5 +394,7 @@ std::wstring GetRandomMcqJson();
 std::wstring GetMcqJson(int id);
 std::wstring GetRandomJapaneseWordJson();
 std::wstring GetJapaneseWordJson(int id);
+std::wstring GetRandomKanaJson(const std::wstring& script);
+std::wstring GetKanaJson(int id);
 
 }  // namespace wordlock

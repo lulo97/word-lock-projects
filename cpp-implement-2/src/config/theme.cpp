@@ -11,6 +11,7 @@ const bool kDefaultEnglishTask = true;
 const bool kDefaultMcqTask = true;
 const bool kDefaultJapaneseTask = true;
 const bool kDefaultDumbbellTask = true;
+const bool kDefaultAlphabetTask = true;
 const double kDefaultMasterVolume = 1.0;
 const bool kDefaultChromeFreeze = false;
 const bool kDefaultAutoStart = false;

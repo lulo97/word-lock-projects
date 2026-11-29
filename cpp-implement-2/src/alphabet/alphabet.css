@@ -1,0 +1,7 @@
+body.ui-screen { gap: 0.9rem; padding: 1rem 1.5rem; }
+.ui-pad-wrap { padding: 0.5rem; line-height: 0; }
+.ui-pad { display: block; width: min(52vh, 90vw); aspect-ratio: 1 / 1; touch-action: none; cursor: crosshair; }
+.ui-chip[data-state="ok"] b { color: var(--c-ok); }
+.ui-chip[data-state="bad"] b { color: var(--c-bad); }
+.ui-pad.is-shaking { animation: ui-shake 0.28s; }
+@keyframes ui-shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }

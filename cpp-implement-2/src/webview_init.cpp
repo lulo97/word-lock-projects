@@ -8,10 +8,16 @@ void InstallTestDomDump(ICoreWebView2* webView, const wchar_t* htmlFile) {
     const bool settingsDump = wcscmp(htmlFile, kSettingsHtml) == 0;
     const bool ignoreDump = wcscmp(htmlFile, kIgnoreWordsHtml) == 0;
     const bool dumbbellDump = wcscmp(htmlFile, kDumbbellHtml) == 0;
+    const bool alphabetDump = wcscmp(htmlFile, kAlphabetHtml) == 0;
     const bool wordDump = wcscmp(htmlFile, kEnglishHtml) == 0 ||
                           wcscmp(htmlFile, kJapaneseHtml) == 0;
-    if (!settingsDump && !ignoreDump && !dumbbellDump && !wordDump) return;
-    const std::wstring dumpScript = dumbbellDump
+    if (!settingsDump && !ignoreDump && !dumbbellDump && !alphabetDump && !wordDump) return;
+    const std::wstring dumpScript = alphabetDump
+        ? L"JSON.stringify({romaji:(document.getElementById('romaji')||{}).textContent,"
+          L"example:(document.getElementById('example')||{}).textContent,"
+          L"feedback:(document.getElementById('feedback')||{}).textContent,"
+          L"score:(document.getElementById('score')||{}).textContent})"
+        : dumbbellDump
         ? L"JSON.stringify({status:(document.getElementById('status')||{}).innerText,"
           L"overall:(document.getElementById('overall')||{}).innerText,"
           L"mock:window.__dumbbellMock||null})"
@@ -26,12 +32,10 @@ void InstallTestDomDump(ICoreWebView2* webView, const wchar_t* htmlFile) {
             [dumpScript, domHtmlFile](ICoreWebView2* sender,
                          ICoreWebView2NavigationCompletedEventArgs* args) -> HRESULT {
                 BOOL success = FALSE;
-                if (args == nullptr || FAILED(args->get_IsSuccess(&success))) {
-                    WriteTestDomDump(L"{\"navigationResultFailed\":true}");
-                    return S_OK;
-                }
-                if (!success) {
-                    WriteTestDomDump(L"{\"navigationFailed\":true}");
+                const bool failed = args == nullptr || FAILED(args->get_IsSuccess(&success));
+                if (failed || !success) {
+                    WriteTestDomDump(failed ? L"{\"navigationResultFailed\":true}"
+                                            : L"{\"navigationFailed\":true}");
                     return S_OK;
                 }
                 ComPtr<ICoreWebView2> view = sender;
@@ -76,19 +80,16 @@ void InitializeMainWebView(HWND hwnd, TaskType task) {
                 controller->Close();
                 controllerRequest->Reset();
             }
-            if (g_mainWebViewControllerRequest == controllerRequest)
-                g_mainWebViewControllerRequest.reset();
+            if (g_mainWebViewControllerRequest == controllerRequest) g_mainWebViewControllerRequest.reset();
             return;
         }
         if (!controller || !webView) {
-            if (g_mainWebViewControllerRequest == controllerRequest)
-                g_mainWebViewControllerRequest.reset();
+            if (g_mainWebViewControllerRequest == controllerRequest) g_mainWebViewControllerRequest.reset();
             return;
         }
         g_mainViewController = controller;
         g_mainWebViewInitialized = true;
-        if (g_mainWebViewControllerRequest == controllerRequest)
-            g_mainWebViewControllerRequest.reset();
+        if (g_mainWebViewControllerRequest == controllerRequest) g_mainWebViewControllerRequest.reset();
         InstallMainNavigationVisibility(webView.Get(), controller.Get());
         InstallTaskInputFocus(webView.Get(), controller.Get());
         InstallTestDomDump(webView.Get(), TaskAsset(task));

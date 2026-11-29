@@ -32,6 +32,7 @@ void LoadSettings() {
     g_settings.tasks.multipleChoice = TryGetBoolField(json, L"multipleChoice", kDefaultMcqTask);
     g_settings.tasks.japaneseWord = TryGetBoolField(json, L"japaneseWord", kDefaultJapaneseTask);
     g_settings.tasks.dumbbellWorkout = TryGetBoolField(json, L"dumbbellWorkout", kDefaultDumbbellTask);
+    g_settings.tasks.japaneseAlphabet = TryGetBoolField(json, L"japaneseAlphabet", kDefaultAlphabetTask);
     if (TryGetNumberField(json, L"countdownSeconds", number)) {
         g_settings.countdownSeconds = NormalizeCountdownSeconds(number);
     }
@@ -46,12 +47,9 @@ void LoadSettings() {
         g_settings.theme = NormalizeTheme(theme);
     }
     std::vector<std::wstring> words;
-    if (TryGetStringArrayField(json, L"english", words)) {
-        g_settings.ignoreWords.english = words;
-    }
-    if (TryGetStringArrayField(json, L"japanese", words)) {
-        g_settings.ignoreWords.japanese = words;
-    }
+    if (TryGetStringArrayField(json, L"english", words)) g_settings.ignoreWords.english = words;
+    if (TryGetStringArrayField(json, L"japanese", words)) g_settings.ignoreWords.japanese = words;
+    if (TryGetStringArrayField(json, L"kana", words)) g_settings.ignoreWords.kana = words;
 }
 
 std::wstring JsonStringArray(const std::vector<std::wstring>& values) {
@@ -81,6 +79,7 @@ void SaveSettings() {
     json += L"  \"multipleChoice\": " + std::wstring(BoolLiteral(g_settings.tasks.multipleChoice)) + L",\n";
     json += L"  \"japaneseWord\": " + std::wstring(BoolLiteral(g_settings.tasks.japaneseWord)) + L",\n";
     json += L"  \"dumbbellWorkout\": " + std::wstring(BoolLiteral(g_settings.tasks.dumbbellWorkout)) + L",\n";
+    json += L"  \"japaneseAlphabet\": " + std::wstring(BoolLiteral(g_settings.tasks.japaneseAlphabet)) + L",\n";
     json += L"  \"masterVolume\": " + std::to_wstring(g_settings.masterVolume) + L",\n";
     json += L"  \"countdownSeconds\": " + std::to_wstring(g_settings.countdownSeconds) + L",\n";
     json += L"  \"chromeFreeze\": " + std::wstring(BoolLiteral(g_settings.chromeFreeze)) + L",\n";
@@ -89,7 +88,8 @@ void SaveSettings() {
     json += L"  \"theme\": \"" + JsonEscape(g_settings.theme) + L"\",\n";
     json += L"  \"ignoreWords\": {\n";
     json += L"    \"english\": " + JsonStringArray(g_settings.ignoreWords.english) + L",\n";
-    json += L"    \"japanese\": " + JsonStringArray(g_settings.ignoreWords.japanese) + L"\n";
+    json += L"    \"japanese\": " + JsonStringArray(g_settings.ignoreWords.japanese) + L",\n";
+    json += L"    \"kana\": " + JsonStringArray(g_settings.ignoreWords.kana) + L"\n";
     json += L"  }\n}\n";
     const std::string bytes = WideToUtf8(json);
     file.write(bytes.data(), static_cast<std::streamsize>(bytes.size()));

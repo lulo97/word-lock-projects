@@ -8,6 +8,7 @@ std::wstring BuildSettingsDataJson() {
     json += L",\"multipleChoice\":" + std::wstring(BoolLiteral(g_settings.tasks.multipleChoice));
     json += L",\"japaneseWord\":" + std::wstring(BoolLiteral(g_settings.tasks.japaneseWord));
     json += L",\"dumbbellWorkout\":" + std::wstring(BoolLiteral(g_settings.tasks.dumbbellWorkout));
+    json += L",\"japaneseAlphabet\":" + std::wstring(BoolLiteral(g_settings.tasks.japaneseAlphabet));
     json += L",\"masterVolume\":" + std::to_wstring(g_settings.masterVolume);
     json += L",\"countdownSeconds\":" + std::to_wstring(g_settings.countdownSeconds);
     json += L",\"chromeFreeze\":" + std::wstring(BoolLiteral(g_settings.chromeFreeze));
@@ -15,7 +16,8 @@ std::wstring BuildSettingsDataJson() {
     json += L",\"autoTheme\":" + std::wstring(BoolLiteral(g_settings.autoTheme));
     json += L",\"theme\":" + JsLiteral(g_settings.theme);
     json += L",\"ignoreWords\":{\"english\":" + JsonStringArray(g_settings.ignoreWords.english) +
-            L",\"japanese\":" + JsonStringArray(g_settings.ignoreWords.japanese) + L"}";
+            L",\"japanese\":" + JsonStringArray(g_settings.ignoreWords.japanese) +
+            L",\"kana\":" + JsonStringArray(g_settings.ignoreWords.kana) + L"}";
     json += L"}";
     return json;
 }

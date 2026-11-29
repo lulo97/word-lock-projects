@@ -41,4 +41,8 @@ bool WantsTestJapaneseOpen() {
     return HasTestArg(kTestOpenJapaneseArg);
 }
 
+bool WantsTestAlphabetOpen() {
+    return HasTestArg(kTestOpenAlphabetArg);
+}
+
 }  // namespace wordlock

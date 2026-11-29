@@ -39,6 +39,7 @@ void InitializeDatabase() {
                "PRIMARY KEY(lang, voice, text))");
     ExecuteSql("CREATE INDEX IF NOT EXISTS idx_tts_cache_last_used "
                "ON tts_cache(last_used_at)");
+    EnsureKanaTable();
 
     EnsureColumn("english_word", "examples_vi", "TEXT NOT NULL DEFAULT '[]'");
     EnsureColumn("english_word", "part_of_speech", "TEXT NOT NULL DEFAULT 'noun'");
@@ -90,6 +91,7 @@ void InitializeDatabase() {
     runSeed(sql);
     sqlite3_free(sql);
 
+    SeedKanaData();
     SeedTestData();
 }
 

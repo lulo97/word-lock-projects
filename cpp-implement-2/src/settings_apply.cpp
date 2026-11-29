@@ -12,6 +12,8 @@ void ApplySettingsFromJson(const std::wstring& values, bool confirm) {
         TryGetBoolField(values, L"japaneseWord", g_settings.tasks.japaneseWord);
     g_settings.tasks.dumbbellWorkout =
         TryGetBoolField(values, L"dumbbellWorkout", g_settings.tasks.dumbbellWorkout);
+    g_settings.tasks.japaneseAlphabet =
+        TryGetBoolField(values, L"japaneseAlphabet", g_settings.tasks.japaneseAlphabet);
     if (TryGetNumberField(values, L"countdownSeconds", number)) {
         g_settings.countdownSeconds = NormalizeCountdownSeconds(number);
     }

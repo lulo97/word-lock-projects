@@ -8,6 +8,7 @@ TaskType GetNextTaskType() {
     if (g_settings.tasks.multipleChoice) enabled.push_back(TaskType::Mcq);
     if (g_settings.tasks.japaneseWord) enabled.push_back(TaskType::Japanese);
     if (g_settings.tasks.dumbbellWorkout) enabled.push_back(TaskType::Dumbbell);
+    if (g_settings.tasks.japaneseAlphabet) enabled.push_back(TaskType::Alphabet);
 
     if (enabled.empty()) {
         return TaskType::English;

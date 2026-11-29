@@ -5,7 +5,7 @@
 
   var checkboxIds = [
     'englishWord', 'multipleChoice', 'japaneseWord', 'dumbbellWorkout',
-    'chromeFreeze', 'autoStart', 'autoTheme'
+    'japaneseAlphabet', 'chromeFreeze', 'autoStart', 'autoTheme'
   ];
   var checkboxes = {};
   checkboxIds.forEach(function (id) { checkboxes[id] = document.getElementById(id); });

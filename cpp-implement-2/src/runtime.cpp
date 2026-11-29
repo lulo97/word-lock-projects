@@ -22,13 +22,15 @@ int Run(HINSTANCE hInstance, int nCmdShow) {
     const bool testOpenDumbbell = WantsTestDumbbellOpen();
     const bool testOpenEnglish = WantsTestEnglishOpen();
     const bool testOpenJapanese = WantsTestJapaneseOpen();
+    const bool testOpenAlphabet = WantsTestAlphabetOpen();
     LoadSettings();
-    if (testOpenEnglish || testOpenJapanese || testOpenDumbbell) {
+    if (testOpenEnglish || testOpenJapanese || testOpenDumbbell || testOpenAlphabet) {
         g_settings.tasks = TaskSettings{};
         g_settings.tasks.multipleChoice = false;
         g_settings.tasks.englishWord = testOpenEnglish;
         g_settings.tasks.japaneseWord = testOpenJapanese;
         g_settings.tasks.dumbbellWorkout = testOpenDumbbell;
+        g_settings.tasks.japaneseAlphabet = testOpenAlphabet;
     }
     InitializeDatabase();
     SyncAutoStartOnStartup();
@@ -78,7 +80,7 @@ int Run(HINSTANCE hInstance, int nCmdShow) {
     if (testOpenSettings) {
         OpenSettingWindow();
     }
-    if (testOpenEnglish || testOpenJapanese || testOpenDumbbell) {
+    if (testOpenEnglish || testOpenJapanese || testOpenDumbbell || testOpenAlphabet) {
         ShowMainWindow();
     }
 

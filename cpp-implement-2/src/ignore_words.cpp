@@ -57,4 +57,16 @@ std::vector<std::wstring> ParseIgnoreWords(const std::wstring& value, bool japan
     return words;
 }
 
+std::vector<std::wstring> ParseIgnoreKana(const std::wstring& value) {
+    // Same rules as Japanese words: one line, commas, Japanese script only...
+    std::vector<std::wstring> words = ParseIgnoreWords(value, true);
+    for (const std::wstring& w : words) {
+        // ...plus exactly one character per entry.
+        if (w.size() != 1) {
+            throw std::runtime_error("invalid ignore words");
+        }
+    }
+    return words;
+}
+
 }  // namespace wordlock

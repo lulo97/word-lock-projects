@@ -6,7 +6,8 @@ void RecordWordShow(const std::string& language, int wordId) {
     if (g_db == nullptr || wordId < 0) {
         return;
     }
-    const char* value = language == "japanese" ? "japanese" : "english";
+    const char* value = language == "japanese" ? "japanese"
+                      : language == "kana" ? "kana" : "english";
     sqlite3_stmt* statement = nullptr;
     const char* sql =
         "INSERT INTO word_show_progress (language, word_id, show_count) "

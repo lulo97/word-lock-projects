@@ -22,6 +22,7 @@ void EnableOnly(TaskType task) {
     g_settings.tasks.multipleChoice = task == TaskType::Mcq;
     g_settings.tasks.japaneseWord = task == TaskType::Japanese;
     g_settings.tasks.dumbbellWorkout = task == TaskType::Dumbbell;
+    g_settings.tasks.japaneseAlphabet = task == TaskType::Alphabet;
 }
 
 }  // namespace
@@ -34,8 +35,9 @@ TEST_CASE("GetNextTaskType cycles through enabled tasks", "[unit][tasks]") {
     REQUIRE(GetNextTaskType() == TaskType::Mcq);
     REQUIRE(GetNextTaskType() == TaskType::Japanese);
     REQUIRE(GetNextTaskType() == TaskType::Dumbbell);
+    REQUIRE(GetNextTaskType() == TaskType::Alphabet);
     REQUIRE(GetNextTaskType() == TaskType::English);
-    REQUIRE(g_nextTaskIndex == 5);
+    REQUIRE(g_nextTaskIndex == 6);
 }
 
 TEST_CASE("GetNextTaskType skips disabled tasks", "[unit][tasks]") {
@@ -54,6 +56,7 @@ TEST_CASE("GetNextTaskType falls back to English when nothing is enabled",
     g_settings.tasks.multipleChoice = false;
     g_settings.tasks.japaneseWord = false;
     g_settings.tasks.dumbbellWorkout = false;
+    g_settings.tasks.japaneseAlphabet = false;
     g_nextTaskIndex = 3;
 
     REQUIRE(GetNextTaskType() == TaskType::English);

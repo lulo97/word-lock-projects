@@ -66,6 +66,10 @@ foreach(asset japanese.html japaneseInfo.html japanese.js japaneseInfo.js)
     copy_webview_asset("${CMAKE_CURRENT_SOURCE_DIR}/src/japanese/${asset}" "${asset}")
 endforeach()
 
+foreach(asset alphabet.html alphabet.css kana-score.js kana-pad.js alphabet.js)
+    copy_webview_asset("${CMAKE_CURRENT_SOURCE_DIR}/src/alphabet/${asset}" "${asset}")
+endforeach()
+
 foreach(asset mcq.html mcqResult.html mcq.js mcqResult.js)
     copy_webview_asset("${CMAKE_CURRENT_SOURCE_DIR}/src/mcq/${asset}" "${asset}")
 endforeach()

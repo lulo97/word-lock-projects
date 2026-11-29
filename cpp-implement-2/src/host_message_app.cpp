@@ -9,6 +9,7 @@ void HandleAppMessage(const std::wstring& type, const std::wstring& message,
     } else if (type == L"gpu:info") {
         reply(GetGpuInfoJson());
     } else if (type == L"app:exitInfo") {
+        RecordTaskAttempt(g_currentTask);
         FinishCurrentTask();
     } else if (type == L"tts:speak") {
         std::wstring text;

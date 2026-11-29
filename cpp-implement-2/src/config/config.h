@@ -154,6 +154,8 @@ extern const wchar_t kWebViewControllerErrorMessage[];
 extern const wchar_t kForceGpuBrowserArgument[];
 extern const wchar_t kVirtualHostName[];
 extern const bool kKillMainWebViewOnTaskFinish;
+// Set to false to restore the original round-robin task rotation.
+extern const bool kUseRandomTaskSelection;
 
 // Settings and asset file names.
 extern const wchar_t kSettingsJsonFile[];

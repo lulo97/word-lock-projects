@@ -15,6 +15,12 @@ TaskType GetNextTaskType() {
         return TaskType::English;
     }
 
+    // The random strategy needs the attempt table. Test mode keeps the
+    // deterministic rotation so existing runtime tests remain reproducible.
+    if (kUseRandomTaskSelection && !IsTestModeEnabled() && g_db != nullptr) {
+        return PickLeastAttemptedTask(enabled);
+    }
+
     const TaskType next = enabled[static_cast<size_t>(g_nextTaskIndex) % enabled.size()];
     g_nextTaskIndex = (g_nextTaskIndex + 1) % kTaskIndexWrap;
     return next;

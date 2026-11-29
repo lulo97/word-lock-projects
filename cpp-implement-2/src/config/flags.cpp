@@ -38,4 +38,8 @@ const wchar_t kTestOpenAlphabetArg[] = L"--test-open-alphabet";
 // Feature flag: finished-task WebView behavior.
 const bool kKillMainWebViewOnTaskFinish = true;
 
+// Feature flag: random task selection (lowest attempt count, random tie-break).
+// Change this one line to false to use the original round-robin rotation.
+const bool kUseRandomTaskSelection = true;
+
 }  // namespace wordlock

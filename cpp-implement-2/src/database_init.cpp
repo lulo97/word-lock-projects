@@ -40,6 +40,7 @@ void InitializeDatabase() {
     ExecuteSql("CREATE INDEX IF NOT EXISTS idx_tts_cache_last_used "
                "ON tts_cache(last_used_at)");
     EnsureKanaTable();
+    EnsureTaskMetadataTable();
 
     EnsureColumn("english_word", "examples_vi", "TEXT NOT NULL DEFAULT '[]'");
     EnsureColumn("english_word", "part_of_speech", "TEXT NOT NULL DEFAULT 'noun'");

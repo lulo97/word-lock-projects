@@ -67,6 +67,7 @@ struct AppSettings {
     bool autoTheme = kDefaultAutoTheme;
     std::wstring theme = kDefaultThemeId;
     std::wstring yoloDevice = kDefaultYoloDevice;  // "cpu", "igpu", or "gpu"
+    bool isGPU = false;  // cached dedicated-GPU probe; persisted in settings.json
     IgnoreWords ignoreWords;
 };
 
@@ -75,6 +76,11 @@ struct NvidiaSmiResult {
     std::wstring name;
     double totalMb = 0.0;
     double usedMb = 0.0;
+};
+
+struct WorkoutDeviceCapabilities {
+    bool igpu = false;
+    bool gpu = false;
 };
 
 extern AppSettings g_settings;
@@ -232,6 +238,14 @@ std::wstring GetWordProgressJson();
 std::wstring GetDatabaseInfoJson();
 void StartGpuInfoMonitor();
 std::wstring GetGpuInfoJson();
+bool IsIGPU();
+bool IsGPU();
+void SetGpuAvailability(bool available);
+const std::vector<std::wstring>& IgpuCpuKeywords();
+WorkoutDeviceCapabilities GetDeviceCapabilities();
+std::wstring EffectiveYoloDevice();
+bool RunHiddenCommand(const std::wstring& cmdLine, std::string& output,
+                      DWORD& exitCode);
 std::string RunHiddenSmiCommand(const std::wstring& cmdLine);
 double QueryNvidiaSmiUsedMb();
 NvidiaSmiResult QueryNvidiaSmi();
@@ -273,6 +287,8 @@ int NormalizeCountdownSeconds(double value);
 double NormalizeVolume(double value);
 std::wstring NormalizeTheme(const std::wstring& value);
 std::wstring NormalizeYoloDevice(const std::wstring& value);
+std::wstring NormalizeYoloDeviceForCapabilities(
+    const std::wstring& value, const WorkoutDeviceCapabilities& capabilities);
 std::wstring NextThemeId(const std::wstring& current);
 std::wstring Trim(const std::wstring& value);
 void PaintCenteredText(HWND hwnd, const wchar_t* text, int fontHeight,

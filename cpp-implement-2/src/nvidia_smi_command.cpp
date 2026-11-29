@@ -4,14 +4,19 @@
 
 namespace wordlock {
 
-// Runs nvidia-smi without flashing a console window and captures stdout/stderr.
-std::string RunHiddenSmiCommand(const std::wstring& cmdLine) {
+// Runs a command without flashing a console window and captures stdout/stderr
+// plus the process exit code.
+bool RunHiddenCommand(const std::wstring& cmdLine, std::string& output,
+                      DWORD& exitCode) {
+    output.clear();
+    exitCode = 1;
+
     SECURITY_ATTRIBUTES attributes{};
     attributes.nLength = sizeof(attributes);
     attributes.bInheritHandle = TRUE;
     HANDLE readPipe = nullptr;
     HANDLE writePipe = nullptr;
-    if (!CreatePipe(&readPipe, &writePipe, &attributes, 0)) return {};
+    if (!CreatePipe(&readPipe, &writePipe, &attributes, 0)) return false;
     SetHandleInformation(readPipe, HANDLE_FLAG_INHERIT, 0);
 
     STARTUPINFOW startup{};
@@ -30,10 +35,9 @@ std::string RunHiddenSmiCommand(const std::wstring& cmdLine) {
     CloseHandle(writePipe);
     if (!started) {
         CloseHandle(readPipe);
-        return {};
+        return false;
     }
 
-    std::string output;
     char buffer[512];
     DWORD bytesRead = 0;
     while (ReadFile(readPipe, buffer, sizeof(buffer), &bytesRead, nullptr) &&
@@ -41,9 +45,17 @@ std::string RunHiddenSmiCommand(const std::wstring& cmdLine) {
         output.append(buffer, bytesRead);
     }
     WaitForSingleObject(process.hProcess, INFINITE);
+    GetExitCodeProcess(process.hProcess, &exitCode);
     CloseHandle(process.hProcess);
     CloseHandle(process.hThread);
     CloseHandle(readPipe);
+    return true;
+}
+
+std::string RunHiddenSmiCommand(const std::wstring& cmdLine) {
+    std::string output;
+    DWORD exitCode = 1;
+    RunHiddenCommand(cmdLine, output, exitCode);
     return output;
 }
 

@@ -15,7 +15,7 @@ void InitializeWebViewEnvironment() {
     if (!IsTestModeEnabled()) {
         auto requested = Microsoft::WRL::Make<CoreWebView2EnvironmentOptions>();
         requested->put_AdditionalBrowserArguments(
-            BrowserArgumentsForDevice(g_settings.yoloDevice).c_str());
+            BrowserArgumentsForDevice(EffectiveYoloDevice()).c_str());
         options = requested;
     }
 

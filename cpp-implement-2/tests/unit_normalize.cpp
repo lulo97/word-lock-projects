@@ -39,6 +39,20 @@ TEST_CASE("Workout device ids normalize to cpu, igpu, or gpu", "[unit][normalize
     REQUIRE(gpu.find(L"--gpu-vendor-id=0x10de") != std::wstring::npos);
 }
 
+TEST_CASE("Workout devices fall back to hardware that is present",
+          "[unit][normalize][hardware]") {
+    const WorkoutDeviceCapabilities none{false, false};
+    const WorkoutDeviceCapabilities igpuOnly{true, false};
+    const WorkoutDeviceCapabilities gpuOnly{false, true};
+
+    REQUIRE(NormalizeYoloDeviceForCapabilities(L"cpu", none) == L"cpu");
+    REQUIRE(NormalizeYoloDeviceForCapabilities(L"igpu", none) == L"cpu");
+    REQUIRE(NormalizeYoloDeviceForCapabilities(L"gpu", none) == L"cpu");
+    REQUIRE(NormalizeYoloDeviceForCapabilities(L"gpu", igpuOnly) == L"igpu");
+    REQUIRE(NormalizeYoloDeviceForCapabilities(L"igpu", gpuOnly) == L"gpu");
+    REQUIRE(NormalizeYoloDeviceForCapabilities(L"gpu", gpuOnly) == L"gpu");
+}
+
 TEST_CASE("Theme ids normalize and cycle deterministically", "[unit][normalize]") {
     REQUIRE(ThemeIds().size() == 10);
     REQUIRE(NormalizeTheme(L"midnight") == L"midnight");

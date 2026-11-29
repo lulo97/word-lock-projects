@@ -16,6 +16,10 @@ const wchar_t kPortableExecutableEnv[] = L"PORTABLE_EXECUTABLE_FILE";
 const wchar_t kUserProfileEnv[] = L"USERPROFILE";
 const wchar_t kDataDirectoryName[] = L"pomodoro_lock_cpp\\";
 
+// Hardware probes can be forced in tests so UI options stay deterministic.
+const wchar_t kTestIgpuAvailableEnv[] = L"WORDLOCK_TEST_IGPU_AVAILABLE";
+const wchar_t kTestGpuAvailableEnv[] = L"WORDLOCK_TEST_GPU_AVAILABLE";
+
 // Environment flag values and name helpers.
 const wchar_t kEnvFlagEnabledValue[] = L"1";
 const wchar_t kTestClassSuffix[] = L"Test";

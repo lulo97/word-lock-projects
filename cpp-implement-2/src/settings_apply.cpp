@@ -3,7 +3,7 @@
 namespace wordlock {
 
 void ApplySettingsFromJson(const std::wstring& values, bool confirm) {
-    const std::wstring previousDevice = NormalizeYoloDevice(g_settings.yoloDevice);
+    const std::wstring previousDevice = EffectiveYoloDevice();
     double number = 0.0;
     g_settings.tasks.englishWord =
         TryGetBoolField(values, L"englishWord", g_settings.tasks.englishWord);
@@ -34,7 +34,8 @@ void ApplySettingsFromJson(const std::wstring& values, bool confirm) {
 
     std::wstring yoloDevice;
     if (TryGetStringField(values, L"yoloDevice", yoloDevice)) {
-        g_settings.yoloDevice = NormalizeYoloDevice(yoloDevice);
+        g_settings.yoloDevice =
+            NormalizeYoloDeviceForCapabilities(yoloDevice, GetDeviceCapabilities());
     }
 
     g_nextTaskIndex = 0;
@@ -46,7 +47,7 @@ void ApplySettingsFromJson(const std::wstring& values, bool confirm) {
     // WebView2 adapter flags are only read when its environment starts.
     const bool deviceChanged =
         confirm && !IsTestModeEnabled() && !IsChromeFreezeMockEnabled() &&
-        NormalizeYoloDevice(g_settings.yoloDevice) != previousDevice;
+        EffectiveYoloDevice() != previousDevice;
     if (deviceChanged) {
         HWND parent = g_settingWindow && IsWindow(g_settingWindow) ? g_settingWindow
                                                                    : g_mainWindow;

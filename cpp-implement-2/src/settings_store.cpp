@@ -12,15 +12,21 @@ void LoadSettings() {
             try { g_settings.countdownSeconds = NormalizeCountdownSeconds(std::stod(seconds)); }
             catch (...) { /* keep the default */ }
         }
+        g_settings.isGPU = IsGPU();
+        g_settings.yoloDevice = EffectiveYoloDevice();
         return;
     }
 
     const std::filesystem::path path =
         std::filesystem::path(GetDataDirectory()) / kSettingsJsonFile;
     std::ifstream file(path, std::ios::binary);
-    if (!file) return;
-    const std::string bytes((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
-    const std::wstring json = Utf8ToWide(bytes);
+    const std::string bytes((std::istreambuf_iterator<char>(file)),
+                            std::istreambuf_iterator<char>());
+    std::wstring json = Utf8ToWide(bytes);
+
+    const bool hasGpuSetting = json.find(L"\"isGPU\":") != std::wstring::npos;
+    g_settings.isGPU = TryGetBoolField(json, L"isGPU", false);
+    if (hasGpuSetting) SetGpuAvailability(g_settings.isGPU);
 
     double number = 0.0;
     g_settings.tasks.englishWord = TryGetBoolField(json, L"englishWord", kDefaultEnglishTask);
@@ -29,27 +35,25 @@ void LoadSettings() {
     g_settings.tasks.dumbbellWorkout = TryGetBoolField(json, L"dumbbellWorkout", kDefaultDumbbellTask);
     g_settings.tasks.japaneseAlphabet = TryGetBoolField(json, L"japaneseAlphabet", kDefaultAlphabetTask);
     g_settings.tasks.squatWorkout = TryGetBoolField(json, L"squatWorkout", kDefaultSquatTask);
-    if (TryGetNumberField(json, L"countdownSeconds", number)) {
-        g_settings.countdownSeconds = NormalizeCountdownSeconds(number);
-    }
-    if (TryGetNumberField(json, L"masterVolume", number)) {
-        g_settings.masterVolume = NormalizeVolume(number);
-    }
+    if (TryGetNumberField(json, L"countdownSeconds", number)) g_settings.countdownSeconds = NormalizeCountdownSeconds(number);
+    if (TryGetNumberField(json, L"masterVolume", number)) g_settings.masterVolume = NormalizeVolume(number);
     g_settings.chromeFreeze = TryGetBoolField(json, L"chromeFreeze", kDefaultChromeFreeze);
     g_settings.autoStart = TryGetBoolField(json, L"autoStart", kDefaultAutoStart);
     g_settings.autoTheme = TryGetBoolField(json, L"autoTheme", kDefaultAutoTheme);
-    std::wstring theme;
-    if (TryGetStringField(json, L"theme", theme)) {
-        g_settings.theme = NormalizeTheme(theme);
-    }
-    std::wstring yoloDevice;
-    if (TryGetStringField(json, L"yoloDevice", yoloDevice)) {
-        g_settings.yoloDevice = NormalizeYoloDevice(yoloDevice);
-    }
+    std::wstring theme, yoloDevice;
+    if (TryGetStringField(json, L"theme", theme)) g_settings.theme = NormalizeTheme(theme);
+    if (TryGetStringField(json, L"yoloDevice", yoloDevice)) g_settings.yoloDevice = yoloDevice;
+
     std::vector<std::wstring> words;
     if (TryGetStringArrayField(json, L"english", words)) g_settings.ignoreWords.english = words;
     if (TryGetStringArrayField(json, L"japanese", words)) g_settings.ignoreWords.japanese = words;
     if (TryGetStringArrayField(json, L"kana", words)) g_settings.ignoreWords.kana = words;
+
+    g_settings.yoloDevice = EffectiveYoloDevice();
+    if (!hasGpuSetting) {
+        g_settings.isGPU = IsGPU();  // Probe once, then persist for later launches.
+        SaveSettings();
+    }
 }
 
 std::wstring JsonStringArray(const std::vector<std::wstring>& values) {
@@ -63,9 +67,7 @@ std::wstring JsonStringArray(const std::vector<std::wstring>& values) {
 }
 
 void SaveSettings() {
-    if (IsTestDataMode()) {
-        return;
-    }
+    if (IsTestDataMode()) return;
     const std::filesystem::path path =
         std::filesystem::path(GetDataDirectory()) / kSettingsJsonFile;
     std::ofstream file(path, std::ios::binary | std::ios::trunc);
@@ -84,6 +86,7 @@ void SaveSettings() {
     json += L"  \"autoTheme\": " + std::wstring(BoolLiteral(g_settings.autoTheme)) + L",\n";
     json += L"  \"theme\": \"" + JsonEscape(g_settings.theme) + L"\",\n";
     json += L"  \"yoloDevice\": \"" + JsonEscape(g_settings.yoloDevice) + L"\",\n";
+    json += L"  \"isGPU\": " + std::wstring(BoolLiteral(g_settings.isGPU)) + L",\n";
     json += L"  \"ignoreWords\": {\n";
     json += L"    \"english\": " + JsonStringArray(g_settings.ignoreWords.english) + L",\n";
     json += L"    \"japanese\": " + JsonStringArray(g_settings.ignoreWords.japanese) + L",\n";

@@ -3,6 +3,9 @@
 namespace wordlock {
 
 std::wstring BuildSettingsDataJson() {
+    const WorkoutDeviceCapabilities capabilities = GetDeviceCapabilities();
+    const std::wstring device =
+        NormalizeYoloDeviceForCapabilities(g_settings.yoloDevice, capabilities);
     std::wstring json = L"{";
     json += L"\"englishWord\":" + std::wstring(BoolLiteral(g_settings.tasks.englishWord));
     json += L",\"multipleChoice\":" + std::wstring(BoolLiteral(g_settings.tasks.multipleChoice));
@@ -16,7 +19,10 @@ std::wstring BuildSettingsDataJson() {
     json += L",\"autoStart\":" + std::wstring(BoolLiteral(g_settings.autoStart));
     json += L",\"autoTheme\":" + std::wstring(BoolLiteral(g_settings.autoTheme));
     json += L",\"theme\":" + JsLiteral(g_settings.theme);
-    json += L",\"yoloDevice\":" + JsLiteral(g_settings.yoloDevice);
+    json += L",\"yoloDevice\":" + JsLiteral(device);
+    json += L",\"igpuAvailable\":" + std::wstring(BoolLiteral(capabilities.igpu));
+    json += L",\"gpuAvailable\":" + std::wstring(BoolLiteral(capabilities.gpu));
+    json += L",\"isGPU\":" + std::wstring(BoolLiteral(g_settings.isGPU));
     json += L",\"caloriePerRep\":" + std::to_wstring(kCaloriePerRep);
     json += L",\"ignoreWords\":{\"english\":" + JsonStringArray(g_settings.ignoreWords.english) +
             L",\"japanese\":" + JsonStringArray(g_settings.ignoreWords.japanese) +

@@ -25,7 +25,12 @@
   var countdownSecondsEl = document.getElementById('countdownSeconds');
   var yoloDeviceEl = document.getElementById('yoloDevice');
   var yoloWarnEl = document.getElementById('yoloRestartWarn');
+  var noIGpuEl = document.getElementById('yoloNoIGpuNote');
+  var noGpuEl = document.getElementById('yoloNoGpuNote');
   var savedYoloDevice = 'gpu';
+  var deviceOrder = ['cpu', 'igpu', 'gpu'];
+  var deviceLabels = { cpu: 'CPU', igpu: 'iGPU', gpu: 'GPU (RTX 4050)' };
+  var deviceAvailability = { cpu: true, igpu: true, gpu: true };
   var themeGridEl = document.getElementById('themeGrid');
   var selectedTheme = 'paper';
 
@@ -34,15 +39,36 @@
   }
   yoloDeviceEl.addEventListener('change', updateRestartWarning);
 
+  function renderDeviceOptions(availability, requested) {
+    deviceAvailability = {
+      cpu: true,
+      igpu: availability.igpu !== false,
+      gpu: availability.gpu !== false
+    };
+    yoloDeviceEl.replaceChildren();
+    deviceOrder.forEach(function (value) {
+      if (!deviceAvailability[value]) return;
+      var option = document.createElement('option');
+      option.value = value;
+      option.textContent = deviceLabels[value];
+      yoloDeviceEl.appendChild(option);
+    });
+    var fallback = deviceAvailability.gpu ? 'gpu'
+        : (deviceAvailability.igpu ? 'igpu' : 'cpu');
+    var selected = deviceAvailability[requested] ? requested : fallback;
+    yoloDeviceEl.value = selected;
+    if (noIGpuEl) noIGpuEl.hidden = deviceAvailability.igpu;
+    if (noGpuEl) noGpuEl.hidden = deviceAvailability.gpu;
+    savedYoloDevice = selected;
+    updateRestartWarning();
+  }
+
   window.app.on('settings:changed', function (data) {
     var settings = data && data.settings;
     if (!settings) return;
-    var device = ['cpu', 'igpu', 'gpu'].indexOf(settings.yoloDevice) >= 0
-        ? settings.yoloDevice
-        : 'gpu';
-    savedYoloDevice = device;
-    yoloDeviceEl.value = device;
-    updateRestartWarning();
+    renderDeviceOptions(
+        { igpu: settings.igpuAvailable, gpu: settings.gpuAvailable },
+        settings.yoloDevice);
   });
 
   function renderThemeCards(themes) {
@@ -98,11 +124,9 @@
     checkboxIds.forEach(function (id) { checkboxes[id].checked = !!settings[id]; });
     masterVolumeEl.value = settings.masterVolume;
     countdownSecondsEl.value = settings.countdownSeconds;
-    yoloDeviceEl.value = ['cpu', 'igpu', 'gpu'].indexOf(settings.yoloDevice) >= 0
-        ? settings.yoloDevice
-        : 'gpu';
-    savedYoloDevice = yoloDeviceEl.value;
-    updateRestartWarning();
+    renderDeviceOptions(
+        { igpu: settings.igpuAvailable, gpu: settings.gpuAvailable },
+        settings.yoloDevice);
     selectedTheme = settings.theme || 'paper';
     renderVolume();
     renderThemeCards(themes);

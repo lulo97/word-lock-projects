@@ -40,7 +40,7 @@ std::wstring ModeJson(const std::wstring& mode, const std::wstring& name,
 }
 
 std::wstring QueryGpuInfoJson() {
-    const std::wstring mode = NormalizeYoloDevice(g_settings.yoloDevice);
+    const std::wstring mode = EffectiveYoloDevice();
     if (mode == L"cpu") {
         return ModeJson(mode, L"CPU (WASM)", false, 0, 0, 0);
     }
@@ -59,7 +59,7 @@ std::wstring QueryGpuInfoJson() {
 
 void RefreshGpuInfo() {
     const std::wstring json = QueryGpuInfoJson();
-    const std::wstring mode = NormalizeYoloDevice(g_settings.yoloDevice);
+    const std::wstring mode = EffectiveYoloDevice();
     std::lock_guard<std::mutex> lock(CacheMutex());
     Cache() = json;
     CacheMode() = mode;
@@ -77,7 +77,7 @@ void StartGpuInfoMonitor() {
 }
 
 std::wstring GetGpuInfoJson() {
-    const std::wstring mode = NormalizeYoloDevice(g_settings.yoloDevice);
+    const std::wstring mode = EffectiveYoloDevice();
     {
         std::lock_guard<std::mutex> lock(CacheMutex());
         if (CacheMode() == mode && !Cache().empty()) return Cache();

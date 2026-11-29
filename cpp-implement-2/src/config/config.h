@@ -139,6 +139,8 @@ extern const wchar_t kTestOpenSquatArg[];
 extern const wchar_t kTestOpenEnglishArg[];
 extern const wchar_t kTestOpenJapaneseArg[];
 extern const wchar_t kTestOpenAlphabetArg[];
+extern const wchar_t kTestIgpuAvailableEnv[];
+extern const wchar_t kTestGpuAvailableEnv[];
 extern const wchar_t kEnvFlagEnabledValue[];
 extern const wchar_t kTestClassSuffix[];
 extern const wchar_t kNameSeparator[];

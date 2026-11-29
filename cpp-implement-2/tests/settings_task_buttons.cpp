@@ -59,6 +59,12 @@ constexpr char kTaskButtonsScript[] = R"JS((async function () {
   deviceSelect.dispatchEvent(new Event('change'));
   if (restartWarn && restartWarn.hidden) send('settings:restart-warning-cleared');
 
+  var noIGpu = document.getElementById('yoloNoIGpuNote');
+  var noGpu = document.getElementById('yoloNoGpuNote');
+  if (noIGpu && noIGpu.hidden && noGpu && noGpu.hidden) {
+    send('settings:hardware-notes-hidden');
+  }
+
   var checkAll = document.getElementById('selectAllTasks');
   var clearAll = document.getElementById('clearAllTasks');
   if (checkAll && clearAll &&
@@ -89,6 +95,8 @@ TEST_CASE("Settings quick buttons check and uncheck every task",
     options.args = L"--test-open-settings";
     options.commandScript = kTaskButtonsScript;
     options.wantDomDump = true;
+    options.env = {{L"WORDLOCK_TEST_IGPU_AVAILABLE", L"1"},
+                   {L"WORDLOCK_TEST_GPU_AVAILABLE", L"1"}};
     options.prefix = L"PomodoroLockTaskButtons";
     TestApp app(options);
 
@@ -102,7 +110,7 @@ TEST_CASE("Settings quick buttons check and uncheck every task",
     const std::vector<std::string> requiredMessages{
         "settings:device-options", "settings:restart-hint",
         "settings:restart-warning", "settings:restart-warning-cleared",
-        "settings:task-buttons-present",
+        "settings:hardware-notes-hidden", "settings:task-buttons-present",
         "settings:tasks-unchecked", "settings:non-task-preserved",
         "settings:tasks-checked"};
     REQUIRE(WaitForAllMessages(app.messageLog, requiredMessages, 6000));

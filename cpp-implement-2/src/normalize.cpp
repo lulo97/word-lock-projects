@@ -42,6 +42,18 @@ std::wstring NormalizeYoloDevice(const std::wstring& value) {
     return kDefaultYoloDevice;
 }
 
+std::wstring NormalizeYoloDeviceForCapabilities(
+    const std::wstring& value, const WorkoutDeviceCapabilities& capabilities) {
+    const std::wstring device = NormalizeYoloDevice(value);
+    if (device == L"igpu" && !capabilities.igpu) {
+        return capabilities.gpu ? L"gpu" : L"cpu";
+    }
+    if (device == L"gpu" && !capabilities.gpu) {
+        return capabilities.igpu ? L"igpu" : L"cpu";
+    }
+    return device;
+}
+
 std::wstring NextThemeId(const std::wstring& current) {
     const auto& themes = ThemeIds();
     const auto it = std::find(themes.begin(), themes.end(), current);

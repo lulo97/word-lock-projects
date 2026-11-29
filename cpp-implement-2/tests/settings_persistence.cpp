@@ -50,18 +50,23 @@ TEST_CASE("Settings persist in settings.json across an app restart",
     }
 
     REQUIRE(std::filesystem::exists(home.path / L"settings.json"));
+    const std::string savedSettings = ReadFile(home.path / L"settings.json");
+    INFO("Saved settings: " << savedSettings);
+    REQUIRE(savedSettings.find("\"isGPU\": true") != std::string::npos);
 
     TestApp::Options secondOptions = firstOptions;
     secondOptions.commandScript =
         "(async function () { var data = await window.app.call('settings:get'); "
         "if (data) window.app.send('settings:persist-' + data.theme + '-' + "
-        "data.countdownSeconds); })();";
+        "data.countdownSeconds); "
+        "if (data && data.isGPU === true) window.app.send('settings:gpu-cached'); })();";
     secondOptions.prefix = L"PomodoroLockSettingsPersistSecond";
 
     TestApp second(secondOptions);
     REQUIRE(second.WaitVisible(second.settingClass, 4000));
     REQUIRE(WaitForNonEmptyFile(second.dumpFile, 5000));
     REQUIRE(second.WaitForMessage("settings:persist-midnight-42", 4000));
+    REQUIRE(second.WaitForMessage("settings:gpu-cached", 4000));
     INFO("Host messages after restart: " << ReadFile(second.messageLog));
     second.Quit();
 }

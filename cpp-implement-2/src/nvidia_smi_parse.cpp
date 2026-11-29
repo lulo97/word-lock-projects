@@ -45,14 +45,26 @@ double SumProcessTableMb(const std::string& output) {
 
 }  // namespace
 
-// compute-apps covers CUDA; the full table also catches WebGPU/D3D11 processes.
+// Per-app numbers come from compute-apps (CUDA) or the process table when
+// available. WDDM drivers report per-process memory as N/A, so fall back to
+// the GPU-wide used figure. That fallback includes other apps' usage.
+double QueryNvidiaSmiGpuUsedMb() {
+    const std::string out = RunHiddenSmiCommand(
+        L"nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits");
+    if (out.empty()) return 0;
+    try { return std::stod(out.substr(0, out.find('\n'))); }
+    catch (...) { return 0; }
+}
+
 double QueryNvidiaSmiUsedMb() {
     const std::string compute = RunHiddenSmiCommand(
         L"nvidia-smi --query-compute-apps=process_name,used_gpu_memory "
         L"--format=csv,noheader,nounits");
     const double used = SumCsvMb(compute);
     if (used > 0) return used;
-    return SumProcessTableMb(RunHiddenSmiCommand(L"nvidia-smi"));
+    const double table = SumProcessTableMb(RunHiddenSmiCommand(L"nvidia-smi"));
+    if (table > 0) return table;
+    return QueryNvidiaSmiGpuUsedMb();
 }
 
 }  // namespace wordlock

@@ -29,6 +29,9 @@
   var panelEl = $('squat-panel');
   var doneEl = $('done');
 
+  var gpuInfoEl = $('gpu-info');
+  var vramInfoEl = $('vram-info');
+
 
   // =========================
   // APPLICATION STATE
@@ -43,6 +46,7 @@
   var busy = false;
   var testPaused = false;
   var lastVideoTime = -1;
+  var gpuInfo = null;
 
   var segments = [];
 
@@ -306,6 +310,11 @@
   // =========================
 
   function cleanup() {
+    if (gpuInfo) {
+      gpuInfo.stop();
+      gpuInfo = null;
+    }
+
     if (pose) {
       try { pose.close(); } catch (error) { console.warn(error); }
       pose = null;
@@ -350,6 +359,9 @@
 
     // Show the page before the camera and model finish loading.
     if (window.app && window.app.reveal) window.app.reveal();
+
+    gpuInfo = window.WorkoutPose.startGpuInfo(gpuInfoEl, vramInfoEl,
+        { mock: mockMode });
 
     try {
       if (mockMode) {

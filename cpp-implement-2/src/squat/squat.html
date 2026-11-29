@@ -35,6 +35,8 @@
 
       <p id="status" class="ui-hint truncate">Starting YOLO...</p>
       <p id="pose-info" class="ui-hint truncate">Model: loading...</p>
+      <p id="gpu-info" class="ui-hint truncate">GPU: ...</p>
+      <p id="vram-info" class="ui-hint truncate">VRAM: ...</p>
       <p id="done" class="ui-done hidden">Workout completed!</p>
     </aside>
   </main>
@@ -42,6 +44,7 @@
   <!-- Shared workout engine first, then squat-specific scripts. -->
   <!-- MediaPipe pose-tracker.js / pose-select.js are not needed here. -->
   <script src="workout/workout-pose.js"></script>
+  <script src="workout/workout-info.js"></script>
   <script src="workout/yolo-tracker.js"></script>
   <script src="squat/squat-counter.js"></script>
   <script src="squat/squat.js"></script>

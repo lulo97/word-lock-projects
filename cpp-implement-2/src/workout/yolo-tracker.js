@@ -93,10 +93,14 @@
     var ctx = canvas.getContext('2d', { willReadFrequently: true });
     var area = IMG_SIZE * IMG_SIZE;
     var input = new Float32Array(3 * area);
-    var filters = {
-      left: [new OneEuro(), new OneEuro(), new OneEuro()],
-      right: [new OneEuro(), new OneEuro(), new OneEuro()]
-    };
+    // One filter per COCO keypoint. Both workout tasks consume the smoothed
+    // keypoints: dumbbell uses the arm subset, squat uses the torso points.
+    var filters = [];
+    function freshFilters() {
+      filters.length = 0;
+      for (var i = 0; i < 17; i++) filters.push(new OneEuro());
+    }
+    freshFilters();
     var closed = false;
     var runQueue = Promise.resolve();
 
@@ -115,8 +119,8 @@
       [inputName]: new ort.Tensor('float32', new Float32Array(3 * area), [1, 3, IMG_SIZE, IMG_SIZE])
     });
 
-    function resetFilters(side) {
-      filters[side] = [new OneEuro(), new OneEuro(), new OneEuro()];
+    function resetFilters() {
+      freshFilters();
     }
 
     async function detect(videoEl, nowMs) {
@@ -156,48 +160,53 @@
         if (a > bestArea) { bestArea = a; best = n; }
       }
       if (best < 0) {
-        resetFilters('left'); resetFilters('right');
+        resetFilters();
         return out;
       }
 
-      var kp = [];
+      var t = nowMs / 1000;
+      var raw = [];
       for (var k = 0; k < 17; k++) {
-        kp.push({
+        raw.push({
           x: (data[(5 + 3 * k) * N + best] - padX) / scale,   // video pixels
           y: (data[(6 + 3 * k) * N + best] - padY) / scale,
           c: data[(7 + 3 * k) * N + best]
         });
       }
 
-      // Expose all 17 YOLO keypoints.
-      // Coordinates are normalized to the original video dimensions.
-      out.keypoints = kp.map(function (p) {
-        return {
-          x: p.x / vw,
-          y: p.y / vh,
-          c: p.c
-        };
+      // Shared OneEuro smoothing applies to every keypoint. Low-confidence
+      // detections are passed through with their filter reset so stale state
+      // does not pull the next valid detection off target.
+      var kp = raw.map(function (p, index) {
+        if (p.c <= CONF_KP) {
+          filters[index] = new OneEuro();
+          return p;
+        }
+        var s = filters[index].filter([p.x, p.y], t);
+        return { x: s[0], y: s[1], c: p.c };
       });
 
-      // Left/right sanity check on the raw frame (same as the Python version).
+      // Expose all 17 smoothed keypoints, normalized to the video dimensions.
+      out.keypoints = kp.map(function (p) {
+        return { x: p.x / vw, y: p.y / vh, c: p.c };
+      });
+
+      // Left/right sanity check (same as the Python version).
       var map = { left: ARMS.left, right: ARMS.right };
       if (kp[5].c > CONF_KP && kp[6].c > CONF_KP && kp[5].x < kp[6].x) {
         map = { left: ARMS.right, right: ARMS.left };
       }
 
-      var t = nowMs / 1000;
       ['left', 'right'].forEach(function (side) {
         var pts = map[side].map(function (j) { return kp[j]; });
-        if (!pts.every(function (p) { return p.c > CONF_KP; })) {
-          resetFilters(side);
-          return;
-        }
+        if (!pts.every(function (p) { return p.c > CONF_KP; })) return;
         var angle = window.WorkoutPose.calculateAngle(pts[0], pts[1], pts[2]);
-        var smooth = pts.map(function (p, idx) {
-          var s = filters[side][idx].filter([p.x, p.y], t);
-          return { x: s[0] / vw, y: s[1] / vh };   // normalized, like MediaPipe
-        });
-        out[side] = { angle: angle, points: smooth };
+        out[side] = {
+          angle: angle,
+          points: pts.map(function (p) {
+            return { x: p.x / vw, y: p.y / vh };   // normalized, like MediaPipe
+          })
+        };
       });
       return out;
     }

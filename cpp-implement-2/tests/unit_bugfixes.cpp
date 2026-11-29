@@ -66,6 +66,7 @@ TEST_CASE("String array lookup matches exact keys", "[unit][json]") {
 TEST_CASE("Workout scripts are deployed in task folders", "[unit][assets]") {
     const std::filesystem::path dir = std::filesystem::path(APP_EXE).parent_path();
     REQUIRE(std::filesystem::exists(dir / L"workout" / L"workout-pose.js"));
+    REQUIRE(std::filesystem::exists(dir / L"workout" / L"workout-info.js"));
     REQUIRE(std::filesystem::exists(dir / L"workout" / L"yolo-tracker.js"));
     REQUIRE(std::filesystem::exists(dir / L"dumbbell" / L"rep-counter.js"));
     REQUIRE(std::filesystem::exists(dir / L"dumbbell" / L"overlay.js"));

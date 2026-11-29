@@ -19,6 +19,15 @@ constexpr char kSquatScript[] = R"JS((function () {
     var stage = document.getElementById('squat-stage');
     if (stage && stage.textContent.indexOf('DONE') >= 0) signal('squat:done');
 
+    var gpu = document.getElementById('gpu-info');
+    if (gpu && gpu.textContent.indexOf('unavailable (mock)') >= 0) {
+      signal('squat:gpu-info-mock');
+    }
+    var vram = document.getElementById('vram-info');
+    if (vram && vram.textContent.indexOf('unavailable (mock)') >= 0) {
+      signal('squat:vram-info-mock');
+    }
+
     // Confirm the fake keypoints were actually drawn on the overlay.
     if (!seen['squat:overlay-drawn'] && mock && mock.detectCount > 5) {
       var canvas = document.getElementById('overlay');
@@ -33,7 +42,8 @@ constexpr char kSquatScript[] = R"JS((function () {
 
     if (seen['squat:no-camera'] && seen['squat:detecting'] &&
         seen['squat:overlay-drawn'] && seen['squat:10-reps'] &&
-        seen['squat:done']) {
+        seen['squat:done'] && seen['squat:gpu-info-mock'] &&
+        seen['squat:vram-info-mock']) {
       clearInterval(timer);
     }
   }, 50);
@@ -59,7 +69,8 @@ TEST_CASE("Squat mock runs the full ten reps without a camera",
 
     const std::vector<std::string> requiredMessages{
         "squat:no-camera", "squat:detecting", "squat:overlay-drawn",
-        "squat:10-reps", "squat:done"};
+        "squat:10-reps", "squat:done", "squat:gpu-info-mock",
+        "squat:vram-info-mock"};
     REQUIRE(WaitForAllMessages(testApp.messageLog, requiredMessages, 15000));
 
     INFO("Squat DOM dump: " << ReadFile(testApp.dumpFile));

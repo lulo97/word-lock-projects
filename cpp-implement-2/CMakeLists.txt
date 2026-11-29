@@ -84,7 +84,7 @@ add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
             "$<TARGET_FILE_DIR:${PROJECT_NAME}>/squat"
 )
 
-foreach(asset workout-pose.js yolo-tracker.js)
+foreach(asset workout-pose.js workout-info.js yolo-tracker.js)
     copy_webview_asset("${CMAKE_CURRENT_SOURCE_DIR}/src/workout/${asset}" "workout/${asset}")
 endforeach()
 

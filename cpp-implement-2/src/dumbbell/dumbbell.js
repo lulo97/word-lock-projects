@@ -30,31 +30,7 @@
   var testPaused = false;
   var mockMode = window.__WORDLOCK_DUMBBELL_MOCK__ === true ||
       window.location.search.indexOf('mock=1') !== -1;
-  var gpuInfoTimer = null;
-
-  function updateGpuInfo() {
-    if (!window.app || !window.app.call) return;
-    window.app.call('gpu:info').then(function (info) {
-      if (finished) return;
-      if (!info || !info.available) {
-        gpuInfoEl.textContent = 'GPU: unavailable';
-        vramInfoEl.textContent = 'VRAM: unavailable';
-        return;
-      }
-      gpuInfoEl.textContent = 'GPU: ' + (info.name || 'unknown GPU');
-      if (typeof info.usedMb === 'number' && typeof info.totalMb === 'number') {
-        vramInfoEl.textContent = 'VRAM: ' + info.usedMb.toFixed(0) + ' / ' +
-            info.totalMb.toFixed(0) + ' MB';
-      } else if (typeof info.totalMb === 'number') {
-        vramInfoEl.textContent = 'VRAM: ' + info.totalMb.toFixed(0) + ' MB';
-      } else {
-        vramInfoEl.textContent = 'VRAM: unavailable';
-      }
-    }).catch(function () {
-      gpuInfoEl.textContent = 'GPU: unavailable';
-      vramInfoEl.textContent = 'VRAM: unavailable';
-    });
-  }
+  var gpuInfo = null;
 
   function installMockVideo() {
     Object.defineProperty(videoEl, 'videoWidth', {
@@ -155,9 +131,9 @@
 
   function stop() {
     finished = true;
-    if (gpuInfoTimer) {
-      clearInterval(gpuInfoTimer);
-      gpuInfoTimer = null;
+    if (gpuInfo) {
+      gpuInfo.stop();
+      gpuInfo = null;
     }
     if (pose) pose.close();
     pose = null;
@@ -171,13 +147,12 @@
     renderReps();
     window.app.reveal();   // the layout is static, no need to wait for camera or model
 
+    gpuInfo = window.WorkoutPose.startGpuInfo(gpuInfoEl, vramInfoEl,
+        { mock: mockMode });
+
     if (mockMode) {
-      gpuInfoEl.textContent = 'GPU: unavailable (mock)';
-      vramInfoEl.textContent = 'VRAM: unavailable (mock)';
       installMockVideo();
     } else {
-      updateGpuInfo();
-      gpuInfoTimer = setInterval(updateGpuInfo, 2000);
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         statusEl.textContent = 'Camera error: mediaDevices unavailable';
         poseInfoEl.textContent = 'Pose: unavailable';

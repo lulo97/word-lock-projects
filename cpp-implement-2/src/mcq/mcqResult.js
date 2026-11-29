@@ -3,14 +3,25 @@
   'use strict';
 
   var resultEl = document.getElementById('result');
-  var detailsEl = document.getElementById('details');
+  var questionEl = document.getElementById('question');
+  var answersEl = document.getElementById('answers');
+  var explanationEl = document.getElementById('explanation');
 
-  function addField(label, value) {
-    var dt = document.createElement('dt');
-    dt.textContent = label;
-    var dd = document.createElement('dd');
-    dd.textContent = String(value == null ? '' : value);
-    detailsEl.append(dt, dd);
+  function row(index, state, tag, answers) {
+    if (index < 0 || index >= answers.length) return;
+    var item = document.createElement('div');
+    item.className = 'mcq-option mcq-row';
+    item.dataset.state = state;
+    var badge = document.createElement('span');
+    badge.className = 'mcq-badge';
+    badge.textContent = String.fromCharCode(65 + index);
+    var text = document.createElement('span');
+    text.textContent = answers[index];
+    var label = document.createElement('span');
+    label.className = 'mcq-tag';
+    label.textContent = tag;
+    item.append(badge, text, label);
+    answersEl.appendChild(item);
   }
 
   async function loadResult() {
@@ -26,18 +37,26 @@
 
     if (!mcq) {
       resultEl.textContent = 'Question not found';
+      resultEl.dataset.state = 'bad';
       window.app.reveal();
       return;
     }
 
-    var correct = selected === mcq.correct_answer_idx;
-    resultEl.textContent = correct ? 'Correct' : 'Wrong';
-    resultEl.dataset.state = correct ? 'ok' : 'bad';
+    var answers = mcq.answers || [];
+    var valid = selected >= 0 && selected < answers.length;
+    var correct = valid && selected === mcq.correct_answer_idx;
 
-    addField('question', mcq.question);
-    addField('your answer', mcq.answers[selected]);
-    addField('correct answer', mcq.answers[mcq.correct_answer_idx]);
-    addField('explanation', mcq.explanation);
+    resultEl.textContent = correct ? '✓ Correct' : '✗ Wrong';
+    resultEl.dataset.state = correct ? 'ok' : 'bad';
+    questionEl.textContent = mcq.question;
+
+    if (!correct && valid) row(selected, 'bad', 'Your answer', answers);
+    row(mcq.correct_answer_idx, 'ok', correct ? 'Your answer' : 'Correct', answers);
+
+    if (mcq.explanation) {
+      document.getElementById('explanationText').textContent = mcq.explanation;
+      explanationEl.hidden = false;
+    }
     window.app.reveal();
   }
 

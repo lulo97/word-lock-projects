@@ -380,3 +380,102 @@ body {
     transform: translate(-50%, calc(-50% - 46px)) scale(1);
   }
 }
+
+/* MCQ redesign */
+.mcq {
+  width: min(40rem, 92vw);
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+.mcq .ui-kicker, .mcq .ui-hint, .mcq .ui-result { text-align: center; }
+
+.mcq-question {
+  font-family: var(--font-display);
+  font-size: clamp(1.4rem, 3.2vw, 2rem);
+  font-weight: 700;
+  text-align: center;
+  text-transform: var(--title-case);
+  padding: 1.75rem 1.5rem;
+}
+
+.mcq-options { display: flex; flex-direction: column; gap: 0.6rem; }
+
+.mcq-option {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  width: 100%;
+  padding: 0.8rem 1rem;
+  border: var(--border-w) solid var(--c-line);
+  border-radius: var(--radius);
+  background: var(--c-surface);
+  color: var(--c-ink);
+  font: inherit;
+  font-size: 1.1rem;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.12s, border-color 0.12s, background 0.12s, opacity 0.2s;
+}
+.mcq-option:hover { border-color: var(--c-accent); transform: translateY(-1px); }
+.mcq-option:focus-visible { outline: 3px solid var(--c-accent); outline-offset: 2px; }
+
+.mcq-badge {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border: var(--border-w) solid var(--c-line);
+  border-radius: 8px;
+  background: var(--c-surface-2);
+  color: var(--c-muted);
+  font: 700 0.9rem Consolas, "Courier New", monospace;
+}
+.mcq-option:hover .mcq-badge {
+  background: var(--c-accent);
+  color: var(--c-surface);
+  border-color: var(--c-accent);
+}
+
+/* After a pick: highlight it, dim the rest */
+.mcq-options[data-locked] .mcq-option { pointer-events: none; opacity: 0.45; }
+.mcq-options[data-locked] .mcq-option.is-picked {
+  opacity: 1;
+  border-color: var(--c-accent);
+  background: color-mix(in srgb, var(--c-accent) 14%, var(--c-surface));
+}
+
+/* Result rows */
+.mcq-row { cursor: default; }
+.mcq-row:hover { transform: none; }
+.mcq-row[data-state="ok"] {
+  border-color: var(--c-ok);
+  background: color-mix(in srgb, var(--c-ok) 14%, var(--c-surface));
+}
+.mcq-row[data-state="bad"] {
+  border-color: var(--c-bad);
+  background: color-mix(in srgb, var(--c-bad) 12%, var(--c-surface));
+}
+.mcq-row[data-state="ok"] .mcq-badge {
+  background: var(--c-ok);
+  border-color: var(--c-ok);
+  color: #fff;
+}
+.mcq-row[data-state="bad"] .mcq-badge {
+  background: var(--c-bad);
+  border-color: var(--c-bad);
+  color: #fff;
+}
+.mcq-row span:nth-child(2) { flex: 1; }
+.mcq-tag {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--c-muted);
+}
+
+.mcq-explain p { margin: 0; line-height: 1.55; }
+.mcq-explain .ui-section-title { margin: 0 0 0.4rem; }
+.mcq-explain[hidden] { display: none; }

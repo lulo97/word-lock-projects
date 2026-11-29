@@ -7,14 +7,14 @@ void ReportWebViewError(HWND hwnd, const wchar_t* testDump, const wchar_t* messa
         WriteTestDomDump(testDump);
         return;
     }
-    MessageBoxW(hwnd, message, L"Error", MB_ICONERROR | MB_OK);
+    MessageBoxW(hwnd, message, kErrorDialogTitle, MB_ICONERROR | MB_OK);
 }
 
 void CreateControllerForWindow(HWND hwnd, ComPtr<ICoreWebView2Controller>* controllerOut,
                                WebViewReady onReady) {
     if (!g_webViewEnvironment.environment) {
         ReportWebViewError(hwnd, L"{\"webviewEnvironmentFailed\":true}",
-                           L"WebView2 environment initialization failed.");
+                           kWebViewEnvironmentErrorMessage);
         return;
     }
 
@@ -25,7 +25,7 @@ void CreateControllerForWindow(HWND hwnd, ComPtr<ICoreWebView2Controller>* contr
                                            ICoreWebView2Controller* controllerRaw) -> HRESULT {
                 if (FAILED(controllerResult) || controllerRaw == nullptr) {
                     ReportWebViewError(hwnd, L"{\"webviewControllerFailed\":true}",
-                                       L"WebView2 controller initialization failed.");
+                                       kWebViewControllerErrorMessage);
                     return controllerResult;
                 }
                 *controllerOut = controllerRaw;
@@ -51,7 +51,7 @@ void CreateControllerForWindow(HWND hwnd, ComPtr<ICoreWebView2Controller>* contr
 
     if (FAILED(hr)) {
         ReportWebViewError(hwnd, L"{\"webviewControllerFailed\":true}",
-                           L"WebView2 controller initialization failed.");
+                           kWebViewControllerErrorMessage);
     }
 }
 

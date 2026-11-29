@@ -54,7 +54,7 @@ ComPtr<ICoreWebView2WebResourceResponse> CreateFileWebResourceResponse(
     const std::wstring headers = L"Content-Type: " + ContentTypeForFile(file) + L"\r\n";
     ComPtr<ICoreWebView2WebResourceResponse> response;
     if (FAILED(environment->CreateWebResourceResponse(
-            stream.Get(), 200, L"OK", headers.c_str(), &response))) {
+            stream.Get(), kHttpOkStatus, kHttpOkReason, headers.c_str(), &response))) {
         return nullptr;
     }
     return response;

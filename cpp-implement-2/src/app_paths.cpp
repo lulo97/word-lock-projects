@@ -40,12 +40,12 @@ std::wstring GetDataDirectory() {
     }
 
     wchar_t home[MAX_PATH]{};
-    const DWORD length = GetEnvironmentVariableW(L"USERPROFILE", home, static_cast<DWORD>(MAX_PATH));
+    const DWORD length = GetEnvironmentVariableW(kUserProfileEnv, home, static_cast<DWORD>(MAX_PATH));
     std::wstring directory = length > 0 ? std::wstring(home) : std::wstring(L"C:\\");
     if (!directory.empty() && directory.back() != L'\\') {
         directory.push_back(L'\\');
     }
-    directory += L"pomodoro_lock_cpp\\";
+    directory += kDataDirectoryName;
     std::filesystem::create_directories(directory);
     return directory;
 }

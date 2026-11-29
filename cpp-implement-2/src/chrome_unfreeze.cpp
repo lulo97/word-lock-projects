@@ -43,7 +43,7 @@ void SyncChromeFreeze() {
     if (shouldFreeze) {
         FreezeChromeProcesses();
         SetTimer(g_mainWindow, kChromeFreezeTimerId,
-                 TestIntervalMs(kTestFreezeIntervalMsEnv, 2000), nullptr);
+                 TestIntervalMs(kTestFreezeIntervalMsEnv, kChromeFreezeIntervalMs), nullptr);
     } else {
         KillTimer(g_mainWindow, kChromeFreezeTimerId);
         UnfreezeHeldChromeProcesses();

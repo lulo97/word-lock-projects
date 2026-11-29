@@ -18,7 +18,8 @@ void LoadSettings() {
         return;
     }
 
-    const std::filesystem::path path = std::filesystem::path(GetDataDirectory()) / L"settings.json";
+    const std::filesystem::path path =
+        std::filesystem::path(GetDataDirectory()) / kSettingsJsonFile;
     std::ifstream file(path, std::ios::binary);
     if (!file) {
         return;
@@ -27,19 +28,19 @@ void LoadSettings() {
     const std::wstring json = Utf8ToWide(bytes);
 
     double number = 0.0;
-    g_settings.tasks.englishWord = TryGetBoolField(json, L"englishWord", true);
-    g_settings.tasks.multipleChoice = TryGetBoolField(json, L"multipleChoice", true);
-    g_settings.tasks.japaneseWord = TryGetBoolField(json, L"japaneseWord", true);
-    g_settings.tasks.dumbbellWorkout = TryGetBoolField(json, L"dumbbellWorkout", true);
+    g_settings.tasks.englishWord = TryGetBoolField(json, L"englishWord", kDefaultEnglishTask);
+    g_settings.tasks.multipleChoice = TryGetBoolField(json, L"multipleChoice", kDefaultMcqTask);
+    g_settings.tasks.japaneseWord = TryGetBoolField(json, L"japaneseWord", kDefaultJapaneseTask);
+    g_settings.tasks.dumbbellWorkout = TryGetBoolField(json, L"dumbbellWorkout", kDefaultDumbbellTask);
     if (TryGetNumberField(json, L"countdownSeconds", number)) {
         g_settings.countdownSeconds = NormalizeCountdownSeconds(number);
     }
     if (TryGetNumberField(json, L"masterVolume", number)) {
         g_settings.masterVolume = NormalizeVolume(number);
     }
-    g_settings.chromeFreeze = TryGetBoolField(json, L"chromeFreeze", false);
-    g_settings.autoStart = TryGetBoolField(json, L"autoStart", false);
-    g_settings.autoTheme = TryGetBoolField(json, L"autoTheme", false);
+    g_settings.chromeFreeze = TryGetBoolField(json, L"chromeFreeze", kDefaultChromeFreeze);
+    g_settings.autoStart = TryGetBoolField(json, L"autoStart", kDefaultAutoStart);
+    g_settings.autoTheme = TryGetBoolField(json, L"autoTheme", kDefaultAutoTheme);
     std::wstring theme;
     if (TryGetStringField(json, L"theme", theme)) {
         g_settings.theme = NormalizeTheme(theme);
@@ -69,7 +70,8 @@ void SaveSettings() {
     if (IsTestDataMode()) {
         return;
     }
-    const std::filesystem::path path = std::filesystem::path(GetDataDirectory()) / L"settings.json";
+    const std::filesystem::path path =
+        std::filesystem::path(GetDataDirectory()) / kSettingsJsonFile;
     std::ofstream file(path, std::ios::binary | std::ios::trunc);
     if (!file) {
         return;

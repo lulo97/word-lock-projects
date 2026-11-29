@@ -14,7 +14,7 @@ TaskType GetNextTaskType() {
     }
 
     const TaskType next = enabled[static_cast<size_t>(g_nextTaskIndex) % enabled.size()];
-    g_nextTaskIndex = (g_nextTaskIndex + 1) % 1000000;
+    g_nextTaskIndex = (g_nextTaskIndex + 1) % kTaskIndexWrap;
     return next;
 }
 

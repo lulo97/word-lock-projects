@@ -23,7 +23,7 @@ HRESULT HandleAppWebResourceRequest(
         if (!IsAppResourceUriAllowed(uriText)) {
             if (responseEnvironment) {
                 responseEnvironment->CreateWebResourceResponse(
-                    nullptr, 403, L"Forbidden", nullptr, &response);
+                    nullptr, kHttpForbiddenStatus, kHttpForbiddenReason, nullptr, &response);
             }
         } else if (IsAppResourceUri(uriText) && !hasVirtualHostMapping) {
             const std::filesystem::path file =

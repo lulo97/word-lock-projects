@@ -21,26 +21,26 @@ void ShowTrayMenu(HWND hwnd) {
                           AttachThreadInput(currentThread, foregroundThread, TRUE);
     SetForegroundWindow(hwnd);
 
-    AppendMenuW(menu, MF_STRING, ID_TRAY_OPEN, L"Show App");
+    AppendMenuW(menu, MF_STRING, ID_TRAY_OPEN, kTrayMenuShowApp);
 
     const bool countdownVisible = g_countDownWindow && IsWindow(g_countDownWindow) &&
                               IsWindowVisible(g_countDownWindow);
     AppendMenuW(menu,
                 MF_STRING | (countdownVisible ? MF_ENABLED : MF_GRAYED),
                 ID_TRAY_COUNTDOWN,
-                g_countdownPaused ? L"Resume Countdown" : L"Pause Countdown");
+                g_countdownPaused ? kTrayMenuResume : kTrayMenuPause);
 
     AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
     if (IsTestModeEnabled()) {
         // Injected keyboard navigation wraps from the first item to the last
         // enabled one. Keep Settings last in automated runs so the tray menu
         // can be driven without depending on screen geometry.
-        AppendMenuW(menu, MF_STRING, ID_TRAY_EXIT, L"Quit");
-        AppendMenuW(menu, MF_STRING, ID_TRAY_SETTING, L"Settings");
+        AppendMenuW(menu, MF_STRING, ID_TRAY_EXIT, kTrayMenuQuit);
+        AppendMenuW(menu, MF_STRING, ID_TRAY_SETTING, kTrayMenuSettings);
     } else {
-        AppendMenuW(menu, MF_STRING, ID_TRAY_SETTING, L"Settings");
+        AppendMenuW(menu, MF_STRING, ID_TRAY_SETTING, kTrayMenuSettings);
         AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
-        AppendMenuW(menu, MF_STRING, ID_TRAY_EXIT, L"Quit");
+        AppendMenuW(menu, MF_STRING, ID_TRAY_EXIT, kTrayMenuQuit);
     }
 
     UINT command = TrackPopupMenu(

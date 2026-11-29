@@ -19,32 +19,32 @@ bool IsAutoStartDisabledByWindows(const std::wstring& valueName) {
     HKEY key = nullptr;
     if (RegOpenKeyExW(
             HKEY_CURRENT_USER,
-            L"Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\StartupApproved\\Run",
+            kStartupApprovedRunKey,
             0, KEY_READ, &key) != ERROR_SUCCESS) {
         return false;
     }
 
-    BYTE data[32]{};
-    DWORD size = sizeof(data);
+    std::vector<BYTE> data(kRegistryBinaryBufferBytes);
+    DWORD size = static_cast<DWORD>(data.size());
     DWORD type = 0;
-    const LSTATUS result = RegQueryValueExW(key, valueName.c_str(), nullptr, &type, data, &size);
+    const LSTATUS result =
+        RegQueryValueExW(key, valueName.c_str(), nullptr, &type, data.data(), &size);
     RegCloseKey(key);
-    return result == ERROR_SUCCESS && type == REG_BINARY && size > 0 && data[0] == 0x03;
+    return result == ERROR_SUCCESS && type == REG_BINARY && size > 0 &&
+           data[0] == kStartupApprovedEnabledFlag;
 }
 
 void RemoveLegacyAutoStartEntry(HKEY key, const std::wstring& launchPath) {
-    constexpr wchar_t kLegacyRunValue[] = L"PomodoroLock";
-
-    wchar_t raw[2048]{};
-    DWORD size = sizeof(raw);
+    std::wstring raw(kRegistryStringBufferChars, L'\0');
+    DWORD size = static_cast<DWORD>(raw.size() * sizeof(wchar_t));
     DWORD type = 0;
     if (RegQueryValueExW(key, kLegacyRunValue, nullptr, &type,
-                         reinterpret_cast<BYTE*>(raw), &size) != ERROR_SUCCESS ||
+                         reinterpret_cast<BYTE*>(raw.data()), &size) != ERROR_SUCCESS ||
         type != REG_SZ) {
         return;
     }
 
-    std::wstring command(raw);
+    std::wstring command(raw.c_str());
     if (!command.empty() && command.front() == L'"') {
         const size_t quote = command.find(L'"', 1);
         if (quote != std::wstring::npos) {
@@ -60,9 +60,6 @@ void ApplyAutoStartPreference(bool enabled) {
     if (IsTestModeEnabled()) {
         return;
     }
-
-    constexpr wchar_t kRunKey[] = L"Software\\Microsoft\\Windows\\CurrentVersion\\Run";
-    constexpr wchar_t kRunValue[] = L"PomodoroLockCpp";
 
     HKEY key = nullptr;
     if (RegOpenKeyExW(HKEY_CURRENT_USER, kRunKey, 0, KEY_SET_VALUE, &key) != ERROR_SUCCESS) {

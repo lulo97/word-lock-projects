@@ -10,19 +10,20 @@ bool FetchTtsWav(const std::wstring& text, const std::wstring& lang,
     const std::wstring mock = GetEnvironmentValue(kTtsMockEnv);
     if (!mock.empty()) {
         AppendTestMessageLog(L"tts:network");
-        if (mock == L"fail" || !TryGetMockTtsWav(wav)) {
+        if (mock == kTtsMockFailValue || !TryGetMockTtsWav(wav)) {
             return false;
         }
         error.clear();
         return true;
     }
 
-    HINTERNET session = WinHttpOpen(L"PomodoroLockCpp TTS/1.0", WINHTTP_ACCESS_TYPE_DEFAULT_PROXY,
+    HINTERNET session = WinHttpOpen(kTtsUserAgent, WINHTTP_ACCESS_TYPE_DEFAULT_PROXY,
                                     WINHTTP_NO_PROXY_NAME, WINHTTP_NO_PROXY_BYPASS, 0);
     if (session == nullptr) {
         return false;
     }
-    WinHttpSetTimeouts(session, 5000, 5000, 300000, 300000);
+    WinHttpSetTimeouts(session, kTtsHttpResolveTimeoutMs, kTtsHttpResolveTimeoutMs,
+                       kTtsHttpDataTimeoutMs, kTtsHttpDataTimeoutMs);
 
     HINTERNET connect = WinHttpConnect(session, kTtsHost, kTtsPort, 0);
     if (connect == nullptr) {
@@ -30,7 +31,7 @@ bool FetchTtsWav(const std::wstring& text, const std::wstring& lang,
         return false;
     }
 
-    HINTERNET request = WinHttpOpenRequest(connect, L"POST", kTtsPath, nullptr,
+    HINTERNET request = WinHttpOpenRequest(connect, kTtsHttpPostMethod, kTtsPath, nullptr,
                                            WINHTTP_NO_REFERER, WINHTTP_DEFAULT_ACCEPT_TYPES, 0);
     if (request == nullptr) {
         WinHttpCloseHandle(connect);
@@ -42,7 +43,7 @@ bool FetchTtsWav(const std::wstring& text, const std::wstring& lang,
                              ",\"lang\":" + WideToUtf8(JsLiteral(lang)) +
                              ",\"voice\":\"" + kTtsVoice + "\"}";
     const DWORD bodySize = static_cast<DWORD>(body.size());
-    WinHttpAddRequestHeaders(request, L"Content-Type: application/json\r\n",
+    WinHttpAddRequestHeaders(request, kTtsContentTypeHeader,
                              static_cast<DWORD>(-1), WINHTTP_ADDREQ_FLAG_ADD);
     if (!WinHttpSendRequest(request, nullptr, 0,
                             reinterpret_cast<LPVOID>(const_cast<char*>(body.data())),
@@ -58,7 +59,7 @@ bool FetchTtsWav(const std::wstring& text, const std::wstring& lang,
     DWORD statusSize = sizeof(status);
     WinHttpQueryHeaders(request, WINHTTP_QUERY_STATUS_CODE | WINHTTP_QUERY_FLAG_NUMBER,
                         WINHTTP_NO_HEADER_INDEX, &status, &statusSize, nullptr);
-    if (status < 200 || status >= 300) {
+    if (status < kHttpSuccessMin || status >= kHttpSuccessEnd) {
         error = std::wstring(kTtsUnavailableMessage) + L" (HTTP " + std::to_wstring(status) + L")";
         WinHttpCloseHandle(request);
         WinHttpCloseHandle(connect);
@@ -69,7 +70,7 @@ bool FetchTtsWav(const std::wstring& text, const std::wstring& lang,
     AppendTestMessageLog(L"tts:network");
 
     std::vector<unsigned char> responseBytes;
-    std::vector<unsigned char> buffer(16384);
+    std::vector<unsigned char> buffer(kTtsReadChunkBytes);
     while (true) {
         DWORD read = 0;
         if (!WinHttpReadData(request, buffer.data(), static_cast<DWORD>(buffer.size()), &read) ||

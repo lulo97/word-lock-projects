@@ -11,7 +11,7 @@ void SyncCountdownTimer() {
     KillTimer(g_countDownWindow, kCountDownTimerId);
     if (!g_countdownPaused && !g_countdownSettingsPaused) {
         SetTimer(g_countDownWindow, kCountDownTimerId,
-                 TestIntervalMs(kTestCountdownTickMsEnv, 1000), nullptr);
+                 TestIntervalMs(kTestCountdownTickMsEnv, kCountdownTickMs), nullptr);
     }
 }
 

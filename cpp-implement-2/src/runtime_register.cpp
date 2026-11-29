@@ -13,7 +13,7 @@ bool RegisterWindowClass(HINSTANCE hInstance, const wchar_t* className,
     windowClass.hbrBackground = reinterpret_cast<HBRUSH>(GetStockObject(WHITE_BRUSH));
     windowClass.lpszClassName = className;
     if (!RegisterClassW(&windowClass)) {
-        MessageBoxW(nullptr, errorText, L"Error", MB_ICONERROR | MB_OK);
+        MessageBoxW(nullptr, errorText, kErrorDialogTitle, MB_ICONERROR | MB_OK);
         return false;
     }
     return true;
@@ -21,19 +21,19 @@ bool RegisterWindowClass(HINSTANCE hInstance, const wchar_t* className,
 
 bool RegisterAllWindowClasses(HINSTANCE hInstance, const WindowClasses& classes) {
     if (!RegisterWindowClass(hInstance, classes.main.c_str(), WndProc,
-                             L"RegisterClassW failed.")) {
+                             kRegisterClassMainError)) {
         return false;
     }
     if (!RegisterWindowClass(hInstance, classes.countDown.c_str(), CountDownWndProc,
-                             L"RegisterClassW for CountDownWindow failed.")) {
+                             kRegisterClassCountDownError)) {
         return false;
     }
     if (!RegisterWindowClass(hInstance, classes.setting.c_str(), SettingWndProc,
-                             L"RegisterClassW for SettingWindows failed.")) {
+                             kRegisterClassSettingError)) {
         return false;
     }
     return RegisterWindowClass(hInstance, classes.ignore.c_str(), IgnoreWordsWndProc,
-                               L"RegisterClassW for IgnoreWordsWindows failed.");
+                               kRegisterClassIgnoreError);
 }
 
 }  // namespace wordlock

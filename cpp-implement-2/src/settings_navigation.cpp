@@ -7,9 +7,9 @@ void StartSettingsNavigation(ComPtr<ICoreWebView2>& webView) {
         return;
     }
     g_settingsNavigationStarted = true;
-    InstallTestDomDump(webView.Get(), L"settings.html");
+    InstallTestDomDump(webView.Get(), kSettingsHtml);
     InstallInitialNavigationVisibility(webView.Get(), g_webViewController.Get());
-    const std::wstring htmlPath = AppAssetUrl(L"settings.html");
+    const std::wstring htmlPath = AppAssetUrl(kSettingsHtml);
     webView->Navigate(htmlPath.c_str());
 }
 

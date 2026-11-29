@@ -25,9 +25,10 @@ LRESULT CALLBACK CountDownWndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM
         break;
 
     case WM_CREATE:
-        g_countdownSeconds = std::clamp(g_settings.countdownSeconds, 1, 3600);
+        g_countdownSeconds = std::clamp(g_settings.countdownSeconds,
+                                        kCountdownMinSeconds, kCountdownMaxSeconds);
         SetTimer(hwnd, kCountDownTimerId,
-                 TestIntervalMs(kTestCountdownTickMsEnv, 1000), nullptr);
+                 TestIntervalMs(kTestCountdownTickMsEnv, kCountdownTickMs), nullptr);
         return 0;
 
     case kTestPauseCountdownMessage:

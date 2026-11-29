@@ -49,7 +49,7 @@ std::wstring QueryGpuInfoJson() {
     if (!QueryAdapter(name, total)) return L"{\"available\":false}";
     const double usedMb = QueryProcessTreeVramMb();
     std::wstring json = L"{\"available\":true,\"name\":" + JsLiteral(name) +
-                        L",\"totalMb\":" + Mb(total / (1024.0 * 1024.0)) +
+                        L",\"totalMb\":" + Mb(total / kBytesPerMb) +
                         L",\"usedMb\":";
     json += usedMb >= 0 ? Mb(usedMb) : L"null";
     return json + L"}";
@@ -68,7 +68,7 @@ void StartGpuInfoMonitor() {
         CoInitializeEx(nullptr, COINIT_MULTITHREADED);
         for (;;) {
             RefreshGpuInfo();
-            Sleep(2000);
+            Sleep(kGpuRefreshIntervalMs);
         }
     }).detach();
 }

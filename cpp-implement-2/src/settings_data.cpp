@@ -21,32 +21,14 @@ std::wstring BuildSettingsDataJson() {
 }
 
 std::wstring BuildThemeListJson() {
-    struct ThemeInfo {
-        const wchar_t* id;
-        const wchar_t* name;
-        const wchar_t* description;
-    };
-    static const ThemeInfo themes[] = {
-        {L"paper", L"Paper", L"Warm neutral paper"},
-        {L"brutal", L"Brutal", L"High-contrast primary colors"},
-        {L"candy", L"Candy", L"Soft pink pastels"},
-        {L"glass", L"Glass", L"Frosted translucent panels"},
-        {L"midnight", L"Midnight", L"Deep navy and cool accents"},
-        {L"notebook", L"Notebook", L"Lined notebook paper"},
-        {L"sakura", L"Sakura", L"Cherry blossom pink"},
-        {L"synthwave", L"Synthwave", L"Neon sunset glow"},
-        {L"terminal", L"Terminal", L"Classic green screen"},
-        {L"zen", L"Zen", L"Calm stone neutrals"},
-    };
-
     std::wstring json = L"[";
-    for (size_t i = 0; i < std::size(themes); ++i) {
+    for (std::size_t i = 0; i < kThemeCount; ++i) {
         if (i != 0) {
             json += L",";
         }
-        json += L"{\"id\":" + JsLiteral(themes[i].id) +
-                L",\"name\":" + JsLiteral(themes[i].name) +
-                L",\"description\":" + JsLiteral(themes[i].description) + L"}";
+        json += L"{\"id\":" + JsLiteral(kThemes[i].id) +
+                L",\"name\":" + JsLiteral(kThemes[i].name) +
+                L",\"description\":" + JsLiteral(kThemes[i].description) + L"}";
     }
     json += L"]";
     return json;

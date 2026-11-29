@@ -13,7 +13,7 @@ void InitializeWebViewEnvironment() {
     ComPtr<ICoreWebView2EnvironmentOptions> options;
     if (!IsTestModeEnabled()) {
         auto requested = Microsoft::WRL::Make<CoreWebView2EnvironmentOptions>();
-        requested->put_AdditionalBrowserArguments(L"--force_high_performance_gpu");
+        requested->put_AdditionalBrowserArguments(kForceGpuBrowserArgument);
         options = requested;
     }
 
@@ -42,7 +42,7 @@ void InitializeWebViewEnvironment() {
                     environment3) {
                     g_webViewEnvironment.hasVirtualHostMapping =
                         SUCCEEDED(environment3->SetVirtualHostNameToFolderMapping(
-                            L"app", assetFolder.c_str(),
+                            kVirtualHostName, assetFolder.c_str(),
                             COREWEBVIEW2_HOST_RESOURCE_ACCESS_KIND_ALLOW));
                 }
                 g_webViewEnvironment.ready = true;
@@ -63,7 +63,7 @@ void DrainPendingWebViewCreates() {
     for (const PendingWebViewCreate& request : pending) {
         if (g_webViewEnvironment.failed) {
             ReportWebViewError(request.hwnd, L"{\"webviewEnvironmentFailed\":true}",
-                               L"WebView2 environment initialization failed.");
+                               kWebViewEnvironmentErrorMessage);
         } else {
             CreateControllerForWindow(request.hwnd, request.controllerOut, request.onReady);
         }

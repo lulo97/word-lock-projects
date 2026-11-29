@@ -1,0 +1,38 @@
+#include "config.h"
+
+namespace wordlock {
+
+// Chrome freeze feature switches.
+const wchar_t kChromeFreezeMockEnv[] = L"WORDLOCK_CHROME_FREEZE_MOCK";
+const wchar_t kTestChromeFreezeEnv[] = L"WORDLOCK_TEST_CHROME_FREEZE";
+const wchar_t kTestFreezeIntervalMsEnv[] = L"WORDLOCK_TEST_FREEZE_INTERVAL_MS";
+
+// Countdown switches.
+const wchar_t kTestCountdownSecondsEnv[] = L"WORDLOCK_TEST_COUNTDOWN_SECONDS";
+const wchar_t kTestCountdownTickMsEnv[] = L"WORDLOCK_TEST_COUNTDOWN_TICK_MS";
+
+// Theme, data, and test-mode switches.
+const wchar_t kTestAutoThemeEnv[] = L"WORDLOCK_TEST_AUTO_THEME";
+const wchar_t kUseTestDataEnv[] = L"WORDLOCK_USE_TEST_DATA";
+const wchar_t kTestModeEnv[] = L"WORDLOCK_TEST_MODE";
+const wchar_t kTestHomeEnv[] = L"WORDLOCK_TEST_HOME";
+const wchar_t kDumbbellMockEnv[] = L"WORDLOCK_DUMBBELL_MOCK";
+
+// Single-instance switches.
+const wchar_t kTestSingleInstanceEnv[] = L"WORDLOCK_TEST_SINGLE_INSTANCE";
+const wchar_t kTestSingleInstanceNameEnv[] = L"WORDLOCK_TEST_SINGLE_INSTANCE_NAME";
+
+// Test hooks and command-line arguments.
+const wchar_t kTestDomDumpFileEnv[] = L"WORDLOCK_TEST_DOM_DUMP_FILE";
+const wchar_t kTestCommandFileEnv[] = L"WORDLOCK_TEST_COMMAND_FILE";
+const wchar_t kTestIgnoreCommandFileEnv[] = L"WORDLOCK_TEST_IGNORE_COMMAND_FILE";
+const wchar_t kTestMessageLogFileEnv[] = L"WORDLOCK_TEST_MESSAGE_LOG_FILE";
+const wchar_t kTestOpenSettingsArg[] = L"--test-open-settings";
+const wchar_t kTestOpenDumbbellArg[] = L"--test-open-dumbbell";
+const wchar_t kTestOpenEnglishArg[] = L"--test-open-english";
+const wchar_t kTestOpenJapaneseArg[] = L"--test-open-japanese";
+
+// Feature flag: finished-task WebView behavior.
+const bool kKillMainWebViewOnTaskFinish = true;
+
+}  // namespace wordlock

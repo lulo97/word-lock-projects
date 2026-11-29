@@ -88,7 +88,7 @@ double QueryProcessTreeVramMb() {
             total += static_cast<double>(items[i].FmtValue.largeValue);
         }
     }
-    return total / (1024.0 * 1024.0);
+    return total / kBytesPerMb;
 }
 
 }  // namespace wordlock

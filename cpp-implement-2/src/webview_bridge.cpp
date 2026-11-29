@@ -24,7 +24,7 @@ void ConfigureControllerDefaults(ICoreWebView2Controller* controller) {
     if (SUCCEEDED(controller->QueryInterface(IID_PPV_ARGS(&controller2))) && controller2) {
         const ThemePalette palette = GetThemePalette(g_settings.theme);
         COREWEBVIEW2_COLOR background{};
-        background.A = 255;
+        background.A = kOpaqueAlpha;
         background.R = GetRValue(palette.background);
         background.G = GetGValue(palette.background);
         background.B = GetBValue(palette.background);
@@ -36,7 +36,7 @@ void ConfigureWebViewResources(ICoreWebView2* webView,
                                ComPtr<ICoreWebView2Environment> environmentRef,
                                ComPtr<ICoreWebView2Environment2> environment2,
                                std::wstring assetFolder, bool hasVirtualHostMapping) {
-    webView->AddWebResourceRequestedFilter(L"https://app/*",
+    webView->AddWebResourceRequestedFilter(kAppResourceFilter,
                                            COREWEBVIEW2_WEB_RESOURCE_CONTEXT_ALL);
     webView->add_WebResourceRequested(
         Callback<ICoreWebView2WebResourceRequestedEventHandler>(

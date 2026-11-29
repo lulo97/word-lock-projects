@@ -52,7 +52,7 @@ void ExecuteTestCommand(ICoreWebView2* webView, const wchar_t* htmlFile) {
     if (!IsTestModeEnabled() || webView == nullptr) {
         return;
     }
-    const bool ignoreView = htmlFile != nullptr && wcscmp(htmlFile, L"ignoreWords.html") == 0;
+    const bool ignoreView = htmlFile != nullptr && wcscmp(htmlFile, kIgnoreWordsHtml) == 0;
     const std::wstring pathValue = GetEnvironmentValue(
         ignoreView ? kTestIgnoreCommandFileEnv : kTestCommandFileEnv);
     if (pathValue.empty()) {

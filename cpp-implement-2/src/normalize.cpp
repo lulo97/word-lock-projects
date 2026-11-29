@@ -3,9 +3,11 @@
 namespace wordlock {
 
 const std::vector<std::wstring>& ThemeIds() {
-    static const std::vector<std::wstring> themes = {
-        L"paper", L"brutal", L"candy", L"glass", L"midnight",
-        L"notebook", L"sakura", L"synthwave", L"terminal", L"zen"};
+    static const std::vector<std::wstring> themes = [] {
+        std::vector<std::wstring> ids;
+        for (std::size_t i = 0; i < kThemeCount; ++i) ids.push_back(kThemes[i].id);
+        return ids;
+    }();
     return themes;
 }
 
@@ -13,19 +15,21 @@ int NormalizeCountdownSeconds(double value) {
     if (!std::isfinite(value)) {
         return kCountDownStartSeconds;
     }
-    return std::clamp(static_cast<int>(std::lround(value)), 1, 3600);
+    return std::clamp(static_cast<int>(std::lround(value)),
+                      kCountdownMinSeconds, kCountdownMaxSeconds);
 }
 
 double NormalizeVolume(double value) {
     if (!std::isfinite(value)) {
-        return 1.0;
+        return kDefaultMasterVolume;
     }
-    return std::clamp(std::round(value * 2.0) / 2.0, 0.0, 4.0);
+    return std::clamp(std::round(value * kVolumeStep) / kVolumeStep, kVolumeMin, kVolumeMax);
 }
 
 std::wstring NormalizeTheme(const std::wstring& value) {
     const auto& themes = ThemeIds();
-    return std::find(themes.begin(), themes.end(), value) != themes.end() ? value : L"paper";
+    return std::find(themes.begin(), themes.end(), value) != themes.end() ? value
+                                                                         : kDefaultThemeId;
 }
 
 std::wstring NextThemeId(const std::wstring& current) {

@@ -39,7 +39,7 @@ std::wstring AppRelativePathFromUri(const std::wstring& uri) {
         return std::wstring();
     }
 
-    std::wstring relative = UrlDecode(uri.substr(std::size(kAppUriPrefix) - 1));
+    std::wstring relative = UrlDecode(uri.substr(kAppUriPrefixLength));
     const size_t query = relative.find_first_of(L"?#");
     if (query != std::wstring::npos) {
         relative.resize(query);

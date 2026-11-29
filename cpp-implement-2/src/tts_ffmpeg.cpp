@@ -20,8 +20,8 @@ TtsTempFiles MakeTtsTempFiles(const wchar_t* inputExtension,
                               const wchar_t* outputExtension) {
     const uint64_t stamp = static_cast<uint64_t>(
         std::chrono::steady_clock::now().time_since_epoch().count());
-    const std::wstring stem = L"wordlock_tts_" + std::to_wstring(GetCurrentProcessId()) +
-                              L"_" + std::to_wstring(stamp) + L"_" +
+    const std::wstring stem = kTtsTempStemPrefix + std::to_wstring(GetCurrentProcessId()) +
+                              kNameSeparator + std::to_wstring(stamp) + kNameSeparator +
                               std::to_wstring(g_tempSequence.fetch_add(1));
     const std::filesystem::path directory = std::filesystem::temp_directory_path();
     return {directory / (stem + inputExtension), directory / (stem + outputExtension)};
@@ -55,7 +55,7 @@ std::wstring QuoteTtsPath(const std::filesystem::path& path) {
 
 bool RunTtsFfmpeg(const std::wstring& arguments) {
     wchar_t executable[MAX_PATH]{};
-    const DWORD length = SearchPathW(nullptr, L"ffmpeg.exe", nullptr, MAX_PATH,
+    const DWORD length = SearchPathW(nullptr, kFfmpegExecutable, nullptr, MAX_PATH,
                                      executable, nullptr);
     if (length == 0 || length >= MAX_PATH) {
         return false;

@@ -16,7 +16,7 @@ HWND CreateMainWindow(HINSTANCE hInstance, const wchar_t* className, UINT dpi) {
                                 rect.right - rect.left, rect.bottom - rect.top,
                                 nullptr, nullptr, hInstance, nullptr);
     if (!hwnd) {
-        MessageBoxW(nullptr, L"CreateWindowExW failed.", L"Error", MB_ICONERROR | MB_OK);
+        MessageBoxW(nullptr, kCreateWindowFailureMessage, kErrorDialogTitle, MB_ICONERROR | MB_OK);
     }
     return hwnd;
 }
@@ -40,8 +40,7 @@ void CreateCountDownWindow(HINSTANCE hInstance, const wchar_t* className, UINT d
         SetLayeredWindowAttributes(g_countDownWindow, 0, kCountDownOpacity, LWA_ALPHA);
         RememberCountDownPosition(g_countDownWindow);
     } else {
-        MessageBoxW(nullptr, L"CreateWindowExW for CountDownWindow failed.",
-                    L"Error", MB_ICONERROR | MB_OK);
+        MessageBoxW(nullptr, kCreateCountDownWindowError, kErrorDialogTitle, MB_ICONERROR | MB_OK);
     }
 }
 

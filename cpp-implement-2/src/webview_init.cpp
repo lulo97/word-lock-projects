@@ -5,11 +5,11 @@ namespace wordlock {
 void InstallTestDomDump(ICoreWebView2* webView, const wchar_t* htmlFile) {
     if (!IsTestDomDumpEnabled()) return;
     const std::wstring domHtmlFile(htmlFile != nullptr ? htmlFile : L"");
-    const bool settingsDump = wcscmp(htmlFile, L"settings.html") == 0;
-    const bool ignoreDump = wcscmp(htmlFile, L"ignoreWords.html") == 0;
-    const bool dumbbellDump = wcscmp(htmlFile, L"dumbbell.html") == 0;
-    const bool wordDump = wcscmp(htmlFile, L"english.html") == 0 ||
-                          wcscmp(htmlFile, L"japanese.html") == 0;
+    const bool settingsDump = wcscmp(htmlFile, kSettingsHtml) == 0;
+    const bool ignoreDump = wcscmp(htmlFile, kIgnoreWordsHtml) == 0;
+    const bool dumbbellDump = wcscmp(htmlFile, kDumbbellHtml) == 0;
+    const bool wordDump = wcscmp(htmlFile, kEnglishHtml) == 0 ||
+                          wcscmp(htmlFile, kJapaneseHtml) == 0;
     if (!settingsDump && !ignoreDump && !dumbbellDump && !wordDump) return;
     const std::wstring dumpScript = dumbbellDump
         ? L"JSON.stringify({status:(document.getElementById('status')||{}).innerText,"

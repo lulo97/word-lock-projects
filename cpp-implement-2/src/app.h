@@ -13,6 +13,7 @@
 #include <sqlite3.h>
 
 #include "app_messages.h"
+#include "config/config.h"
 
 #include <algorithm>
 #include <cctype>
@@ -37,75 +38,14 @@ namespace wordlock {
 using Microsoft::WRL::Callback;
 using Microsoft::WRL::ComPtr;
 
-constexpr int IDI_APP_ICON = 1;
 HICON LoadAppIcon(int width = 0, int height = 0);
 
-constexpr int kClientWidth = 1280;
-constexpr int kClientHeight = 720;
-constexpr wchar_t kWindowClass[] = L"MainWindow";
-constexpr wchar_t kCountDownClass[] = L"CountDownWindow";
-constexpr wchar_t kSettingClass[] = L"SettingWindows";
-constexpr wchar_t kIgnoreClass[] = L"IgnoreWordsWindows";
-constexpr wchar_t kWindowTitle[] = L"MainWindow";
-constexpr wchar_t kCountDownTitle[] = L"CountDownWindow";
-constexpr wchar_t kSettingTitle[] = L"SettingWindows";
-constexpr wchar_t kIgnoreTitle[] = L"IgnoreWordsWindows";
-constexpr wchar_t kTrayTip[] = L"PomodoroLockCpp";
-
-constexpr wchar_t kSingleInstanceMutexName[] = L"Local\\PomodoroLockCppSingleInstance";
-constexpr wchar_t kChromeProcessName[] = L"chrome.exe";
-constexpr wchar_t kChromeFreezeMockEnv[] = L"WORDLOCK_CHROME_FREEZE_MOCK";
-constexpr wchar_t kTestChromeFreezeEnv[] = L"WORDLOCK_TEST_CHROME_FREEZE";
-constexpr wchar_t kTestCountdownSecondsEnv[] = L"WORDLOCK_TEST_COUNTDOWN_SECONDS";
-constexpr wchar_t kTestAutoThemeEnv[] = L"WORDLOCK_TEST_AUTO_THEME";
-constexpr wchar_t kTestFreezeIntervalMsEnv[] = L"WORDLOCK_TEST_FREEZE_INTERVAL_MS";
-constexpr wchar_t kTestCountdownTickMsEnv[] = L"WORDLOCK_TEST_COUNTDOWN_TICK_MS";
-constexpr wchar_t kTestSingleInstanceEnv[] = L"WORDLOCK_TEST_SINGLE_INSTANCE";
-constexpr wchar_t kTestSingleInstanceNameEnv[] = L"WORDLOCK_TEST_SINGLE_INSTANCE_NAME";
-constexpr wchar_t kUseTestDataEnv[] = L"WORDLOCK_USE_TEST_DATA";
-constexpr wchar_t kTestModeEnv[] = L"WORDLOCK_TEST_MODE";
-constexpr wchar_t kTestHomeEnv[] = L"WORDLOCK_TEST_HOME";
-constexpr wchar_t kTestDomDumpFileEnv[] = L"WORDLOCK_TEST_DOM_DUMP_FILE";
-constexpr wchar_t kDumbbellMockEnv[] = L"WORDLOCK_DUMBBELL_MOCK";
-constexpr wchar_t kTestOpenSettingsArg[] = L"--test-open-settings";
-constexpr wchar_t kTestOpenDumbbellArg[] = L"--test-open-dumbbell";
-constexpr wchar_t kTestOpenEnglishArg[] = L"--test-open-english";
-constexpr wchar_t kTestOpenJapaneseArg[] = L"--test-open-japanese";
-constexpr wchar_t kIgnoreError[] = L"can't save ignore words";
-constexpr wchar_t kPortableExecutableEnv[] = L"PORTABLE_EXECUTABLE_FILE";
-constexpr wchar_t kTtsHost[] = L"127.0.0.1";
-constexpr unsigned short kTtsPort = 8080;
-constexpr wchar_t kTtsPath[] = L"/tts";
-constexpr wchar_t kTtsUnavailableMessage[] = L"TTS server is not available at 127.0.0.1:8080.";
-constexpr wchar_t kTtsMockEnv[] = L"WORDLOCK_TTS_MOCK";
-constexpr char kTtsVoice[] = "female";
-constexpr int64_t kTtsCacheMaxBytes = 200LL * 1024 * 1024;
-
-constexpr int kCountDownWidth = 100;
-constexpr int kCountDownHeight = 50;
-constexpr int kCountDownMargin = 10;
-constexpr BYTE kCountDownOpacity = 128;  // 0.5 * 255
-constexpr int kCountDownFontHeight = 28;
-constexpr int kCountDownStartSeconds = 60;
-constexpr UINT_PTR kCountDownTimerId = 1;
-constexpr UINT_PTR kChromeFreezeTimerId = 2;
-constexpr int kSettingWindowWidth = 780;
-constexpr int kSettingWindowHeight = 780;
-constexpr int kIgnoreWindowWidth = 560;
-constexpr int kIgnoreWindowHeight = 620;
-
-constexpr UINT kTrayIconId = 1;
-
-constexpr UINT ID_TRAY_OPEN = 1;
-constexpr UINT ID_TRAY_SETTING = 2;
-constexpr UINT ID_TRAY_EXIT = 3;
-constexpr UINT ID_TRAY_COUNTDOWN = 4;
 
 struct TaskSettings {
-    bool englishWord = true;
-    bool multipleChoice = true;
-    bool japaneseWord = true;
-    bool dumbbellWorkout = true;
+    bool englishWord = kDefaultEnglishTask;
+    bool multipleChoice = kDefaultMcqTask;
+    bool japaneseWord = kDefaultJapaneseTask;
+    bool dumbbellWorkout = kDefaultDumbbellTask;
 };
 
 enum class TaskType { English, Mcq, Japanese, Dumbbell };
@@ -118,11 +58,11 @@ struct IgnoreWords {
 struct AppSettings {
     TaskSettings tasks;
     int countdownSeconds = kCountDownStartSeconds;
-    double masterVolume = 1.0;
-    bool chromeFreeze = false;
-    bool autoStart = false;
-    bool autoTheme = false;
-    std::wstring theme = L"paper";
+    double masterVolume = kDefaultMasterVolume;
+    bool chromeFreeze = kDefaultChromeFreeze;
+    bool autoStart = kDefaultAutoStart;
+    bool autoTheme = kDefaultAutoTheme;
+    std::wstring theme = kDefaultThemeId;
     IgnoreWords ignoreWords;
 };
 
@@ -135,13 +75,6 @@ extern bool g_countdownPaused;
 extern bool g_countdownSettingsPaused;
 extern POINT g_countDownPosition;
 extern bool g_countDownPositionValid;
-
-struct ThemePalette {
-    COLORREF background;
-    COLORREF text;
-    const wchar_t* font;
-    bool bold;
-};
 
 extern std::wstring g_countDownTheme;
 
@@ -190,11 +123,6 @@ extern ComPtr<ICoreWebView2Controller> g_ignoreWordsController;
 
 LRESULT CALLBACK CountDownWndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam);
 
-constexpr wchar_t kTestCommandFileEnv[] = L"WORDLOCK_TEST_COMMAND_FILE";
-constexpr wchar_t kTestIgnoreCommandFileEnv[] = L"WORDLOCK_TEST_IGNORE_COMMAND_FILE";
-constexpr wchar_t kTestMessageLogFileEnv[] = L"WORDLOCK_TEST_MESSAGE_LOG_FILE";
-constexpr wchar_t kAppUriPrefix[] = L"https://app/";
-
 using WebViewReady = std::function<void(ComPtr<ICoreWebView2>&)>;
 
 struct PendingWebViewCreate {
@@ -206,11 +134,6 @@ extern std::vector<PendingWebViewCreate> g_pendingWebViewCreates;
 extern bool g_settingsOpenRequested;
 extern bool g_settingsNavigationStarted;
 
-// One-line switch for the finished-task behavior:
-//   false -> keep the main WebView alive and hidden
-//   true  -> destroy it and recreate it for the next task
-// IMPORTANT: the hide mode still have flickering, the kill mode work fine for my eye so the kill mode is used
-constexpr bool kKillMainWebViewOnTaskFinish = true;
 extern int g_mainWebViewGeneration;
 
 using NtProcessFn = LONG(NTAPI*)(HANDLE);

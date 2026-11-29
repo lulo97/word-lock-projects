@@ -29,8 +29,8 @@ void InstallMainNavigationVisibility(ICoreWebView2* webView,
                 if (args && SUCCEEDED(args->get_Uri(&uri)) && uri) {
                     const std::wstring target(uri);
                     CoTaskMemFree(uri);
-                    keepVisible = target.find(L"Info.html") != std::wstring::npos ||
-                                  target.find(L"Result.html") != std::wstring::npos;
+                    keepVisible = target.find(kInfoPageSuffix) != std::wstring::npos ||
+                                  target.find(kResultPageSuffix) != std::wstring::npos;
                 }
                 if (!keepVisible) {
                     controllerRef->put_IsVisible(FALSE);

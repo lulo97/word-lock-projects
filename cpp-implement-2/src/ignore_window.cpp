@@ -43,7 +43,7 @@ void HideIgnoreWordsWindow() {
 LRESULT CALLBACK IgnoreWordsWndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam) {
     switch (message) {
     case WM_CREATE:
-        InitializeWebView(hwnd, L"ignoreWords.html", &g_ignoreWordsController);
+        InitializeWebView(hwnd, kIgnoreWordsHtml, &g_ignoreWordsController);
         return 0;
 
     case WM_ERASEBKGND:

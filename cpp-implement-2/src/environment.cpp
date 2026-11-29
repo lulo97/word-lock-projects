@@ -19,7 +19,7 @@ void HandleDpiChanged(HWND hwnd, LPARAM lParam) {
 bool EnvFlagEnabled(const wchar_t* name) {
     wchar_t value[8]{};
     const DWORD length = GetEnvironmentVariableW(name, value, static_cast<DWORD>(std::size(value)));
-    return length > 0 && length < std::size(value) && wcscmp(value, L"1") == 0;
+    return length > 0 && length < std::size(value) && wcscmp(value, kEnvFlagEnabledValue) == 0;
 }
 
 bool IsTestModeEnabled() {
@@ -40,7 +40,7 @@ std::wstring WindowClassForCurrentProcess(const wchar_t* base) {
     if (!IsTestModeEnabled()) {
         return std::wstring(base);
     }
-    return std::wstring(base) + L"Test" + std::to_wstring(GetCurrentProcessId());
+    return std::wstring(base) + kTestClassSuffix + std::to_wstring(GetCurrentProcessId());
 }
 
 bool IsChromeFreezeMockEnabled() {
@@ -62,7 +62,7 @@ bool AcquireSingleInstanceLock() {
         // cannot make the "first" instance lose the lock.
         const std::wstring suffix = GetEnvironmentValue(kTestSingleInstanceNameEnv);
         if (!suffix.empty()) {
-            mutexName += L"_" + suffix;
+            mutexName += kNameSeparator + suffix;
         }
     }
     g_singleInstanceMutex = CreateMutexW(nullptr, TRUE, mutexName.c_str());

@@ -49,7 +49,7 @@ std::wstring BuildBootScript(const std::wstring& theme) {
       function go() { if (sent) return; sent = true; send({ type: 'app:exitInfo' }); }
       document.documentElement.setAttribute('data-loading', '');
       requestAnimationFrame(function () { requestAnimationFrame(go); });
-      setTimeout(go, 250);
+      setTimeout(go, __EXIT_FALLBACK_MS__);
     }
   };
   window.app = api;
@@ -71,7 +71,7 @@ std::wstring BuildBootScript(const std::wstring& theme) {
     });
   }
   document.addEventListener('DOMContentLoaded', function () {
-    setTimeout(function () { if (!exiting && document.documentElement) document.documentElement.removeAttribute('data-loading'); }, 1500);
+    setTimeout(function () { if (!exiting && document.documentElement) document.documentElement.removeAttribute('data-loading'); }, __LOADING_SAFETY_MS__);
   });
   api.call('theme:get').then(function (value) { if (value) applyTheme(value); }).catch(function () {});
 })();)JS";
@@ -83,6 +83,12 @@ std::wstring BuildBootScript(const std::wstring& theme) {
         script.replace(mockPosition, mockPlaceholder.size(),
                        BoolLiteral(EnvFlagEnabled(kDumbbellMockEnv)));
     }
+    const std::wstring exitPlaceholder = L"__EXIT_FALLBACK_MS__";
+    const size_t exitPosition = script.find(exitPlaceholder);
+    if (exitPosition != std::wstring::npos) script.replace(exitPosition, exitPlaceholder.size(), std::to_wstring(kExitFallbackMs));
+    const std::wstring loadingPlaceholder = L"__LOADING_SAFETY_MS__";
+    const size_t loadingPosition = script.find(loadingPlaceholder);
+    if (loadingPosition != std::wstring::npos) script.replace(loadingPosition, loadingPlaceholder.size(), std::to_wstring(kLoadingSafetyMs));
     return script;
 }
 

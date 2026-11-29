@@ -14,7 +14,8 @@ void StopCountdown() {
 void StartCountdown() {
     g_countdownPaused = false;
     g_countdownSettingsPaused = false;
-    g_countdownSeconds = std::clamp(g_settings.countdownSeconds, 1, 3600);
+    g_countdownSeconds = std::clamp(g_settings.countdownSeconds,
+                                    kCountdownMinSeconds, kCountdownMaxSeconds);
 
     if (!g_isQuitting) {
         NotifyActiveViewHide();
@@ -73,12 +74,12 @@ bool IsCountdownRunning() {
 
 const wchar_t* TaskAsset(TaskType task) {
     switch (task) {
-    case TaskType::English: return L"english.html";
-    case TaskType::Mcq: return L"mcq.html";
-    case TaskType::Japanese: return L"japanese.html";
-    case TaskType::Dumbbell: return L"dumbbell.html";
+    case TaskType::English: return kEnglishHtml;
+    case TaskType::Mcq: return kMcqHtml;
+    case TaskType::Japanese: return kJapaneseHtml;
+    case TaskType::Dumbbell: return kDumbbellHtml;
     }
-    return L"english.html";
+    return kEnglishHtml;
 }
 
 void NavigateMainToTask(TaskType task) {
@@ -91,9 +92,7 @@ void NavigateMainToTask(TaskType task) {
     // Hide the old page until NavigationCompleted shows the next one. A failed
     // Navigate must not restore the previous task's document.
     g_mainViewController->put_IsVisible(FALSE);
-    if (FAILED(webView->Navigate(url.c_str()))) {
-        return;
-    }
+    if (FAILED(webView->Navigate(url.c_str()))) return;
 }
 
 }  // namespace wordlock

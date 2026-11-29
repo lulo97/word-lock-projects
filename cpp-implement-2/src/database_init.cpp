@@ -5,8 +5,8 @@ namespace wordlock {
 
 void InitializeDatabase() {
     const std::string path = IsTestDataMode()
-                                 ? ":memory:"
-                                 : WideToUtf8(GetDataDirectory() + L"pomodoro_lock_cpp.db");
+                                 ? kInMemoryDatabase
+                                 : WideToUtf8(GetDataDirectory() + kDatabaseFile);
     if (sqlite3_open(path.c_str(), &g_db) != SQLITE_OK) {
         g_db = nullptr;
         return;

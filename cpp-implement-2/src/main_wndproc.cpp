@@ -8,11 +8,11 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam) 
         g_mainWindow = hwnd;
         g_trayIcon.cbSize = sizeof(g_trayIcon); g_trayIcon.hWnd = hwnd;
         g_trayIcon.uID = kTrayIconId; g_trayIcon.uFlags = NIF_MESSAGE | NIF_ICON | NIF_TIP;
-        g_trayIcon.uCallbackMessage = kTrayMessage; g_trayIcon.hIcon = LoadAppIcon(16, 16);
+        g_trayIcon.uCallbackMessage = kTrayMessage; g_trayIcon.hIcon = LoadAppIcon(kTrayIconSize, kTrayIconSize);
         wcscpy_s(g_trayIcon.szTip, kTrayTip);
 
         if (!Shell_NotifyIconW(NIM_ADD, &g_trayIcon)) {
-            MessageBoxW(hwnd, L"Failed to add the tray icon.", L"Error", MB_ICONERROR | MB_OK);
+            MessageBoxW(hwnd, kTrayIconFailureMessage, kErrorDialogTitle, MB_ICONERROR | MB_OK);
         }
         return 0;
 

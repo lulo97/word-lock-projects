@@ -13,6 +13,7 @@ int RunMessageLoop() {
 }
 
 int Run(HINSTANCE hInstance, int nCmdShow) {
+    WaitForPreviousInstanceIfRelaunched();
     if (!AcquireSingleInstanceLock()) {
         ResumeHeldChromeProcesses();
         return 0;

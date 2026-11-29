@@ -86,6 +86,8 @@
       font-size: 12px;
     }
 
+    #yoloRestartWarn { color: #b45309; font-weight: 500; }
+
     /* Switch toggle */
     .switch {
       position: relative;
@@ -139,6 +141,15 @@
       color: inherit;
     }
 
+    select {
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font: inherit;
+      color: inherit;
+      background: var(--panel);
+    }
+
     .volume {
       display: flex;
       align-items: center;
@@ -174,6 +185,13 @@
 
     .btn:hover { background: #f9fafb; }
     .btn--soft { background: #f3f4f6; }
+    .btn--small { padding: 5px 10px; font-size: 12px; }
+
+    .inline-buttons {
+      display: flex;
+      gap: 6px;
+      flex: 0 0 auto;
+    }
     .btn--primary { background: var(--accent); border-color: var(--accent); color: #fff; }
     .btn--primary:hover { background: var(--accent-hover); }
 
@@ -239,6 +257,17 @@
 
     <section class="section" aria-labelledby="tasks-heading">
       <h2 id="tasks-heading">Tasks</h2>
+
+      <div class="row">
+        <div class="row__text">
+          <span class="row__title">Quick select</span>
+          <small>Check or uncheck every task at once</small>
+        </div>
+        <div class="inline-buttons">
+          <button type="button" id="selectAllTasks" class="btn btn--small">Check all</button>
+          <button type="button" id="clearAllTasks" class="btn btn--small">Uncheck all</button>
+        </div>
+      </div>
 
       <div class="row">
         <div class="row__text">
@@ -340,6 +369,20 @@
 
     <section class="section" aria-labelledby="system-heading">
       <h2 id="system-heading">System</h2>
+
+      <div class="row">
+        <div class="row__text">
+          <label for="yoloDevice">Workout inference device</label>
+          <small>CPU (WASM), iGPU (integrated), or GPU (NVIDIA RTX 4050)</small>
+          <small id="yoloRestartHint">Changes to this setting require an app restart.</small>
+          <small id="yoloRestartWarn" hidden>⚠ The app will restart when you press Confirm.</small>
+        </div>
+        <select id="yoloDevice">
+          <option value="cpu">CPU</option>
+          <option value="igpu">iGPU</option>
+          <option value="gpu" selected>GPU (RTX 4050)</option>
+        </select>
+      </div>
 
       <div class="row">
         <div class="row__text">

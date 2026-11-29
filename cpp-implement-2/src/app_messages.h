@@ -11,5 +11,6 @@ constexpr UINT kThemeChangedMessage = WM_APP + 3;
 constexpr UINT kTestPauseCountdownMessage = WM_APP + 4;
 constexpr UINT kTestResumeCountdownMessage = WM_APP + 5;
 constexpr UINT kTestOpenSettingsMessage = WM_APP + 6;
+constexpr UINT kRelaunchQuitMessage = WM_APP + 0x50;
 
 }  // namespace wordlock

@@ -87,8 +87,7 @@ TaskType PickLeastAttemptedTask(const std::vector<TaskType>& enabled) {
     for (TaskType task : enabled) {
         const int attempt = GetTaskAttempt(task);
         if (attempt < lowest) {
-            lowest = attempt;
-            candidates.clear();
+            lowest = attempt; candidates.clear();
             candidates.push_back(task);
         } else if (attempt == lowest) {
             candidates.push_back(task);

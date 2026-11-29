@@ -57,6 +57,7 @@ $required = @(
     'mediapipe\wasm\vision_wasm_internal.wasm',
     'workout\workout-pose.js',
     'workout\workout-info.js',
+    'workout\calorie-popup.js',
     'workout\yolo-tracker.js',
     'dumbbell\rep-counter.js',
     'dumbbell\overlay.js',

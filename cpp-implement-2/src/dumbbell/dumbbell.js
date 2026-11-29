@@ -62,8 +62,17 @@
   };
 
   function processPose(result, now) {
+    var leftBefore = arms.left.reps;
+    var rightBefore = arms.right.reps;
     arms.left.update(result.left ? result.left.angle : null, now);
     arms.right.update(result.right ? result.right.angle : null, now);
+
+    for (var leftRep = leftBefore; leftRep < arms.left.reps; leftRep++) {
+      window.WorkoutPose.showCaloriePopup();
+    }
+    for (var rightRep = rightBefore; rightRep < arms.right.reps; rightRep++) {
+      window.WorkoutPose.showCaloriePopup();
+    }
 
     drawArms(overlayEl, videoEl, result);
     renderReps();

@@ -9,11 +9,8 @@ void LoadSettings() {
         g_settings.autoTheme = EnvFlagEnabled(kTestAutoThemeEnv);
         const std::wstring seconds = GetEnvironmentValue(kTestCountdownSecondsEnv);
         if (!seconds.empty()) {
-            try {
-                g_settings.countdownSeconds = NormalizeCountdownSeconds(std::stod(seconds));
-            } catch (...) {
-                // Keep the default when a test supplies an invalid value.
-            }
+            try { g_settings.countdownSeconds = NormalizeCountdownSeconds(std::stod(seconds)); }
+            catch (...) { /* keep the default */ }
         }
         return;
     }
@@ -21,9 +18,7 @@ void LoadSettings() {
     const std::filesystem::path path =
         std::filesystem::path(GetDataDirectory()) / kSettingsJsonFile;
     std::ifstream file(path, std::ios::binary);
-    if (!file) {
-        return;
-    }
+    if (!file) return;
     const std::string bytes((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
     const std::wstring json = Utf8ToWide(bytes);
 
@@ -47,6 +42,10 @@ void LoadSettings() {
     if (TryGetStringField(json, L"theme", theme)) {
         g_settings.theme = NormalizeTheme(theme);
     }
+    std::wstring yoloDevice;
+    if (TryGetStringField(json, L"yoloDevice", yoloDevice)) {
+        g_settings.yoloDevice = NormalizeYoloDevice(yoloDevice);
+    }
     std::vector<std::wstring> words;
     if (TryGetStringArrayField(json, L"english", words)) g_settings.ignoreWords.english = words;
     if (TryGetStringArrayField(json, L"japanese", words)) g_settings.ignoreWords.japanese = words;
@@ -56,9 +55,7 @@ void LoadSettings() {
 std::wstring JsonStringArray(const std::vector<std::wstring>& values) {
     std::wstring out = L"[";
     for (size_t i = 0; i < values.size(); ++i) {
-        if (i != 0) {
-            out += L",";
-        }
+        if (i != 0) out += L",";
         out += L"\"" + JsonEscape(values[i]) + L"\"";
     }
     out += L"]";
@@ -72,9 +69,7 @@ void SaveSettings() {
     const std::filesystem::path path =
         std::filesystem::path(GetDataDirectory()) / kSettingsJsonFile;
     std::ofstream file(path, std::ios::binary | std::ios::trunc);
-    if (!file) {
-        return;
-    }
+    if (!file) return;
     std::wstring json = L"{\n";
     json += L"  \"englishWord\": " + std::wstring(BoolLiteral(g_settings.tasks.englishWord)) + L",\n";
     json += L"  \"multipleChoice\": " + std::wstring(BoolLiteral(g_settings.tasks.multipleChoice)) + L",\n";
@@ -88,6 +83,7 @@ void SaveSettings() {
     json += L"  \"autoStart\": " + std::wstring(BoolLiteral(g_settings.autoStart)) + L",\n";
     json += L"  \"autoTheme\": " + std::wstring(BoolLiteral(g_settings.autoTheme)) + L",\n";
     json += L"  \"theme\": \"" + JsonEscape(g_settings.theme) + L"\",\n";
+    json += L"  \"yoloDevice\": \"" + JsonEscape(g_settings.yoloDevice) + L"\",\n";
     json += L"  \"ignoreWords\": {\n";
     json += L"    \"english\": " + JsonStringArray(g_settings.ignoreWords.english) + L",\n";
     json += L"    \"japanese\": " + JsonStringArray(g_settings.ignoreWords.japanese) + L",\n";

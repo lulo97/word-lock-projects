@@ -3,6 +3,7 @@
 namespace wordlock {
 
 void ApplySettingsFromJson(const std::wstring& values, bool confirm) {
+    const std::wstring previousDevice = NormalizeYoloDevice(g_settings.yoloDevice);
     double number = 0.0;
     g_settings.tasks.englishWord =
         TryGetBoolField(values, L"englishWord", g_settings.tasks.englishWord);
@@ -31,11 +32,35 @@ void ApplySettingsFromJson(const std::wstring& values, bool confirm) {
         g_settings.theme = NormalizeTheme(theme);
     }
 
+    std::wstring yoloDevice;
+    if (TryGetStringField(values, L"yoloDevice", yoloDevice)) {
+        g_settings.yoloDevice = NormalizeYoloDevice(yoloDevice);
+    }
+
     g_nextTaskIndex = 0;
     SaveSettings();
     SyncChromeFreeze();
     ApplyAutoStartPreference(g_settings.autoStart);
     BroadcastTheme(g_settings.theme);
+
+    // WebView2 adapter flags are only read when its environment starts.
+    const bool deviceChanged =
+        confirm && !IsTestModeEnabled() && !IsChromeFreezeMockEnabled() &&
+        NormalizeYoloDevice(g_settings.yoloDevice) != previousDevice;
+    if (deviceChanged) {
+        HWND parent = g_settingWindow && IsWindow(g_settingWindow) ? g_settingWindow
+                                                                   : g_mainWindow;
+        const int answer = MessageBoxW(
+            parent,
+            L"The inference device changed. The app must restart to apply it.\n\n"
+            L"Restart now?",
+            L"Restart required", MB_YESNO | MB_ICONQUESTION);
+        if (answer == IDYES && RelaunchApp()) {
+            PostMessageW(g_mainWindow, kRelaunchQuitMessage, 0, 0);
+            return;  // don't start the countdown in the dying instance
+        }
+        // No, or relaunch failed: the setting is saved for the next launch.
+    }
 
     if (confirm) {
         StartCountdown();

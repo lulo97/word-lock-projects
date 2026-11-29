@@ -1,11 +1,15 @@
-// Shared GPU/VRAM status reporting for workout pages (dumbbell and squat).
-// Uses the host 'gpu:info' bridge call and polls while the task is active.
+// Shared device/VRAM status reporting for workout pages (dumbbell and squat).
+// The host decides which adapter is active and reports mode-specific numbers.
 (function () {
   'use strict';
 
   function show(gpuEl, vramEl, label) {
     if (gpuEl) gpuEl.textContent = 'GPU: ' + label;
     if (vramEl) vramEl.textContent = 'VRAM: ' + label;
+  }
+
+  function whole(value) {
+    return typeof value === 'number' ? value.toFixed(0) : '0';
   }
 
   // Starts periodic updates and returns a handle whose stop() cancels them.
@@ -15,31 +19,45 @@
     var stopped = false;
     var timer = null;
 
-    function update() {
+    async function update() {
       if (stopped) return;
       if (!window.app || !window.app.call) {
         show(gpuEl, vramEl, 'unavailable');
         return;
       }
-      window.app.call('gpu:info').then(function (info) {
+
+      try {
+        var info = await window.app.call('gpu:info');
         if (stopped) return;
-        if (!info || !info.available) {
+        if (!info) {
           show(gpuEl, vramEl, 'unavailable');
           return;
         }
-        if (gpuEl) gpuEl.textContent = 'GPU: ' + (info.name || 'unknown GPU');
-        if (!vramEl) return;
-        if (typeof info.usedMb === 'number' && typeof info.totalMb === 'number') {
-          vramEl.textContent = 'VRAM: ' + info.usedMb.toFixed(0) + ' / ' +
-              info.totalMb.toFixed(0) + ' MB';
-        } else if (typeof info.totalMb === 'number') {
-          vramEl.textContent = 'VRAM: ' + info.totalMb.toFixed(0) + ' MB';
-        } else {
-          vramEl.textContent = 'VRAM: unavailable';
+
+        if (info.mode === 'cpu') {
+          if (gpuEl) gpuEl.textContent = 'Device: CPU (WASM)';
+          if (vramEl) vramEl.textContent = 'VRAM: RTX 4050 = 0 MB · iGPU = 0 MB';
+          return;
         }
-      }).catch(function () {
+
+        if (info.mode === 'igpu') {
+          if (gpuEl) gpuEl.textContent = 'Device: ' + (info.name || 'Integrated GPU');
+          if (vramEl) vramEl.textContent = 'VRAM: RTX 4050 = 0 MB · iGPU = active';
+          return;
+        }
+
+        if (!info.available) {
+          show(gpuEl, vramEl, 'RTX 4050 unavailable');
+          return;
+        }
+        if (gpuEl) gpuEl.textContent = 'Device: ' + (info.name || 'RTX 4050');
+        if (vramEl) {
+          vramEl.textContent = 'VRAM: RTX 4050 = ' + whole(info.rtx4050UsedMb) +
+              ' / ' + whole(info.rtx4050TotalMb) + ' MB · iGPU = 0 MB';
+        }
+      } catch (error) {
         if (!stopped) show(gpuEl, vramEl, 'unavailable');
-      });
+      }
     }
 
     if (mock) {

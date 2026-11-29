@@ -28,6 +28,16 @@ constexpr char kSquatScript[] = R"JS((function () {
       signal('squat:vram-info-mock');
     }
 
+    // A completed rep must spawn the floating calorie popup in the camera.
+    var pops = document.querySelectorAll('.calorie-popup');
+    for (var i = 0; i < pops.length; i++) {
+      if (pops[i].textContent.indexOf('- 0.2 kcal') >= 0 &&
+          getComputedStyle(pops[i]).animationName === 'calorie-pop') {
+        signal('squat:calorie-popup');
+        break;
+      }
+    }
+
     // Confirm the fake keypoints were actually drawn on the overlay.
     if (!seen['squat:overlay-drawn'] && mock && mock.detectCount > 5) {
       var canvas = document.getElementById('overlay');
@@ -43,7 +53,7 @@ constexpr char kSquatScript[] = R"JS((function () {
     if (seen['squat:no-camera'] && seen['squat:detecting'] &&
         seen['squat:overlay-drawn'] && seen['squat:10-reps'] &&
         seen['squat:done'] && seen['squat:gpu-info-mock'] &&
-        seen['squat:vram-info-mock']) {
+        seen['squat:vram-info-mock'] && seen['squat:calorie-popup']) {
       clearInterval(timer);
     }
   }, 50);
@@ -70,7 +80,7 @@ TEST_CASE("Squat mock runs the full ten reps without a camera",
     const std::vector<std::string> requiredMessages{
         "squat:no-camera", "squat:detecting", "squat:overlay-drawn",
         "squat:10-reps", "squat:done", "squat:gpu-info-mock",
-        "squat:vram-info-mock"};
+        "squat:vram-info-mock", "squat:calorie-popup"};
     REQUIRE(WaitForAllMessages(testApp.messageLog, requiredMessages, 15000));
 
     INFO("Squat DOM dump: " << ReadFile(testApp.dumpFile));

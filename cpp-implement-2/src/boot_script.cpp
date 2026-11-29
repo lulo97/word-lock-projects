@@ -76,26 +76,20 @@ std::wstring BuildBootScript(const std::wstring& theme) {
   });
   api.call('theme:get').then(function (value) { if (value) applyTheme(value); }).catch(function () {});
 })();)JS";
-    const size_t themePosition = script.find(L"__THEME__");
-    if (themePosition != std::wstring::npos) script.replace(themePosition, 9, JsonEscape(theme));
-    const std::wstring mockPlaceholder = L"__DUMBBELL_MOCK__";
-    const size_t mockPosition = script.find(mockPlaceholder);
-    if (mockPosition != std::wstring::npos) {
-        script.replace(mockPosition, mockPlaceholder.size(),
-                       BoolLiteral(EnvFlagEnabled(kDumbbellMockEnv)));
-    }
-    const std::wstring squatMockPlaceholder = L"__SQUAT_MOCK__";
-    const size_t squatMockPosition = script.find(squatMockPlaceholder);
-    if (squatMockPosition != std::wstring::npos) {
-        script.replace(squatMockPosition, squatMockPlaceholder.size(),
-                       BoolLiteral(EnvFlagEnabled(kSquatMockEnv)));
-    }
-    const std::wstring exitPlaceholder = L"__EXIT_FALLBACK_MS__";
-    const size_t exitPosition = script.find(exitPlaceholder);
-    if (exitPosition != std::wstring::npos) script.replace(exitPosition, exitPlaceholder.size(), std::to_wstring(kExitFallbackMs));
-    const std::wstring loadingPlaceholder = L"__LOADING_SAFETY_MS__";
-    const size_t loadingPosition = script.find(loadingPlaceholder);
-    if (loadingPosition != std::wstring::npos) script.replace(loadingPosition, loadingPlaceholder.size(), std::to_wstring(kLoadingSafetyMs));
+    auto replace_placeholder = [&script](const std::wstring& placeholder,
+                                         const std::wstring& value) {
+        const size_t position = script.find(placeholder);
+        if (position != std::wstring::npos) {
+            script.replace(position, placeholder.size(), value);
+        }
+    };
+    replace_placeholder(L"__THEME__", JsonEscape(theme));
+    replace_placeholder(L"__DUMBBELL_MOCK__",
+                        BoolLiteral(EnvFlagEnabled(kDumbbellMockEnv)));
+    replace_placeholder(L"__SQUAT_MOCK__",
+                        BoolLiteral(EnvFlagEnabled(kSquatMockEnv)));
+    replace_placeholder(L"__EXIT_FALLBACK_MS__", std::to_wstring(kExitFallbackMs));
+    replace_placeholder(L"__LOADING_SAFETY_MS__", std::to_wstring(kLoadingSafetyMs));
     return script;
 }
 

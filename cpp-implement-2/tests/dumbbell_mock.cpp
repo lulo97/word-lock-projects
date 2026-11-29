@@ -32,10 +32,20 @@ constexpr char kDumbbellScript[] = R"JS((function () {
     var right = document.getElementById('right-reps');
     if (left && left.textContent !== '0 / 10') signal('dumbbell:reps-advancing');
     if (right && right.textContent !== '0 / 10') signal('dumbbell:both-arms');
+
+    var pops = document.querySelectorAll('.calorie-popup');
+    for (var i = 0; i < pops.length; i++) {
+      if (pops[i].textContent.indexOf('- 0.2 kcal') >= 0 &&
+          getComputedStyle(pops[i]).animationName === 'calorie-pop') {
+        signal('dumbbell:calorie-popup');
+        break;
+      }
+    }
+
     if (seen['dumbbell:secure-origin'] && seen['dumbbell:media-devices'] &&
         seen['dumbbell:mjs-mime-ok'] && seen['dumbbell:model-heavy'] &&
         seen['dumbbell:mock-detecting'] && seen['dumbbell:reps-advancing'] &&
-        seen['dumbbell:both-arms']) {
+        seen['dumbbell:both-arms'] && seen['dumbbell:calorie-popup']) {
       clearInterval(timer);
     }
   }, 50);
@@ -70,7 +80,8 @@ TEST_CASE("Dumbbell mock uses heavy model and advances reps",
     const std::vector<std::string> requiredMessages{
         "dumbbell:secure-origin", "dumbbell:media-devices", "dumbbell:mjs-mime-ok",
         "dumbbell:model-heavy", "dumbbell:mock-detecting",
-        "dumbbell:reps-advancing", "dumbbell:both-arms"};
+        "dumbbell:reps-advancing", "dumbbell:both-arms",
+        "dumbbell:calorie-popup"};
     REQUIRE(WaitForAllMessages(testApp.messageLog, requiredMessages, 2500));
 
     INFO("Dumbbell DOM dump: " << ReadFile(testApp.dumpFile));

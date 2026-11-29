@@ -16,6 +16,8 @@ std::wstring BuildSettingsDataJson() {
     json += L",\"autoStart\":" + std::wstring(BoolLiteral(g_settings.autoStart));
     json += L",\"autoTheme\":" + std::wstring(BoolLiteral(g_settings.autoTheme));
     json += L",\"theme\":" + JsLiteral(g_settings.theme);
+    json += L",\"yoloDevice\":" + JsLiteral(g_settings.yoloDevice);
+    json += L",\"caloriePerRep\":" + std::to_wstring(kCaloriePerRep);
     json += L",\"ignoreWords\":{\"english\":" + JsonStringArray(g_settings.ignoreWords.english) +
             L",\"japanese\":" + JsonStringArray(g_settings.ignoreWords.japanese) +
             L",\"kana\":" + JsonStringArray(g_settings.ignoreWords.kana) + L"}";

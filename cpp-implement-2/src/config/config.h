@@ -78,6 +78,7 @@ extern const int kTaskIndexWrap;
 extern const int kGpuRefreshIntervalMs;
 extern const int kExitFallbackMs;
 extern const int kLoadingSafetyMs;
+extern const double kCaloriePerRep;
 extern const double kBytesPerMb;
 extern const double kPi;
 extern const double kVolumeStep;
@@ -151,7 +152,7 @@ extern const wchar_t kRegisterClassIgnoreError[];
 extern const wchar_t kCreateCountDownWindowError[];
 extern const wchar_t kWebViewEnvironmentErrorMessage[];
 extern const wchar_t kWebViewControllerErrorMessage[];
-extern const wchar_t kForceGpuBrowserArgument[];
+std::wstring BrowserArgumentsForDevice(const std::wstring& device);
 extern const wchar_t kVirtualHostName[];
 extern const bool kKillMainWebViewOnTaskFinish;
 // Set to false to restore the original round-robin task rotation.
@@ -213,5 +214,6 @@ extern const double kDefaultMasterVolume;
 extern const bool kDefaultChromeFreeze;
 extern const bool kDefaultAutoStart;
 extern const bool kDefaultAutoTheme;
+extern const wchar_t kDefaultYoloDevice[];
 
 }  // namespace wordlock

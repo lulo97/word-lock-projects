@@ -10,10 +10,8 @@ void InstallTestDomDump(ICoreWebView2* webView, const wchar_t* htmlFile) {
     const bool dumbbellDump = wcscmp(htmlFile, kDumbbellHtml) == 0;
     const bool squatDump = wcscmp(htmlFile, kSquatHtml) == 0;
     const bool alphabetDump = wcscmp(htmlFile, kAlphabetHtml) == 0;
-    const bool wordDump = wcscmp(htmlFile, kEnglishHtml) == 0 ||
-                          wcscmp(htmlFile, kJapaneseHtml) == 0;
-    if (!settingsDump && !ignoreDump && !dumbbellDump && !squatDump &&
-        !alphabetDump && !wordDump) return;
+    const bool wordDump = wcscmp(htmlFile, kEnglishHtml) == 0 || wcscmp(htmlFile, kJapaneseHtml) == 0;
+    if (!settingsDump && !ignoreDump && !dumbbellDump && !squatDump && !alphabetDump && !wordDump) return;
     const std::wstring dumpScript = alphabetDump
         ? L"JSON.stringify({romaji:(document.getElementById('romaji')||{}).textContent,"
           L"example:(document.getElementById('example')||{}).textContent,"
@@ -51,11 +49,9 @@ void InstallTestDomDump(ICoreWebView2* webView, const wchar_t* htmlFile) {
                     dumpScript.c_str(),
                     Callback<ICoreWebView2ExecuteScriptCompletedHandler>(
                         [view, domHtmlFile](HRESULT result, LPCWSTR resultJson) -> HRESULT {
-                            if (FAILED(result) || resultJson == nullptr) {
-                                WriteTestDomDump(L"{\"domScriptFailed\":true}");
-                            } else {
-                                WriteTestDomDump(resultJson);
-                                ExecuteTestCommand(view.Get(), domHtmlFile.c_str());
+                            if (FAILED(result) || resultJson == nullptr) WriteTestDomDump(L"{\"domScriptFailed\":true}");
+                            else {
+                                WriteTestDomDump(resultJson); ExecuteTestCommand(view.Get(), domHtmlFile.c_str());
                             }
                             return S_OK;
                         }).Get());
@@ -84,9 +80,7 @@ void InitializeMainWebView(HWND hwnd, TaskType task) {
         ComPtr<ICoreWebView2Controller> controller = *controllerRequest;
         if (generation != g_mainWebViewGeneration || g_isQuitting) {
             if (controller) {
-                UnregisterWebViewBinding(controller.Get());
-                controller->Close();
-                controllerRequest->Reset();
+                UnregisterWebViewBinding(controller.Get()); controller->Close(); controllerRequest->Reset();
             }
             if (g_mainWebViewControllerRequest == controllerRequest) g_mainWebViewControllerRequest.reset();
             return;
@@ -95,11 +89,9 @@ void InitializeMainWebView(HWND hwnd, TaskType task) {
             if (g_mainWebViewControllerRequest == controllerRequest) g_mainWebViewControllerRequest.reset();
             return;
         }
-        g_mainViewController = controller;
-        g_mainWebViewInitialized = true;
+        g_mainViewController = controller; g_mainWebViewInitialized = true;
         if (g_mainWebViewControllerRequest == controllerRequest) g_mainWebViewControllerRequest.reset();
-        InstallMainNavigationVisibility(webView.Get(), controller.Get());
-        InstallTaskInputFocus(webView.Get(), controller.Get());
+        InstallMainNavigationVisibility(webView.Get(), controller.Get()); InstallTaskInputFocus(webView.Get(), controller.Get());
         InstallTestDomDump(webView.Get(), TaskAsset(task));
         NavigateMainToTask(task);
     });

@@ -28,8 +28,7 @@ void StartCountdown() {
     if (g_countDownWindow && IsWindow(g_countDownWindow)) {
         SyncCountdownTimer();
         ApplyCountDownPosition(g_countDownWindow);
-        ShowWindow(g_countDownWindow, SW_SHOW);
-        UpdateWindow(g_countDownWindow);
+        ShowWindow(g_countDownWindow, SW_SHOW); UpdateWindow(g_countDownWindow);
     }
 }
 

@@ -66,7 +66,15 @@ struct AppSettings {
     bool autoStart = kDefaultAutoStart;
     bool autoTheme = kDefaultAutoTheme;
     std::wstring theme = kDefaultThemeId;
+    std::wstring yoloDevice = kDefaultYoloDevice;  // "cpu", "igpu", or "gpu"
     IgnoreWords ignoreWords;
+};
+
+struct NvidiaSmiResult {
+    bool available = false;
+    std::wstring name;
+    double totalMb = 0.0;
+    double usedMb = 0.0;
 };
 
 extern AppSettings g_settings;
@@ -170,6 +178,8 @@ void BringWindowToForeground(HWND hwnd);
 void NotifyActiveViewHide();
 void ToggleMainWindow();
 void QuitApp();
+bool RelaunchApp();
+void WaitForPreviousInstanceIfRelaunched();
 void HideSettingsWindows();
 void UpdateWebViewBounds(HWND hwnd, ComPtr<ICoreWebView2Controller>& controller);
 std::wstring GetLaunchExecutablePath();
@@ -222,6 +232,9 @@ std::wstring GetWordProgressJson();
 std::wstring GetDatabaseInfoJson();
 void StartGpuInfoMonitor();
 std::wstring GetGpuInfoJson();
+std::string RunHiddenSmiCommand(const std::wstring& cmdLine);
+double QueryNvidiaSmiUsedMb();
+NvidiaSmiResult QueryNvidiaSmi();
 double QueryProcessTreeVramMb();
 int ScaleForDpi(int value, UINT dpi);
 void HandleDpiChanged(HWND hwnd, LPARAM lParam);
@@ -259,6 +272,7 @@ const std::vector<std::wstring>& ThemeIds();
 int NormalizeCountdownSeconds(double value);
 double NormalizeVolume(double value);
 std::wstring NormalizeTheme(const std::wstring& value);
+std::wstring NormalizeYoloDevice(const std::wstring& value);
 std::wstring NextThemeId(const std::wstring& current);
 std::wstring Trim(const std::wstring& value);
 void PaintCenteredText(HWND hwnd, const wchar_t* text, int fontHeight,

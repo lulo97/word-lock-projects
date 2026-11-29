@@ -8,12 +8,14 @@ void InitializeWebViewEnvironment() {
     }
     g_webViewEnvironment.started = true;
 
-    // Force the discrete GPU in the real app. Test harnesses inject keystrokes
-    // via HWND messages, which this Chromium flag makes unreliable.
+    // Browser adapter flags are read when this environment starts. Test mode
+    // injects keystrokes via HWND messages, which these flags make unreliable.
+    // Changing the device later needs an app restart to reload them.
     ComPtr<ICoreWebView2EnvironmentOptions> options;
     if (!IsTestModeEnabled()) {
         auto requested = Microsoft::WRL::Make<CoreWebView2EnvironmentOptions>();
-        requested->put_AdditionalBrowserArguments(kForceGpuBrowserArgument);
+        requested->put_AdditionalBrowserArguments(
+            BrowserArgumentsForDevice(g_settings.yoloDevice).c_str());
         options = requested;
     }
 

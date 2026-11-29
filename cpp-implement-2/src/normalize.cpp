@@ -32,6 +32,16 @@ std::wstring NormalizeTheme(const std::wstring& value) {
                                                                          : kDefaultThemeId;
 }
 
+std::wstring NormalizeYoloDevice(const std::wstring& value) {
+    std::wstring normalized = value;
+    for (wchar_t& ch : normalized) {
+        ch = static_cast<wchar_t>(std::towlower(ch));
+    }
+    if (normalized == L"cpu") return L"cpu";
+    if (normalized == L"igpu") return L"igpu";
+    return kDefaultYoloDevice;
+}
+
 std::wstring NextThemeId(const std::wstring& current) {
     const auto& themes = ThemeIds();
     const auto it = std::find(themes.begin(), themes.end(), current);

@@ -1,5 +1,5 @@
 #include "app.h"
-#include <dxgi.h>
+
 #include <iomanip>
 #include <mutex>
 #include <sstream>
@@ -9,63 +9,66 @@ namespace wordlock {
 namespace {
 
 std::mutex& CacheMutex() {
-    static std::mutex* mutex = new std::mutex(); return *mutex;
+    static std::mutex* mutex = new std::mutex();
+    return *mutex;
 }
 std::wstring& Cache() {
-    static std::wstring* cache = new std::wstring(L"{\"available\":false}"); return *cache;
+    static std::wstring* cache = new std::wstring();
+    return *cache;
 }
+std::wstring& CacheMode() {
+    static std::wstring* mode = new std::wstring();
+    return *mode;
+}
+
 std::wstring Mb(double megabytes) {
     std::wostringstream out;
     out << std::fixed << std::setprecision(1) << megabytes;
     return out.str();
 }
 
-bool QueryAdapter(std::wstring& name, UINT64& total) {
-    ComPtr<IDXGIFactory1> factory;
-    if (FAILED(CreateDXGIFactory1(IID_PPV_ARGS(&factory)))) return false;
-    DXGI_ADAPTER_DESC1 desc{};
-    bool found = false;
-    for (UINT index = 0;; ++index) {
-        ComPtr<IDXGIAdapter1> adapter;
-        if (factory->EnumAdapters1(index, &adapter) == DXGI_ERROR_NOT_FOUND) break;
-        if (!adapter) continue;
-        DXGI_ADAPTER_DESC1 current{};
-        if (FAILED(adapter->GetDesc1(&current))) continue;
-        if (current.Flags & DXGI_ADAPTER_FLAG_SOFTWARE) continue;
-        if (!found || current.DedicatedVideoMemory > desc.DedicatedVideoMemory) {
-            desc = current;
-            found = true;
-        }
-    }
-    if (!found) return false;
-    name = desc.Description;
-    total = desc.DedicatedVideoMemory;
-    return true;
-}
-
-std::wstring QueryGpuInfoJson() {
-    std::wstring name;
-    UINT64 total = 0;
-    if (!QueryAdapter(name, total)) return L"{\"available\":false}";
-    const double usedMb = QueryProcessTreeVramMb();
-    std::wstring json = L"{\"available\":true,\"name\":" + JsLiteral(name) +
-                        L",\"totalMb\":" + Mb(total / kBytesPerMb) +
-                        L",\"usedMb\":";
-    json += usedMb >= 0 ? Mb(usedMb) : L"null";
+std::wstring ModeJson(const std::wstring& mode, const std::wstring& name,
+                      bool available, double rtxUsed, double rtxTotal,
+                      double igpuUsed) {
+    std::wstring json = L"{\"mode\":" + JsLiteral(mode) + L",\"available\":" +
+                        std::wstring(BoolLiteral(available)) + L",\"name\":" +
+                        JsLiteral(name) + L",\"rtx4050UsedMb\":" + Mb(rtxUsed) +
+                        L",\"rtx4050TotalMb\":" + Mb(rtxTotal) +
+                        L",\"igpuUsedMb\":";
+    json += igpuUsed < 0 ? L"null" : Mb(igpuUsed);
     return json + L"}";
 }
 
+std::wstring QueryGpuInfoJson() {
+    const std::wstring mode = NormalizeYoloDevice(g_settings.yoloDevice);
+    if (mode == L"cpu") {
+        return ModeJson(mode, L"CPU (WASM)", false, 0, 0, 0);
+    }
+    if (mode == L"igpu") {
+        return ModeJson(mode, L"Integrated GPU (iGPU)", true, 0, 0, -1);
+    }
+
+    // RTX 4050 numbers come from nvidia-smi only; generic GPU counters are
+    // deliberately not mixed into this report.
+    const NvidiaSmiResult smi = QueryNvidiaSmi();
+    if (!smi.available) {
+        return ModeJson(mode, L"RTX 4050 unavailable", false, 0, 0, 0);
+    }
+    return ModeJson(mode, smi.name, true, smi.usedMb, smi.totalMb, 0);
+}
+
 void RefreshGpuInfo() {
-    std::wstring json = QueryGpuInfoJson();
+    const std::wstring json = QueryGpuInfoJson();
+    const std::wstring mode = NormalizeYoloDevice(g_settings.yoloDevice);
     std::lock_guard<std::mutex> lock(CacheMutex());
-    Cache() = std::move(json);
+    Cache() = json;
+    CacheMode() = mode;
 }
 
 }  // namespace
 
 void StartGpuInfoMonitor() {
     std::thread([] {
-        CoInitializeEx(nullptr, COINIT_MULTITHREADED);
         for (;;) {
             RefreshGpuInfo();
             Sleep(kGpuRefreshIntervalMs);
@@ -74,6 +77,12 @@ void StartGpuInfoMonitor() {
 }
 
 std::wstring GetGpuInfoJson() {
+    const std::wstring mode = NormalizeYoloDevice(g_settings.yoloDevice);
+    {
+        std::lock_guard<std::mutex> lock(CacheMutex());
+        if (CacheMode() == mode && !Cache().empty()) return Cache();
+    }
+    RefreshGpuInfo();
     std::lock_guard<std::mutex> lock(CacheMutex());
     return Cache();
 }

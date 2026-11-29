@@ -7,14 +7,43 @@
     'englishWord', 'multipleChoice', 'japaneseWord', 'dumbbellWorkout',
     'squatWorkout', 'japaneseAlphabet', 'chromeFreeze', 'autoStart', 'autoTheme'
   ];
+  var taskCheckboxIds = [
+    'englishWord', 'multipleChoice', 'japaneseWord', 'dumbbellWorkout',
+    'squatWorkout', 'japaneseAlphabet'
+  ];
   var checkboxes = {};
   checkboxIds.forEach(function (id) { checkboxes[id] = document.getElementById(id); });
+
+  function setAllTasks(checked) {
+    taskCheckboxIds.forEach(function (id) {
+      if (checkboxes[id]) checkboxes[id].checked = checked;
+    });
+  }
 
   var masterVolumeEl = document.getElementById('masterVolume');
   var volumeValueEl = document.getElementById('volumeValue');
   var countdownSecondsEl = document.getElementById('countdownSeconds');
+  var yoloDeviceEl = document.getElementById('yoloDevice');
+  var yoloWarnEl = document.getElementById('yoloRestartWarn');
+  var savedYoloDevice = 'gpu';
   var themeGridEl = document.getElementById('themeGrid');
   var selectedTheme = 'paper';
+
+  function updateRestartWarning() {
+    if (yoloWarnEl) yoloWarnEl.hidden = (yoloDeviceEl.value === savedYoloDevice);
+  }
+  yoloDeviceEl.addEventListener('change', updateRestartWarning);
+
+  window.app.on('settings:changed', function (data) {
+    var settings = data && data.settings;
+    if (!settings) return;
+    var device = ['cpu', 'igpu', 'gpu'].indexOf(settings.yoloDevice) >= 0
+        ? settings.yoloDevice
+        : 'gpu';
+    savedYoloDevice = device;
+    yoloDeviceEl.value = device;
+    updateRestartWarning();
+  });
 
   function renderThemeCards(themes) {
     themeGridEl.replaceChildren();
@@ -49,6 +78,7 @@
     checkboxIds.forEach(function (id) { values[id] = !!checkboxes[id].checked; });
     values.masterVolume = Number(masterVolumeEl.value);
     values.countdownSeconds = Number(countdownSecondsEl.value);
+    values.yoloDevice = yoloDeviceEl.value;
     values.theme = selectedTheme;
     return values;
   }
@@ -68,6 +98,11 @@
     checkboxIds.forEach(function (id) { checkboxes[id].checked = !!settings[id]; });
     masterVolumeEl.value = settings.masterVolume;
     countdownSecondsEl.value = settings.countdownSeconds;
+    yoloDeviceEl.value = ['cpu', 'igpu', 'gpu'].indexOf(settings.yoloDevice) >= 0
+        ? settings.yoloDevice
+        : 'gpu';
+    savedYoloDevice = yoloDeviceEl.value;
+    updateRestartWarning();
     selectedTheme = settings.theme || 'paper';
     renderVolume();
     renderThemeCards(themes);
@@ -75,6 +110,13 @@
   }
 
   masterVolumeEl.addEventListener('input', renderVolume);
+
+  document.getElementById('selectAllTasks').addEventListener('click', function () {
+    setAllTasks(true);
+  });
+  document.getElementById('clearAllTasks').addEventListener('click', function () {
+    setAllTasks(false);
+  });
 
   document.getElementById('openIgnoreWords').addEventListener('click', function () {
     window.app.call('ignoreWords:open');

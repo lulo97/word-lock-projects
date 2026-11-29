@@ -15,6 +15,9 @@ const int kGpuRefreshIntervalMs = 2000;
 const int kExitFallbackMs = 250;
 const int kLoadingSafetyMs = 1500;
 
+// Cosmetic workout feedback; not tracked or persisted anywhere.
+const double kCaloriePerRep = 0.2;
+
 // Numeric conversion and volume limits.
 const double kBytesPerMb = 1024.0 * 1024.0;
 const double kPi = 3.14159265358979323846;

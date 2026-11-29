@@ -17,6 +17,7 @@ const double kDefaultMasterVolume = 1.0;
 const bool kDefaultChromeFreeze = false;
 const bool kDefaultAutoStart = false;
 const bool kDefaultAutoTheme = false;
+const wchar_t kDefaultYoloDevice[] = L"gpu";
 
 // Theme definitions: id, display name, description, palette.
 const ThemeConfig kThemes[] = {

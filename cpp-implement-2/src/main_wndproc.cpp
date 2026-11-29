@@ -28,14 +28,14 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam) 
             return 0;
         }
 
+    case kRelaunchQuitMessage:
+        QuitApp();
+        return 0;
+
     case kTestQuitMessage:
     case kTestOpenSettingsMessage:
         if (IsTestModeEnabled()) {
-            if (message == kTestQuitMessage) {
-                QuitApp();
-            } else {
-                OpenSettingWindow();
-            }
+            if (message == kTestQuitMessage) QuitApp(); else OpenSettingWindow();
             return 0;
         }
         break;

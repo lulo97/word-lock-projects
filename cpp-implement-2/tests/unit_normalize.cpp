@@ -23,6 +23,22 @@ TEST_CASE("Volume is quantized to half steps in the range 0..4", "[unit][normali
     REQUIRE(NormalizeVolume(std::numeric_limits<double>::infinity()) == 1.0);
 }
 
+TEST_CASE("Workout device ids normalize to cpu, igpu, or gpu", "[unit][normalize]") {
+    REQUIRE(NormalizeYoloDevice(L"CPU") == L"cpu");
+    REQUIRE(NormalizeYoloDevice(L"iGpU") == L"igpu");
+    REQUIRE(NormalizeYoloDevice(L"gpu") == L"gpu");
+    REQUIRE(NormalizeYoloDevice(L"unknown") == L"gpu");
+
+    const std::wstring cpu = BrowserArgumentsForDevice(L"cpu");
+    const std::wstring igpu = BrowserArgumentsForDevice(L"igpu");
+    const std::wstring gpu = BrowserArgumentsForDevice(L"gpu");
+    REQUIRE(cpu.find(L"--disable-gpu") != std::wstring::npos);
+    REQUIRE(igpu.find(L"--force_low_power_gpu") != std::wstring::npos);
+    REQUIRE(igpu.find(L"--force_high_performance_gpu") == std::wstring::npos);
+    REQUIRE(gpu.find(L"--force_high_performance_gpu") != std::wstring::npos);
+    REQUIRE(gpu.find(L"--gpu-vendor-id=0x10de") != std::wstring::npos);
+}
+
 TEST_CASE("Theme ids normalize and cycle deterministically", "[unit][normalize]") {
     REQUIRE(ThemeIds().size() == 10);
     REQUIRE(NormalizeTheme(L"midnight") == L"midnight");

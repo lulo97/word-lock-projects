@@ -115,13 +115,19 @@
   }
 
   async function createPoseTracker() {
+    var preferred = window.WorkoutPose && window.WorkoutPose.getPreferredDevice
+        ? await window.WorkoutPose.getPreferredDevice() : 'gpu';
+    var first = preferred === 'cpu' ? 'CPU' : 'GPU';
+    var second = first === 'GPU' ? 'CPU' : 'GPU';
+    var usedDelegate = first;
     var landmarker = null;
     try {
-      landmarker = await createLandmarker('GPU');
+      landmarker = await createLandmarker(first);
     } catch (error) {
       try {
-        landmarker = await createLandmarker('CPU');
-      } catch (cpuError) {
+        landmarker = await createLandmarker(second);
+        usedDelegate = second;
+      } catch (fallbackError) {
         landmarker = null;
       }
     }
@@ -159,6 +165,8 @@
     }
 
     return {
+      model: MODEL_PATH,
+      device: preferred === 'igpu' && usedDelegate === 'GPU' ? 'iGPU' : usedDelegate,
       detect: detect,
       close: function () {
         if (landmarker && landmarker.close) landmarker.close();

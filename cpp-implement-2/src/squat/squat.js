@@ -256,7 +256,11 @@
     var kpts = result ? result.keypoints : null;
 
     // Counting uses the raw pose data; drawing is independent of counting.
+    var repsBefore = counter.reps;
     counter.update(kpts, now);
+    for (var rep = repsBefore; rep < counter.reps; rep++) {
+      window.WorkoutPose.showCaloriePopup();
+    }
     drawPose(kpts);
     renderUI();
 

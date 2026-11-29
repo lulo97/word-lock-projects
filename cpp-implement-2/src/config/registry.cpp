@@ -29,7 +29,14 @@ const wchar_t kRegisterClassIgnoreError[] = L"RegisterClassW for IgnoreWordsWind
 const wchar_t kCreateCountDownWindowError[] = L"CreateWindowExW for CountDownWindow failed.";
 const wchar_t kWebViewEnvironmentErrorMessage[] = L"WebView2 environment initialization failed.";
 const wchar_t kWebViewControllerErrorMessage[] = L"WebView2 controller initialization failed.";
-const wchar_t kForceGpuBrowserArgument[] = L"--force_high_performance_gpu";
+std::wstring BrowserArgumentsForDevice(const std::wstring& device) {
+    if (device == L"cpu") return L"--disable-gpu --disable-gpu-compositing";
+    if (device == L"igpu") {
+        return L"--use-angle=d3d11 --force_low_power_gpu --ignore-gpu-blocklist";
+    }
+    return L"--use-angle=d3d11 --use-adapter=nvidia --gpu-vendor-id=0x10de "
+           L"--force_high_performance_gpu --ignore-gpu-blocklist";
+}
 const wchar_t kVirtualHostName[] = L"app";
 
 }  // namespace wordlock

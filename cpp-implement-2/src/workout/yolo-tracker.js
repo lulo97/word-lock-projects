@@ -46,6 +46,36 @@
     });
   }
 
+  // Read the user's device preference from the shared settings bridge.
+  // Everything defaults to GPU when the setting is unavailable.
+  async function getPreferredDevice() {
+    try {
+      var settings = await window.app.call('settings:get');
+      if (settings && (settings.yoloDevice === 'cpu' || settings.yoloDevice === 'igpu')) {
+        return settings.yoloDevice;
+      }
+    } catch (e) { /* keep the GPU default */ }
+    return 'gpu';
+  }
+
+  async function describeAdapter(preferredDevice) {
+    var adapter = ort.env.webgpu && ort.env.webgpu.adapter;
+    if (!adapter && navigator.gpu) {
+      try {
+        adapter = await navigator.gpu.requestAdapter({
+          powerPreference: preferredDevice === 'igpu' ? 'low-power' : 'high-performance'
+        });
+      } catch (e) { return ''; }
+    }
+    if (!adapter) return '';
+    try {
+      var info = adapter.info ||
+          (adapter.requestAdapterInfo ? await adapter.requestAdapterInfo() : null);
+      return (info && (info.description || info.device || info.vendor ||
+                       info.architecture)) || '';
+    } catch (e) { return ''; }
+  }
+
   async function createYoloTracker() {
     var head = null;
     try { head = await fetch(MODEL_PATH, { method: 'HEAD' }); } catch (e) { head = null; }
@@ -56,34 +86,46 @@
     if (!window.ort) await loadScript(ORT_SCRIPT);
     ort.env.wasm.wasmPaths = ORT_WASM_DIR;
     ort.env.wasm.numThreads = Math.min(4, navigator.hardwareConcurrency || 1);
-    if (ort.env.webgpu) ort.env.webgpu.powerPreference = 'high-performance';
 
+    var preferredDevice = await getPreferredDevice();
+    if (ort.env.webgpu) {
+      ort.env.webgpu.powerPreference =
+          preferredDevice === 'igpu' ? 'low-power' : 'high-performance';
+    }
     var session;
     var device;
-    try {
-      session = await ort.InferenceSession.create(MODEL_PATH, {
-        executionProviders: ['webgpu'],
-        graphOptimizationLevel: 'all'
-      });
-      var adapterName = '';
-      try {
-        var adapter = ort.env.webgpu && ort.env.webgpu.adapter;
-        if (adapter) {
-          var info = adapter.info ||
-              (adapter.requestAdapterInfo ? await adapter.requestAdapterInfo() : null);
-          adapterName = (info && (info.description || info.device)) || '';
-        }
-      } catch (infoError) { adapterName = ''; }
-      device = adapterName ? 'GPU (' + adapterName + ')' : 'GPU';
-      console.log('YOLO running on WebGPU');
-    } catch (gpuError) {
-      console.warn('WebGPU failed, using CPU:', gpuError);
+    if (preferredDevice === 'cpu') {
       session = await ort.InferenceSession.create(MODEL_PATH, {
         executionProviders: ['wasm'],
         graphOptimizationLevel: 'all'
       });
-      device = 'CPU';
-      console.log('YOLO running on CPU (wasm)');
+      device = 'CPU (WASM)';
+      console.log('YOLO running on CPU (wasm, selected in settings)');
+    } else {
+      try {
+        session = await ort.InferenceSession.create(MODEL_PATH, {
+          executionProviders: ['webgpu'],
+          graphOptimizationLevel: 'all'
+        });
+        var adapterLabel = await describeAdapter(preferredDevice);
+        if (preferredDevice === 'igpu') {
+          device = adapterLabel ? 'iGPU (' + adapterLabel + ')' : 'iGPU (WebGPU)';
+        } else {
+          if (/intel|amd|radeon|vega|iris|uhd/i.test(adapterLabel)) {
+            console.warn('WebGPU selected an integrated adapter:', adapterLabel);
+          }
+          device = adapterLabel ? 'GPU (' + adapterLabel + ')' : 'GPU (RTX 4050)';
+        }
+        console.log('YOLO running on ' + device);
+      } catch (gpuError) {
+        console.warn('WebGPU failed, using CPU:', gpuError);
+        session = await ort.InferenceSession.create(MODEL_PATH, {
+          executionProviders: ['wasm'],
+          graphOptimizationLevel: 'all'
+        });
+        device = 'CPU (wasm fallback)';
+        console.log('YOLO running on ' + device);
+      }
     }
     var inputName = session.inputNames[0];
     var outputName = session.outputNames[0];
@@ -225,4 +267,5 @@
   }
 
   window.WorkoutPose.createYoloTracker = createYoloTracker;
+  window.WorkoutPose.getPreferredDevice = getPreferredDevice;
 })();

@@ -97,8 +97,12 @@ automatically.
 - `WORDLOCK_CHROME_FREEZE_MOCK=1` — disables the single-instance mutex and Chrome freeze.
 - `WORDLOCK_TTS_MOCK=1` — replaces the network call with a short synthetic WAV; `fail` simulates an
   offline TTS server.
+<!--
 - `WORDLOCK_TTS_TEST_FORCE_MOCK=1` — forces the TTS cache integration test down its mock branch
   even when port 8080 is listening.
+-->
+- Test TTS is always mocked; the real 8080 server probe in `tests/tts_cache_integration.cpp` is
+  commented out.
 - `WORDLOCK_TEST_MODE=1` — enables test hooks (message log, DOM dump, command script, and
   per-process window class suffixes). The harness in `tests/support/app_harness.h` sets these for
   every runtime test:

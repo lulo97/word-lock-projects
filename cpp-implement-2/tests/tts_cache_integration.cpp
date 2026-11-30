@@ -9,6 +9,10 @@ using namespace wordlock;
 
 namespace {
 
+// The 8080 probe is intentionally disabled: this test must stay deterministic
+// and must not switch to a real local TTS server. Kept here, commented out,
+// in case the real-server branch is needed again.
+/*
 constexpr wchar_t kForceTtsMockEnv[] = L"WORDLOCK_TTS_TEST_FORCE_MOCK";
 
 bool TtsServerAvailable() {
@@ -46,6 +50,7 @@ bool TtsServerAvailable() {
     WinHttpCloseHandle(session);
     return available;
 }
+*/
 
 const std::string kSpeakScript = R"JS((async function () {
   'use strict';
@@ -84,15 +89,17 @@ const std::string kSpeakScript = R"JS((async function () {
 
 TEST_CASE("TTS speak caches raw audio and applies gain on every read",
           "[runtime][tts][cache]") {
-    const bool useRealServer = !EnvFlagEnabled(kForceTtsMockEnv) && TtsServerAvailable();
-    INFO("TTS server at 127.0.0.1:8080 " << (useRealServer ? "available" : "unavailable")
-                                         << "; using "
-                                         << (useRealServer ? "real TTS" : "mock TTS"));
+    // const bool useRealServer = !EnvFlagEnabled(kForceTtsMockEnv) && TtsServerAvailable();
+    // INFO("TTS server at 127.0.0.1:8080 " << (useRealServer ? "available" : "unavailable")
+    //                                      << "; using "
+    //                                      << (useRealServer ? "real TTS" : "mock TTS"));
+    INFO("Using mock TTS (real 8080 server probe is commented out)");
 
     test_support::TestApp::Options options;
     options.args = L"--test-open-english";
     options.commandScript = kSpeakScript;
-    options.env.emplace_back(kTtsMockEnv, useRealServer ? L"" : L"1");
+    // options.env.emplace_back(kTtsMockEnv, useRealServer ? L"" : L"1");
+    options.env.emplace_back(kTtsMockEnv, L"1");
     test_support::TestApp app(options);
 
     const bool scriptDone = app.WaitForMessage("tts:script-done", 25000);

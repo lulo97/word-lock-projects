@@ -39,8 +39,8 @@ void PrecreateSettingsWindow() {
 
 void OpenSettingWindow() {
     // Keep the countdown window visible, but stop its timer while settings are
-    // open. This is independent of a tray pause.
-    PauseCountdownForSettings();
+    // open. This is independent of a tray pause and of other paused windows.
+    PauseCountdownForWindow(CountdownPauseSource::Settings);
     AppendTestMessageLog(L"test:settings-open-requested");
     g_settingsOpenRequested = true;
     if (!g_settingWindow || !IsWindow(g_settingWindow)) {
@@ -53,7 +53,7 @@ void OpenSettingWindow() {
         ShowWindow(g_settingWindow, SW_SHOW);
         SetForegroundWindow(g_settingWindow);
     } else {
-        ResumeCountdownForSettings();
+        ResumeCountdownForWindow(CountdownPauseSource::Settings);
     }
 }
 

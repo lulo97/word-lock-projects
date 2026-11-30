@@ -35,11 +35,15 @@ void RefreshTaskLogView() {
 
 void OpenTaskLogWindow() {
     AppendTestMessageLog(L"test:task-log-open-requested");
+    // Stop the countdown exactly like opening Settings does: the countdown
+    // window stays visible, but its timer waits until the task log closes.
+    PauseCountdownForWindow(CountdownPauseSource::TaskLog);
     const bool existed = g_taskLogWindow && IsWindow(g_taskLogWindow);
     if (!existed) {
         g_taskLogWindow = CreateTaskLogWindow();
     }
     if (!g_taskLogWindow) {
+        ResumeCountdownForWindow(CountdownPauseSource::TaskLog);
         return;
     }
     ShowWindow(g_taskLogWindow, SW_SHOW);
@@ -53,6 +57,7 @@ void HideTaskLogWindow() {
     if (g_taskLogWindow && IsWindow(g_taskLogWindow)) {
         ShowWindow(g_taskLogWindow, SW_HIDE);
     }
+    ResumeCountdownForWindow(CountdownPauseSource::TaskLog);
 }
 
 LRESULT CALLBACK TaskLogWndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam) {
@@ -78,6 +83,7 @@ LRESULT CALLBACK TaskLogWndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM l
         return 0;
 
     case WM_DESTROY:
+        ResumeCountdownForWindow(CountdownPauseSource::TaskLog);
         UnregisterWebViewBinding(g_taskLogController.Get());
         g_taskLogController.Reset();
         g_taskLogWindow = nullptr;

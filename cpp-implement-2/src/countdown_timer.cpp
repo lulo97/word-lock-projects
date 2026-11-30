@@ -2,14 +2,15 @@
 
 namespace wordlock {
 
-// The tray and the settings window stop the countdown independently. The timer
-// runs only when neither of them has stopped it.
+// The tray and each auxiliary window stop the countdown independently. The
+// timer runs only when the countdown is visible and neither of them stopped it.
 void SyncCountdownTimer() {
     if (!g_countDownWindow || !IsWindow(g_countDownWindow)) {
         return;
     }
     KillTimer(g_countDownWindow, kCountDownTimerId);
-    if (!g_countdownPaused && !g_countdownSettingsPaused) {
+    if (!g_countdownPaused && !IsCountdownPausedForWindow() &&
+        IsWindowVisible(g_countDownWindow)) {
         SetTimer(g_countDownWindow, kCountDownTimerId,
                  TestIntervalMs(kTestCountdownTickMsEnv, kCountdownTickMs), nullptr);
     }

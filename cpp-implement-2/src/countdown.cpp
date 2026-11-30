@@ -4,7 +4,7 @@ namespace wordlock {
 
 void StopCountdown() {
     g_countdownPaused = false;
-    g_countdownSettingsPaused = false;
+    ClearCountdownWindowPauses();
     if (g_countDownWindow && IsWindow(g_countDownWindow)) {
         KillTimer(g_countDownWindow, kCountDownTimerId);
         ShowWindow(g_countDownWindow, SW_HIDE);
@@ -13,7 +13,7 @@ void StopCountdown() {
 
 void StartCountdown() {
     g_countdownPaused = false;
-    g_countdownSettingsPaused = false;
+    ClearCountdownWindowPauses();
     g_countdownSeconds = std::clamp(g_settings.countdownSeconds,
                                     kCountdownMinSeconds, kCountdownMaxSeconds);
 
@@ -26,9 +26,11 @@ void StartCountdown() {
         SyncChromeFreeze();
     }
     if (g_countDownWindow && IsWindow(g_countDownWindow)) {
-        SyncCountdownTimer();
         ApplyCountDownPosition(g_countDownWindow);
         ShowWindow(g_countDownWindow, SW_SHOW); UpdateWindow(g_countDownWindow);
+        // Sync only after the window is visible: the timer must not tick while
+        // the main task window is on screen.
+        SyncCountdownTimer();
     }
 }
 
@@ -49,26 +51,10 @@ void ResumeCountdown() {
     SyncCountdownTimer();
 }
 
-void PauseCountdownForSettings() {
-    if (g_countdownSettingsPaused) {
-        return;
-    }
-    g_countdownSettingsPaused = true;
-    SyncCountdownTimer();
-}
-
-void ResumeCountdownForSettings() {
-    if (!g_countdownSettingsPaused) {
-        return;
-    }
-    g_countdownSettingsPaused = false;
-    SyncCountdownTimer();
-}
-
 bool IsCountdownRunning() {
     return g_countDownWindow && IsWindow(g_countDownWindow) &&
            IsWindowVisible(g_countDownWindow) && !g_countdownPaused &&
-           !g_countdownSettingsPaused;
+           !IsCountdownPausedForWindow();
 }
 
 const wchar_t* TaskAsset(TaskType task) {

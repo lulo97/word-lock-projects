@@ -73,12 +73,10 @@ void HideSettingsWindows() {
     if (g_ignoreWordsWindow && IsWindow(g_ignoreWordsWindow)) {
         ShowWindow(g_ignoreWordsWindow, SW_HIDE);
     }
-    if (g_taskLogWindow && IsWindow(g_taskLogWindow)) {
-        ShowWindow(g_taskLogWindow, SW_HIDE);
-    }
-    // Closing settings resumes the timer only if the user did not stop the
-    // countdown from the tray menu.
-    ResumeCountdownForSettings();
+    // Hiding the task log releases its own pause; each window's pause is
+    // independent of the tray pause.
+    HideTaskLogWindow();
+    ResumeCountdownForWindow(CountdownPauseSource::Settings);
 }
 
 void UpdateWebViewBounds(HWND hwnd, ComPtr<ICoreWebView2Controller>& controller) {

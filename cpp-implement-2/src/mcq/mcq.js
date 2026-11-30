@@ -37,6 +37,19 @@
       button.addEventListener('click', function () { choose(index); });
       optionsEl.appendChild(button);
     });
+
+    Chat.init({
+      key: 'mcq-chat:' + String(currentMcq.id),
+      getContext: function () {
+        return 'You are a tutor helping a learner understand a multiple-choice question. ' +
+          'Be concise. Reply in the language the learner writes in. ' +
+          'Do not reveal the correct answer.\n' +
+          'Question: ' + currentMcq.question + '\n' +
+          'Options: ' + (currentMcq.answers || []).map(function (a, i) {
+            return String.fromCharCode(65 + i) + '. ' + a;
+          }).join(' | ');
+      }
+    });
     window.app.reveal();
   }
 

@@ -51,7 +51,7 @@ foreach(asset settings.html settings.js ignoreWords.html ignoreWordsUI.js)
     copy_webview_asset("${CMAKE_CURRENT_SOURCE_DIR}/src/settings/${asset}" "${asset}")
 endforeach()
 
-foreach(asset ui.css themes.css info-render.js)
+foreach(asset ui.css themes.css info-render.js chat.js chat.css)
     copy_webview_asset("${CMAKE_CURRENT_SOURCE_DIR}/src/ui/${asset}" "${asset}")
 endforeach()
 

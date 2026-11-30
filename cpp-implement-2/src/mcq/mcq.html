@@ -6,6 +6,7 @@
   <title>Multiple Choice</title>
   <link rel="stylesheet" href="ui.css">
   <link rel="stylesheet" href="themes.css">
+  <link rel="stylesheet" href="chat.css">
 </head>
 <body class="ui-screen">
   <main class="mcq">
@@ -19,6 +20,33 @@
     <p class="ui-hint">Click an option</p>
   </main>
 
+  <button id="chatToggle" class="ui-btn ui-btn--sm chat-toggle" type="button">Ask AI</button>
+  <aside id="chatPanel" class="chat-panel" hidden>
+    <div id="chatResize" class="chat-resize" role="separator" aria-orientation="vertical" aria-label="Resize chat" title="Drag to resize"></div>
+    <header class="chat-head">
+      <span class="ui-section-title">Ask about this question</span>
+      <button id="chatClose" class="ui-btn ui-btn--sm" type="button">✕</button>
+    </header>
+    <div id="chatStatus" class="chat-status">
+      <span id="chatSpinner" class="chat-spinner" hidden aria-hidden="true"></span>
+      <span id="chatStatusText"></span>
+      <button id="chatRetry" class="ui-btn ui-btn--sm" type="button" hidden>Retry</button>
+    </div>
+    <div id="chatModelRow" class="chat-model" hidden>
+      <span class="chat-model-left">
+        <span id="chatModelName" class="chat-model-name"></span>
+        <span id="chatModelSpinner" class="chat-spinner" hidden aria-hidden="true"></span>
+      </span>
+      <button id="chatReload" class="ui-btn ui-btn--sm" type="button">Reload</button>
+    </div>
+    <div id="chatLog" class="chat-log"></div>
+    <div class="chat-input">
+      <textarea id="chatText" class="ui-input" rows="2" placeholder="Ask something…"></textarea>
+      <button id="chatSend" class="ui-btn" type="button">Send</button>
+    </div>
+  </aside>
+
+  <script src="chat.js"></script>
   <script src="mcq.js"></script>
 </body>
 </html>

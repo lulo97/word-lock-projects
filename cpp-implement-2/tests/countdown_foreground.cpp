@@ -60,7 +60,7 @@ TEST_CASE("Countdown timeout brings the main window to the foreground",
     REQUIRE(std::filesystem::exists(AppExecutablePath()));
 
     TestApp::Options options;
-    options.env = {{L"WORDLOCK_TEST_COUNTDOWN_SECONDS", L"2"}};
+    options.env = {{L"POMODOROLOCKCPP_TEST_COUNTDOWN_SECONDS", L"2"}};
     options.prefix = L"PomodoroLockCountdownForeground";
     TestApp app(options);
 

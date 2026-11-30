@@ -2,7 +2,7 @@
 
 #include <iterator>
 
-namespace wordlock {
+namespace pomodorolockcpp {
 
 // Countdown and freeze timers.
 const int kCountDownStartSeconds = 60;
@@ -56,4 +56,4 @@ const char kOggSignature[] = "OggS";
 const char kWavRiffSignature[] = "RIFF";
 const char kWaveSignature[] = "WAVE";
 
-}  // namespace wordlock
+}  // namespace pomodorolockcpp

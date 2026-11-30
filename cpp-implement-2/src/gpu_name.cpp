@@ -2,7 +2,7 @@
 
 #include <cctype>
 
-namespace wordlock {
+namespace pomodorolockcpp {
 namespace {
 
 std::wstring& Cache() {
@@ -40,4 +40,4 @@ std::wstring GetGpuName() {
     return Cache();
 }
 
-}  // namespace wordlock
+}  // namespace pomodorolockcpp

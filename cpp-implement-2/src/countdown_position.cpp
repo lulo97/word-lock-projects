@@ -1,6 +1,6 @@
 #include "app.h"
 
-namespace wordlock {
+namespace pomodorolockcpp {
 
 void RememberCountDownPosition(HWND hwnd) {
     if (hwnd == nullptr) {
@@ -22,4 +22,4 @@ void ApplyCountDownPosition(HWND hwnd) {
                  0, 0, SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
 }
 
-}  // namespace wordlock
+}  // namespace pomodorolockcpp

@@ -6,7 +6,7 @@ namespace {
 
 TestApp::Options FreezeOptions() {
     TestApp::Options options;
-    options.env = {{L"WORDLOCK_TEST_CHROME_FREEZE", L"1"}};
+    options.env = {{L"POMODOROLOCKCPP_TEST_CHROME_FREEZE", L"1"}};
     options.freezeIntervalMs = 100;  // A 2 s timer becomes a 100 ms timer in tests.
     options.wantDomDump = true;
     return options;
@@ -51,7 +51,7 @@ TEST_CASE("Chrome freeze follows main window visibility", "[chrome][freeze][mock
     REQUIRE(ReadFile(app.messageLog).find("chrome:freeze") == std::string::npos);
     TruncateFile(app.messageLog);
 
-    REQUIRE(PostMessageW(mainWindow, wordlock::kTrayMessage, 0, WM_LBUTTONUP));
+    REQUIRE(PostMessageW(mainWindow, pomodorolockcpp::kTrayMessage, 0, WM_LBUTTONUP));
     REQUIRE(app.WaitForMessage("chrome:freeze", 3000));
     REQUIRE(app.WaitVisible(app.mainClass, 2000));
     REQUIRE(app.WaitForMessage("chrome:freeze", 2500, 2));

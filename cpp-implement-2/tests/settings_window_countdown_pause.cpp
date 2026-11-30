@@ -7,7 +7,7 @@ namespace {
 TestApp::Options SettingsCountdownOptions() {
     TestApp::Options options;
     options.args = L"--test-open-settings";
-    options.env = {{L"WORDLOCK_TEST_COUNTDOWN_SECONDS", L"3"}};
+    options.env = {{L"POMODOROLOCKCPP_TEST_COUNTDOWN_SECONDS", L"3"}};
     options.countdownTickMs = 100;
     options.prefix = L"PomodoroLockSettingsCountdown";
     return options;
@@ -61,7 +61,7 @@ TEST_CASE("Tray pause keeps the countdown stopped after the settings window clos
     REQUIRE(mainWindow != nullptr);
 
     // This is the same pause path used by the tray menu's "Pause Countdown".
-    PostMessageW(countdown, wordlock::kTestPauseCountdownMessage, 0, 0);
+    PostMessageW(countdown, pomodorolockcpp::kTestPauseCountdownMessage, 0, 0);
     REQUIRE(app.WaitForMessage("countdown:pause", 3000));
 
     PostMessageW(settingWindow, WM_CLOSE, 0, 0);
@@ -72,7 +72,7 @@ TEST_CASE("Tray pause keeps the countdown stopped after the settings window clos
     REQUIRE(!IsWindowVisible(mainWindow));
 
     // Resuming explicitly from the tray must still let the countdown finish.
-    PostMessageW(countdown, wordlock::kTestResumeCountdownMessage, 0, 0);
+    PostMessageW(countdown, pomodorolockcpp::kTestResumeCountdownMessage, 0, 0);
     REQUIRE(app.WaitForMessage("countdown:resume", 3000));
     const auto deadline = std::chrono::steady_clock::now() + std::chrono::milliseconds(6000);
     while (std::chrono::steady_clock::now() < deadline && !IsWindowVisible(mainWindow)) {

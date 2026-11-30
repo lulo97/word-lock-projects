@@ -1,6 +1,6 @@
 #include "app.h"
 
-namespace wordlock {
+namespace pomodorolockcpp {
 
 // The tray and each auxiliary window stop the countdown independently. The
 // timer runs only when the countdown is visible and neither of them stopped it.
@@ -16,4 +16,4 @@ void SyncCountdownTimer() {
     }
 }
 
-}  // namespace wordlock
+}  // namespace pomodorolockcpp

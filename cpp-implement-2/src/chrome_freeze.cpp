@@ -1,6 +1,6 @@
 #include "app.h"
 
-namespace wordlock {
+namespace pomodorolockcpp {
 
 void ResumeAllChromeProcesses() {
     if (IsTestModeEnabled() || IsChromeFreezeMockEnabled()) {
@@ -65,4 +65,4 @@ void FreezeChromeProcesses() {
     CloseHandle(snapshot);
 }
 
-}  // namespace wordlock
+}  // namespace pomodorolockcpp

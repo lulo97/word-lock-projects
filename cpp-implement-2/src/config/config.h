@@ -6,7 +6,7 @@
 #include <cstdint>
 #include <string>
 
-namespace wordlock {
+namespace pomodorolockcpp {
 
 struct ThemePalette {
     COLORREF background;
@@ -257,4 +257,4 @@ extern const bool kDefaultAutoStart;
 extern const bool kDefaultAutoTheme;
 extern const wchar_t kDefaultYoloDevice[];
 
-}  // namespace wordlock
+}  // namespace pomodorolockcpp

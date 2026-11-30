@@ -95,7 +95,7 @@ TEST_CASE("Dumbbell rep hook logs ten rows per side in the daily report",
     options.args = L"--test-open-dumbbell";
     options.commandScript = kDumbbellScript;
     options.wantDomDump = true;
-    options.env = {{L"WORDLOCK_DUMBBELL_MOCK", L"1"}};
+    options.env = {{L"POMODOROLOCKCPP_DUMBBELL_MOCK", L"1"}};
     options.prefix = L"PomodoroLockDumbbellTaskLog";
     TestApp testApp(options);
 

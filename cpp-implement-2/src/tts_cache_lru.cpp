@@ -1,6 +1,6 @@
 #include "app.h"
 
-namespace wordlock {
+namespace pomodorolockcpp {
 
 bool TtsCacheRemove(const std::string& lang, const std::string& voice,
                     const std::string& text) {
@@ -54,4 +54,4 @@ void TtsCacheEvict(int64_t maxBytes) {
     }
 }
 
-}  // namespace wordlock
+}  // namespace pomodorolockcpp

@@ -1,6 +1,6 @@
 #include "app.h"
 
-namespace wordlock {
+namespace pomodorolockcpp {
 
 bool TryGetStringField(const std::wstring& json, const std::wstring& key, std::wstring& out) {
     const std::wstring needle = L"\"" + key + L"\":";
@@ -84,4 +84,4 @@ bool TryGetBoolField(const std::wstring& json,
     return defaultValue;
 }
 
-}  // namespace wordlock
+}  // namespace pomodorolockcpp

@@ -1,7 +1,7 @@
 #include "app.h"
 #include "default_icons.h"
 
-namespace wordlock {
+namespace pomodorolockcpp {
 
 void SeedTestData() {
     if (!IsTestDataMode()) {
@@ -37,4 +37,4 @@ void SeedTestData() {
     sqlite3_free(sql);
 }
 
-}  // namespace wordlock
+}  // namespace pomodorolockcpp

@@ -1,6 +1,6 @@
 #include "app.h"
 
-namespace wordlock {
+namespace pomodorolockcpp {
 
 void StopCountdown() {
     g_countdownPaused = false;
@@ -82,4 +82,4 @@ void NavigateMainToTask(TaskType task) {
     if (FAILED(webView->Navigate(url.c_str()))) return;
 }
 
-}  // namespace wordlock
+}  // namespace pomodorolockcpp

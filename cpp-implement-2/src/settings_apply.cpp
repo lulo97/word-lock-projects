@@ -1,6 +1,6 @@
 #include "app.h"
 
-namespace wordlock {
+namespace pomodorolockcpp {
 
 void ApplySettingsFromJson(const std::wstring& values, bool confirm) {
     const std::wstring previousDevice = EffectiveYoloDevice();
@@ -80,4 +80,4 @@ void SendSettingsToSettingsWebView() {
     }
 }
 
-}  // namespace wordlock
+}  // namespace pomodorolockcpp

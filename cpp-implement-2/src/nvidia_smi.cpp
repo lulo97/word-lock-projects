@@ -2,7 +2,7 @@
 
 #include <string>
 
-namespace wordlock {
+namespace pomodorolockcpp {
 namespace {
 
 double ParseMb(const std::string& text) {
@@ -28,4 +28,4 @@ NvidiaSmiResult QueryNvidiaSmi() {
     return result;
 }
 
-}  // namespace wordlock
+}  // namespace pomodorolockcpp

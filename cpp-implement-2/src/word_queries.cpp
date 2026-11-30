@@ -1,6 +1,6 @@
 #include "app.h"
 
-namespace wordlock {
+namespace pomodorolockcpp {
 
 std::wstring GetRandomEnglishWordJson() {
     const auto candidates =
@@ -37,4 +37,4 @@ std::wstring GetJapaneseWordJson(int id) {
                         {"examples", "examples_en", "examples_vi"});
 }
 
-}  // namespace wordlock
+}  // namespace pomodorolockcpp

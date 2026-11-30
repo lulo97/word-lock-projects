@@ -1,6 +1,6 @@
 #include "app.h"
 
-namespace wordlock {
+namespace pomodorolockcpp {
 
 ThemePalette GetThemePalette(const std::wstring& theme) {
     for (std::size_t i = 0; i < kThemeCount; ++i) {
@@ -21,4 +21,4 @@ void PaintThemedWindowBackground(HWND hwnd, HDC hdc) {
     }
 }
 
-}  // namespace wordlock
+}  // namespace pomodorolockcpp

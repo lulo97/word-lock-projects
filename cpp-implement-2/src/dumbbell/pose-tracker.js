@@ -12,7 +12,7 @@
   var ARMS = MP.arms;
   var MIN_VISIBILITY = MP.minVisibility;
 
-  var mockEnabled = window.__WORDLOCK_DUMBBELL_MOCK__ === true ||
+  var mockEnabled = window.__POMODOROLOCKCPP_DUMBBELL_MOCK__ === true ||
       window.location.search.indexOf(CFG.app.mockQuery) !== -1;
   window.__dumbbellMock = {
     enabled: mockEnabled,

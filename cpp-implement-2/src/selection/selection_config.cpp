@@ -2,7 +2,7 @@
 
 #include "app.h"
 
-namespace wordlock {
+namespace pomodorolockcpp {
 
 SelectionMethod GetSelectionMethod(SelectionCategory category) {
     // Test mode overrides every configured method, keeping the old predictable
@@ -48,4 +48,4 @@ int SelectCandidateForCategory(
     return id;
 }
 
-}  // namespace wordlock
+}  // namespace pomodorolockcpp

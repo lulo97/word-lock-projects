@@ -30,7 +30,7 @@
   var pose = null;
   var finished = false;
   var testPaused = false;
-  var mockMode = window.__WORDLOCK_DUMBBELL_MOCK__ === true ||
+  var mockMode = window.__POMODOROLOCKCPP_DUMBBELL_MOCK__ === true ||
       window.location.search.indexOf(CFG.app.mockQuery) !== -1;
   var gpuInfo = null;
 

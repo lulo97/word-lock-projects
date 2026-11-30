@@ -1,6 +1,6 @@
 #include "task_log_internal.h"
 
-namespace wordlock {
+namespace pomodorolockcpp {
 
 void RecordTaskSession(TaskType t) {
     if (g_db == nullptr) return;
@@ -56,4 +56,4 @@ bool RecordTaskItem(TaskType t, int refId, const std::string& side, int choice) 
     return ok;
 }
 
-}  // namespace wordlock
+}  // namespace pomodorolockcpp

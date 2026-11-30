@@ -1,6 +1,6 @@
 #include "app.h"
 
-namespace wordlock {
+namespace pomodorolockcpp {
 
 int TestIntervalMs(const wchar_t* name, int fallbackMs) {
     if (!IsTestModeEnabled()) {
@@ -18,4 +18,4 @@ int TestIntervalMs(const wchar_t* name, int fallbackMs) {
     }
 }
 
-}  // namespace wordlock
+}  // namespace pomodorolockcpp

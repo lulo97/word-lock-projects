@@ -49,8 +49,8 @@ void CheckAvailability(const std::wstring& igpu, const std::wstring& gpu,
     TestApp::Options options;
     options.args = L"--test-open-settings";
     options.commandScript = kAvailabilityScript;
-    options.env = {{L"WORDLOCK_TEST_IGPU_AVAILABLE", igpu},
-                   {L"WORDLOCK_TEST_GPU_AVAILABLE", gpu}};
+    options.env = {{L"POMODOROLOCKCPP_TEST_IGPU_AVAILABLE", igpu},
+                   {L"POMODOROLOCKCPP_TEST_GPU_AVAILABLE", gpu}};
     options.prefix = L"PomodoroLockDeviceAvailability";
     TestApp app(options);
 

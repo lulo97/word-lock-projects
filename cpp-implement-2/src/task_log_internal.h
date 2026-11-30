@@ -2,7 +2,7 @@
 
 #include "app.h"
 
-namespace wordlock {
+namespace pomodorolockcpp {
 namespace task_log {
 
 extern const char* kNow;
@@ -14,4 +14,4 @@ void BindIntOrNull(sqlite3_stmt* statement, int index, bool hasValue, int value)
 int LookupMcqCorrect(int id, int choice);
 
 }  // namespace task_log
-}  // namespace wordlock
+}  // namespace pomodorolockcpp

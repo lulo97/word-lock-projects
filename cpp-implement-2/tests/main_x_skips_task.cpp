@@ -8,8 +8,8 @@ void CheckXClose(bool autoThemeEnabled) {
     REQUIRE(std::filesystem::exists(AppExecutablePath()));
 
     TestApp::Options options;
-    options.env = {{L"WORDLOCK_TEST_COUNTDOWN_SECONDS", L"1"},
-                   {L"WORDLOCK_TEST_AUTO_THEME", autoThemeEnabled ? L"1" : L"0"}};
+    options.env = {{L"POMODOROLOCKCPP_TEST_COUNTDOWN_SECONDS", L"1"},
+                   {L"POMODOROLOCKCPP_TEST_AUTO_THEME", autoThemeEnabled ? L"1" : L"0"}};
     options.countdownTickMs = 100;
     options.prefix = autoThemeEnabled ? L"PomodoroLockMainXOn" : L"PomodoroLockMainXOff";
     TestApp app(options);

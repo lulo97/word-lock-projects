@@ -1,6 +1,6 @@
 #include "app.h"
 
-namespace wordlock {
+namespace pomodorolockcpp {
 
 NtProcessFn GetNtProcessFunction(const char* name) {
     HMODULE ntdll = GetModuleHandleW(L"ntdll.dll");
@@ -67,4 +67,4 @@ bool ChangeChromeProcessState(DWORD processId, bool suspend) {
     return status >= 0;
 }
 
-}  // namespace wordlock
+}  // namespace pomodorolockcpp

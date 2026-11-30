@@ -22,7 +22,7 @@ bool OpenSettingsFromTray(HWND mainWindow, Clock::time_point& openRequestedAt) {
     ShowWindow(mainWindow, SW_SHOW);
     UpdateWindow(mainWindow);
 
-    if (!PostMessageW(mainWindow, wordlock::kTrayMessage, 0, WM_RBUTTONUP)) {
+    if (!PostMessageW(mainWindow, pomodorolockcpp::kTrayMessage, 0, WM_RBUTTONUP)) {
         return false;
     }
 

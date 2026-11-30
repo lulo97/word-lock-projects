@@ -2,34 +2,34 @@
 
 #include <iterator>
 
-namespace wordlock {
+namespace pomodorolockcpp {
 
 // Chrome freeze feature switches.
-const wchar_t kChromeFreezeMockEnv[] = L"WORDLOCK_CHROME_FREEZE_MOCK";
-const wchar_t kTestChromeFreezeEnv[] = L"WORDLOCK_TEST_CHROME_FREEZE";
-const wchar_t kTestFreezeIntervalMsEnv[] = L"WORDLOCK_TEST_FREEZE_INTERVAL_MS";
+const wchar_t kChromeFreezeMockEnv[] = L"POMODOROLOCKCPP_CHROME_FREEZE_MOCK";
+const wchar_t kTestChromeFreezeEnv[] = L"POMODOROLOCKCPP_TEST_CHROME_FREEZE";
+const wchar_t kTestFreezeIntervalMsEnv[] = L"POMODOROLOCKCPP_TEST_FREEZE_INTERVAL_MS";
 
 // Countdown switches.
-const wchar_t kTestCountdownSecondsEnv[] = L"WORDLOCK_TEST_COUNTDOWN_SECONDS";
-const wchar_t kTestCountdownTickMsEnv[] = L"WORDLOCK_TEST_COUNTDOWN_TICK_MS";
+const wchar_t kTestCountdownSecondsEnv[] = L"POMODOROLOCKCPP_TEST_COUNTDOWN_SECONDS";
+const wchar_t kTestCountdownTickMsEnv[] = L"POMODOROLOCKCPP_TEST_COUNTDOWN_TICK_MS";
 
 // Theme, data, and test-mode switches.
-const wchar_t kTestAutoThemeEnv[] = L"WORDLOCK_TEST_AUTO_THEME";
-const wchar_t kUseTestDataEnv[] = L"WORDLOCK_USE_TEST_DATA";
-const wchar_t kTestModeEnv[] = L"WORDLOCK_TEST_MODE";
-const wchar_t kTestHomeEnv[] = L"WORDLOCK_TEST_HOME";
-const wchar_t kDumbbellMockEnv[] = L"WORDLOCK_DUMBBELL_MOCK";
-const wchar_t kSquatMockEnv[] = L"WORDLOCK_SQUAT_MOCK";
+const wchar_t kTestAutoThemeEnv[] = L"POMODOROLOCKCPP_TEST_AUTO_THEME";
+const wchar_t kUseTestDataEnv[] = L"POMODOROLOCKCPP_USE_TEST_DATA";
+const wchar_t kTestModeEnv[] = L"POMODOROLOCKCPP_TEST_MODE";
+const wchar_t kTestHomeEnv[] = L"POMODOROLOCKCPP_TEST_HOME";
+const wchar_t kDumbbellMockEnv[] = L"POMODOROLOCKCPP_DUMBBELL_MOCK";
+const wchar_t kSquatMockEnv[] = L"POMODOROLOCKCPP_SQUAT_MOCK";
 
 // Single-instance switches.
-const wchar_t kTestSingleInstanceEnv[] = L"WORDLOCK_TEST_SINGLE_INSTANCE";
-const wchar_t kTestSingleInstanceNameEnv[] = L"WORDLOCK_TEST_SINGLE_INSTANCE_NAME";
+const wchar_t kTestSingleInstanceEnv[] = L"POMODOROLOCKCPP_TEST_SINGLE_INSTANCE";
+const wchar_t kTestSingleInstanceNameEnv[] = L"POMODOROLOCKCPP_TEST_SINGLE_INSTANCE_NAME";
 
 // Test hooks and command-line arguments.
-const wchar_t kTestDomDumpFileEnv[] = L"WORDLOCK_TEST_DOM_DUMP_FILE";
-const wchar_t kTestCommandFileEnv[] = L"WORDLOCK_TEST_COMMAND_FILE";
-const wchar_t kTestIgnoreCommandFileEnv[] = L"WORDLOCK_TEST_IGNORE_COMMAND_FILE";
-const wchar_t kTestMessageLogFileEnv[] = L"WORDLOCK_TEST_MESSAGE_LOG_FILE";
+const wchar_t kTestDomDumpFileEnv[] = L"POMODOROLOCKCPP_TEST_DOM_DUMP_FILE";
+const wchar_t kTestCommandFileEnv[] = L"POMODOROLOCKCPP_TEST_COMMAND_FILE";
+const wchar_t kTestIgnoreCommandFileEnv[] = L"POMODOROLOCKCPP_TEST_IGNORE_COMMAND_FILE";
+const wchar_t kTestMessageLogFileEnv[] = L"POMODOROLOCKCPP_TEST_MESSAGE_LOG_FILE";
 const wchar_t kTestOpenSettingsArg[] = L"--test-open-settings";
 const wchar_t kTestOpenTaskLogArg[] = L"--test-open-task-log";
 const wchar_t kTestOpenDumbbellArg[] = L"--test-open-dumbbell";
@@ -54,4 +54,4 @@ const bool kKillMainWebViewOnTaskFinish = true;
 // Change this one line to false to use the original round-robin rotation.
 const bool kUseRandomTaskSelection = true;
 
-}  // namespace wordlock
+}  // namespace pomodorolockcpp

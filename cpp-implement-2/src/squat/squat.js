@@ -65,7 +65,7 @@
   // Mock mode runs the real detection loop without a camera or model. No
   // getUserMedia call is made; a virtual clock compresses ten reps into a few
   // seconds for tests.
-  var mockMode = window.__WORDLOCK_SQUAT_MOCK__ === true ||
+  var mockMode = window.__POMODOROLOCKCPP_SQUAT_MOCK__ === true ||
       window.location.search.indexOf(CFG.app.mockQuery) !== -1;
   var mockTimeMs = 0;
   var mockFrame = 0;

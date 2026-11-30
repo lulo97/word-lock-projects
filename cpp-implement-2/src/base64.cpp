@@ -1,6 +1,6 @@
 #include "app.h"
 
-namespace wordlock {
+namespace pomodorolockcpp {
 
 std::wstring Base64Encode(const std::vector<unsigned char>& bytes) {
     static const char table[] =
@@ -51,5 +51,5 @@ uint16_t ReadLe16(const std::vector<unsigned char>& bytes, size_t offset) {
                                  (static_cast<uint16_t>(bytes[offset + 1]) << 8));
 }
 
-}  // namespace wordlock
+}  // namespace pomodorolockcpp
 

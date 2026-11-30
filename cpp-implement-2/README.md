@@ -93,28 +93,28 @@ automatically.
 
 ## Environment flags
 
-- `WORDLOCK_USE_TEST_DATA=1` — in-memory SQLite and in-memory settings defaults.
-- `WORDLOCK_CHROME_FREEZE_MOCK=1` — disables the single-instance mutex and Chrome freeze.
-- `WORDLOCK_TTS_MOCK=1` — replaces the network call with a short synthetic WAV; `fail` simulates an
+- `POMODOROLOCKCPP_USE_TEST_DATA=1` — in-memory SQLite and in-memory settings defaults.
+- `POMODOROLOCKCPP_CHROME_FREEZE_MOCK=1` — disables the single-instance mutex and Chrome freeze.
+- `POMODOROLOCKCPP_TTS_MOCK=1` — replaces the network call with a short synthetic WAV; `fail` simulates an
   offline TTS server.
 <!--
-- `WORDLOCK_TTS_TEST_FORCE_MOCK=1` — forces the TTS cache integration test down its mock branch
+- `POMODOROLOCKCPP_TTS_TEST_FORCE_MOCK=1` — forces the TTS cache integration test down its mock branch
   even when port 8080 is listening.
 -->
 - Test TTS is always mocked; the real 8080 server probe in `tests/tts_cache_integration.cpp` is
   commented out.
-- `WORDLOCK_TEST_MODE=1` — enables test hooks (message log, DOM dump, command script, and
+- `POMODOROLOCKCPP_TEST_MODE=1` — enables test hooks (message log, DOM dump, command script, and
   per-process window class suffixes). The harness in `tests/support/app_harness.h` sets these for
   every runtime test:
-  - `WORDLOCK_TEST_MESSAGE_LOG_FILE` — appends each host message type to this file.
-  - `WORDLOCK_TEST_DOM_DUMP_FILE` / `WORDLOCK_TEST_COMMAND_FILE` — writes a one-shot DOM snapshot
+  - `POMODOROLOCKCPP_TEST_MESSAGE_LOG_FILE` — appends each host message type to this file.
+  - `POMODOROLOCKCPP_TEST_DOM_DUMP_FILE` / `POMODOROLOCKCPP_TEST_COMMAND_FILE` — writes a one-shot DOM snapshot
     and runs the supplied JavaScript inside the WebView.
-  - `WORDLOCK_TEST_HOME` — data directory used when `WORDLOCK_USE_TEST_DATA` is off, which makes
+  - `POMODOROLOCKCPP_TEST_HOME` — data directory used when `POMODOROLOCKCPP_USE_TEST_DATA` is off, which makes
     settings/database persistence testable.
-  - `WORDLOCK_TEST_FREEZE_INTERVAL_MS` / `WORDLOCK_TEST_COUNTDOWN_TICK_MS` — shorten the 2 s
+  - `POMODOROLOCKCPP_TEST_FREEZE_INTERVAL_MS` / `POMODOROLOCKCPP_TEST_COUNTDOWN_TICK_MS` — shorten the 2 s
     Chrome-freeze and 1 s countdown timers so negative checks stay fast.
-  - `WORDLOCK_TEST_SINGLE_INSTANCE=1` — opts into the single-instance mutex when test mode is on;
-    `WORDLOCK_TEST_SINGLE_INSTANCE_NAME` gives each test pair its own mutex name.
+  - `POMODOROLOCKCPP_TEST_SINGLE_INSTANCE=1` — opts into the single-instance mutex when test mode is on;
+    `POMODOROLOCKCPP_TEST_SINGLE_INSTANCE_NAME` gives each test pair its own mutex name.
 
 ## Build
 

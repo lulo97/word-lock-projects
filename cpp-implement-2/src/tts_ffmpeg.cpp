@@ -3,7 +3,7 @@
 #include <atomic>
 #include <chrono>
 
-namespace wordlock {
+namespace pomodorolockcpp {
 namespace {
 
 std::atomic<uint64_t> g_tempSequence{0};
@@ -85,4 +85,4 @@ bool RunTtsFfmpeg(const std::wstring& arguments) {
     return exitCode == 0;
 }
 
-}  // namespace wordlock
+}  // namespace pomodorolockcpp

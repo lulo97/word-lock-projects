@@ -1,6 +1,6 @@
 #include "app.h"
 
-namespace wordlock {
+namespace pomodorolockcpp {
 
 int RunMessageLoop() {
     MSG message{};
@@ -93,4 +93,4 @@ int Run(HINSTANCE hInstance, int nCmdShow) {
     return result;
 }
 
-}  // namespace wordlock
+}  // namespace pomodorolockcpp

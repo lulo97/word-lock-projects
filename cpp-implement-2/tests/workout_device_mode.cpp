@@ -105,7 +105,7 @@ TEST_CASE("Workout status reports all three device modes",
     TestApp::Options options;
     options.args = L"--test-open-squat";
     options.commandScript = kUiScript;
-    options.env = {{L"WORDLOCK_SQUAT_MOCK", L"1"}};
+    options.env = {{L"POMODOROLOCKCPP_SQUAT_MOCK", L"1"}};
     options.prefix = L"PomodoroLockDeviceUi";
     TestApp app(options);
 
@@ -128,7 +128,7 @@ TEST_CASE("Host gpu:info reports mode-specific VRAM",
     TestApp::Options options;
     options.args = L"--test-open-squat";
     options.commandScript = kHostScript;
-    options.env = {{L"WORDLOCK_SQUAT_MOCK", L"1"}};
+    options.env = {{L"POMODOROLOCKCPP_SQUAT_MOCK", L"1"}};
     options.prefix = L"PomodoroLockDeviceHost";
     TestApp app(options);
 

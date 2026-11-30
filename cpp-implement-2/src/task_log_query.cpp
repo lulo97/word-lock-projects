@@ -1,6 +1,6 @@
 #include "task_log_internal.h"
 
-namespace wordlock {
+namespace pomodorolockcpp {
 
 std::map<int, int> GetTodaySessionCounts() {
     std::map<int, int> counts;
@@ -72,4 +72,4 @@ std::wstring GetDailyReportJson(int days) {
     return json + L"]";
 }
 
-}  // namespace wordlock
+}  // namespace pomodorolockcpp

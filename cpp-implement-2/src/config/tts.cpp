@@ -1,6 +1,6 @@
 #include "config.h"
 
-namespace wordlock {
+namespace pomodorolockcpp {
 
 // TTS endpoint.
 const wchar_t kTtsHost[] = L"127.0.0.1";
@@ -9,7 +9,7 @@ const wchar_t kTtsPath[] = L"/tts";
 const wchar_t kTtsUnavailableMessage[] = L"TTS server is not available at 127.0.0.1:8080.";
 
 // Mock mode and cache.
-const wchar_t kTtsMockEnv[] = L"WORDLOCK_TTS_MOCK";
+const wchar_t kTtsMockEnv[] = L"POMODOROLOCKCPP_TTS_MOCK";
 const wchar_t kTtsMockFailValue[] = L"fail";
 const char kTtsVoice[] = "female";
 const std::int64_t kTtsCacheMaxBytes = 200LL * 1024 * 1024;
@@ -24,7 +24,7 @@ const std::size_t kTtsReadChunkBytes = 16384;
 
 // ffmpeg integration.
 const wchar_t kFfmpegExecutable[] = L"ffmpeg.exe";
-const wchar_t kTtsTempStemPrefix[] = L"wordlock_tts_";
+const wchar_t kTtsTempStemPrefix[] = L"pomodorolockcpp_tts_";
 const wchar_t kFfmpegQuietOverwritePrefix[] = L"-v quiet -y -i ";
 const wchar_t kFfmpegOggOptions[] = L" -vn -c:a libvorbis -q:a 4 -f ogg ";
 const wchar_t kFfmpegWavOptions[] = L" -vn -c:a pcm_s16le -f wav ";
@@ -35,4 +35,4 @@ const int kMockTtsSampleCount = kMockTtsSampleRate / 2;
 const double kMockTtsToneHz = 220.0;
 const double kMockTtsAmplitude = 12000.0;
 
-}  // namespace wordlock
+}  // namespace pomodorolockcpp

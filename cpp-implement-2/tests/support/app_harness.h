@@ -172,7 +172,7 @@ struct TestApp {
         std::string ignoreScript;   // Runs only in the IgnoreWords webview.
         std::wstring prefix = L"PomodoroLockTest";
         std::wstring singleInstanceName;  // Shared mutex suffix for instance tests.
-        std::wstring testHome;            // Override WORDLOCK_TEST_HOME across restarts.
+        std::wstring testHome;            // Override POMODOROLOCKCPP_TEST_HOME across restarts.
     };
 
     explicit TestApp(const Options& options = {}) {
@@ -197,30 +197,30 @@ struct TestApp {
             command << options.ignoreScript;
         }
 
-        SetEnv(L"WORDLOCK_TEST_MODE", L"1");
-        SetEnv(L"WORDLOCK_USE_TEST_DATA", options.useTestData ? L"1" : L"");
-        SetEnv(L"WORDLOCK_CHROME_FREEZE_MOCK", options.chromeFreezeMock ? L"1" : L"");
-        SetEnv(L"WORDLOCK_TEST_HOME", options.testHome.empty() ? dir.wstring() : options.testHome);
+        SetEnv(L"POMODOROLOCKCPP_TEST_MODE", L"1");
+        SetEnv(L"POMODOROLOCKCPP_USE_TEST_DATA", options.useTestData ? L"1" : L"");
+        SetEnv(L"POMODOROLOCKCPP_CHROME_FREEZE_MOCK", options.chromeFreezeMock ? L"1" : L"");
+        SetEnv(L"POMODOROLOCKCPP_TEST_HOME", options.testHome.empty() ? dir.wstring() : options.testHome);
         // Command scripts run from the DOM-dump hook, so a script implies a dump.
         const bool needsDump = options.wantDomDump || !options.commandScript.empty() ||
                                !options.ignoreScript.empty();
-        SetEnv(L"WORDLOCK_TEST_DOM_DUMP_FILE", needsDump ? dumpFile.wstring() : L"");
-        SetEnv(L"WORDLOCK_TEST_COMMAND_FILE",
+        SetEnv(L"POMODOROLOCKCPP_TEST_DOM_DUMP_FILE", needsDump ? dumpFile.wstring() : L"");
+        SetEnv(L"POMODOROLOCKCPP_TEST_COMMAND_FILE",
                options.commandScript.empty() ? L"" : commandFile.wstring());
-        SetEnv(L"WORDLOCK_TEST_IGNORE_COMMAND_FILE",
+        SetEnv(L"POMODOROLOCKCPP_TEST_IGNORE_COMMAND_FILE",
                options.ignoreScript.empty() ? L"" : ignoreCommandFile.wstring());
-        SetEnv(L"WORDLOCK_TEST_MESSAGE_LOG_FILE", messageLog.wstring());
+        SetEnv(L"POMODOROLOCKCPP_TEST_MESSAGE_LOG_FILE", messageLog.wstring());
         if (options.freezeIntervalMs > 0) {
-            SetEnv(L"WORDLOCK_TEST_FREEZE_INTERVAL_MS", std::to_wstring(options.freezeIntervalMs));
+            SetEnv(L"POMODOROLOCKCPP_TEST_FREEZE_INTERVAL_MS", std::to_wstring(options.freezeIntervalMs));
         }
         if (options.countdownTickMs > 0) {
-            SetEnv(L"WORDLOCK_TEST_COUNTDOWN_TICK_MS", std::to_wstring(options.countdownTickMs));
+            SetEnv(L"POMODOROLOCKCPP_TEST_COUNTDOWN_TICK_MS", std::to_wstring(options.countdownTickMs));
         }
         if (options.singleInstance) {
-            SetEnv(L"WORDLOCK_TEST_SINGLE_INSTANCE", L"1");
+            SetEnv(L"POMODOROLOCKCPP_TEST_SINGLE_INSTANCE", L"1");
         }
         if (!options.singleInstanceName.empty()) {
-            SetEnv(L"WORDLOCK_TEST_SINGLE_INSTANCE_NAME", options.singleInstanceName);
+            SetEnv(L"POMODOROLOCKCPP_TEST_SINGLE_INSTANCE_NAME", options.singleInstanceName);
         }
         for (const auto& entry : options.env) {
             SetEnv(entry.first, entry.second);
@@ -316,7 +316,7 @@ struct TestApp {
     void Quit() {
         const HWND window = Main();
         if (window != nullptr) {
-            PostMessageW(window, wordlock::kTestQuitMessage, 0, 0);
+            PostMessageW(window, pomodorolockcpp::kTestQuitMessage, 0, 0);
         }
         REQUIRE(WaitForSingleObject(process.hProcess, 1000) == WAIT_OBJECT_0);
     }

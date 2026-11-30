@@ -67,7 +67,7 @@ TEST_CASE("Workout calorie deduction animates, randomises position, and fades",
     TestApp::Options options;
     options.args = L"--test-open-squat";
     options.commandScript = kCalorieScript;
-    options.env = {{L"WORDLOCK_SQUAT_MOCK", L"1"}};
+    options.env = {{L"POMODOROLOCKCPP_SQUAT_MOCK", L"1"}};
     options.prefix = L"PomodoroLockCaloriePopup";
     TestApp testApp(options);
 

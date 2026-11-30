@@ -1,6 +1,6 @@
 #include "app.h"
 
-namespace wordlock {
+namespace pomodorolockcpp {
 
 void PaintCenteredText(HWND hwnd, const wchar_t* text, int fontHeight,
                        const ThemePalette& palette) {
@@ -33,4 +33,4 @@ void PaintCenteredText(HWND hwnd, const wchar_t* text, int fontHeight,
     EndPaint(hwnd, &paint);
 }
 
-}  // namespace wordlock
+}  // namespace pomodorolockcpp

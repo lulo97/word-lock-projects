@@ -1,6 +1,6 @@
 #include "app.h"
 
-namespace wordlock {
+namespace pomodorolockcpp {
 
 bool RegisterWindowClass(HINSTANCE hInstance, const wchar_t* className,
                          WNDPROC procedure, const wchar_t* errorText) {
@@ -40,4 +40,4 @@ bool RegisterAllWindowClasses(HINSTANCE hInstance, const WindowClasses& classes)
                                kRegisterClassTaskLogError);
 }
 
-}  // namespace wordlock
+}  // namespace pomodorolockcpp

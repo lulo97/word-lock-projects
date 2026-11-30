@@ -1,6 +1,6 @@
-﻿#include "webview_config_shared.h"
+#include "webview_config_shared.h"
 
-namespace wordlock {
+namespace pomodorolockcpp {
 namespace webview_config {
 
 std::wstring BuildWebViewConfigUiJson() {
@@ -28,4 +28,4 @@ std::wstring BuildWebViewConfigUiJson() {
 }
 
 }  // namespace webview_config
-}  // namespace wordlock
+}  // namespace pomodorolockcpp

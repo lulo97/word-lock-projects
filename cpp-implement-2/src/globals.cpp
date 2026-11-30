@@ -1,6 +1,6 @@
 #include "app.h"
 
-namespace wordlock {
+namespace pomodorolockcpp {
 
 AppSettings g_settings;
 sqlite3* g_db = nullptr;
@@ -39,4 +39,4 @@ ComPtr<ICoreWebView2Controller> g_webViewController;
 ComPtr<ICoreWebView2Controller> g_ignoreWordsController;
 ComPtr<ICoreWebView2Controller> g_taskLogController;
 
-}  // namespace wordlock
+}  // namespace pomodorolockcpp

@@ -1,6 +1,6 @@
 #include "task_log_internal.h"
 
-namespace wordlock {
+namespace pomodorolockcpp {
 
 void EnsureTaskLogTables() {
     if (g_db == nullptr) return;
@@ -40,4 +40,4 @@ void EnsureTaskLogTables() {
     }
 }
 
-}  // namespace wordlock
+}  // namespace pomodorolockcpp

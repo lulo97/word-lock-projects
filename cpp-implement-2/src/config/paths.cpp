@@ -2,7 +2,7 @@
 
 #include <iterator>
 
-namespace wordlock {
+namespace pomodorolockcpp {
 
 // Settings and database files.
 const wchar_t kSettingsJsonFile[] = L"settings.json";
@@ -27,4 +27,4 @@ const wchar_t kAppUriPrefix[] = L"https://app/";
 const std::size_t kAppUriPrefixLength = std::size(kAppUriPrefix) - 1;
 const wchar_t kAppResourceFilter[] = L"https://app/*";
 
-}  // namespace wordlock
+}  // namespace pomodorolockcpp

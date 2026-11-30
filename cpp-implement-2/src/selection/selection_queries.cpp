@@ -2,7 +2,7 @@
 
 #include "selection_queries_internal.h"
 
-namespace wordlock {
+namespace pomodorolockcpp {
 
 namespace {
 
@@ -92,4 +92,4 @@ std::vector<SelectionCandidate> GetKanaSelectionCandidates(const std::wstring& s
     return Run(query);
 }
 
-}  // namespace wordlock
+}  // namespace pomodorolockcpp

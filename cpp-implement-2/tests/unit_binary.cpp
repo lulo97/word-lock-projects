@@ -5,7 +5,7 @@
 
 #include "app.h"
 
-using namespace wordlock;
+using namespace pomodorolockcpp;
 
 namespace {
 

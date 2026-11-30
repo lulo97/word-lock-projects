@@ -12,7 +12,7 @@ foreach(test_source IN LISTS TEST_SOURCES)
     target_compile_definitions(${test_name} PRIVATE APP_EXE="$<TARGET_FILE:PomodoroLockCpp>")
     target_link_libraries(${test_name} PRIVATE
         Catch2::Catch2WithMain
-        wordlock_core
+        pomodorolockcpp_core
         user32.lib
         shell32.lib
     )

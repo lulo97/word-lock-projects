@@ -1,6 +1,6 @@
 #include "app.h"
 
-namespace wordlock {
+namespace pomodorolockcpp {
 
 namespace {
 
@@ -96,4 +96,4 @@ LRESULT CALLBACK TaskLogWndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM l
     return DefWindowProcW(hwnd, message, wParam, lParam);
 }
 
-}  // namespace wordlock
+}  // namespace pomodorolockcpp

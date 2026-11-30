@@ -7,7 +7,7 @@ TEST_CASE("Countdown pause freezes the timer and resume continues it",
     REQUIRE(std::filesystem::exists(AppExecutablePath()));
 
     TestApp::Options options;
-    options.env = {{L"WORDLOCK_TEST_COUNTDOWN_SECONDS", L"3"}};
+    options.env = {{L"POMODOROLOCKCPP_TEST_COUNTDOWN_SECONDS", L"3"}};
     options.countdownTickMs = 100;
     options.prefix = L"PomodoroLockCountdownPause";
     TestApp app(options);
@@ -19,7 +19,7 @@ TEST_CASE("Countdown pause freezes the timer and resume continues it",
     REQUIRE(!IsWindowVisible(mainWindow));
 
     // Pause: the timer must stop while the countdown window stays visible.
-    PostMessageW(countdown, wordlock::kTestPauseCountdownMessage, 0, 0);
+    PostMessageW(countdown, pomodorolockcpp::kTestPauseCountdownMessage, 0, 0);
     REQUIRE(app.WaitForMessage("countdown:pause", 3000));
 
     // Longer than the whole 3-second countdown: if the timer were still
@@ -32,7 +32,7 @@ TEST_CASE("Countdown pause freezes the timer and resume continues it",
 
     // Resume: the remaining time keeps ticking down until the main window
     // replaces the countdown.
-    PostMessageW(countdown, wordlock::kTestResumeCountdownMessage, 0, 0);
+    PostMessageW(countdown, pomodorolockcpp::kTestResumeCountdownMessage, 0, 0);
     REQUIRE(app.WaitForMessage("countdown:resume", 3000));
 
     const auto deadline = std::chrono::steady_clock::now() + std::chrono::milliseconds(6000);

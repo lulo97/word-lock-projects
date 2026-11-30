@@ -8,8 +8,8 @@ TEST_CASE("Task transition never reveals the old page with the next theme",
 
     TestApp::Options options;
     options.env = {
-        {L"WORDLOCK_TEST_COUNTDOWN_SECONDS", L"1"},
-        {L"WORDLOCK_TEST_AUTO_THEME", L"1"},
+        {L"POMODOROLOCKCPP_TEST_COUNTDOWN_SECONDS", L"1"},
+        {L"POMODOROLOCKCPP_TEST_AUTO_THEME", L"1"},
     };
     options.countdownTickMs = 100;
     options.prefix = L"PomodoroLockTaskTransitionAtomicity";
@@ -19,7 +19,7 @@ TEST_CASE("Task transition never reveals the old page with the next theme",
     REQUIRE(hiddenMain != nullptr);
 
     // Test-data task order starts with English and then MCQ.
-    REQUIRE(PostMessageW(hiddenMain, wordlock::kTrayMessage, 0, WM_LBUTTONUP));
+    REQUIRE(PostMessageW(hiddenMain, pomodorolockcpp::kTrayMessage, 0, WM_LBUTTONUP));
     REQUIRE(app.WaitForMessage("word:getRandom", 5000));
     REQUIRE(WaitForFileContains(
         app.messageLog, "test:main-controller-visible:english.html", 5000));

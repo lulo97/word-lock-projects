@@ -1,6 +1,6 @@
 #include "app.h"
 
-namespace wordlock {
+namespace pomodorolockcpp {
 
 void ReportWebViewError(HWND hwnd, const wchar_t* testDump, const wchar_t* message) {
     if (IsTestModeEnabled()) {
@@ -55,4 +55,4 @@ void CreateControllerForWindow(HWND hwnd, ComPtr<ICoreWebView2Controller>* contr
     }
 }
 
-}  // namespace wordlock
+}  // namespace pomodorolockcpp

@@ -5,7 +5,7 @@
 #include "app.h"
 #include "support/app_harness.h"
 
-using namespace wordlock;
+using namespace pomodorolockcpp;
 
 namespace {
 
@@ -13,7 +13,7 @@ namespace {
 // and must not switch to a real local TTS server. Kept here, commented out,
 // in case the real-server branch is needed again.
 /*
-constexpr wchar_t kForceTtsMockEnv[] = L"WORDLOCK_TTS_TEST_FORCE_MOCK";
+constexpr wchar_t kForceTtsMockEnv[] = L"POMODOROLOCKCPP_TTS_TEST_FORCE_MOCK";
 
 bool TtsServerAvailable() {
     HINTERNET session = WinHttpOpen(L"PomodoroLockCpp TTS probe/1.0",

@@ -1,6 +1,6 @@
 #include "app.h"
 
-namespace wordlock {
+namespace pomodorolockcpp {
 
 std::wstring GetDatabaseInfoJson() {
     bool inMemory = false;
@@ -21,4 +21,4 @@ std::wstring GetDatabaseInfoJson() {
            L",\"inMemory\":" + BoolLiteral(inMemory) + L"}";
 }
 
-}  // namespace wordlock
+}  // namespace pomodorolockcpp

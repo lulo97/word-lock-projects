@@ -1,6 +1,6 @@
 #include "app.h"
 
-namespace wordlock {
+namespace pomodorolockcpp {
 
 std::wstring GetLaunchExecutablePath() {
     wchar_t portable[MAX_PATH]{};
@@ -88,4 +88,4 @@ void SyncAutoStartOnStartup() {
     ApplyAutoStartPreference(g_settings.autoStart);
 }
 
-}  // namespace wordlock
+}  // namespace pomodorolockcpp

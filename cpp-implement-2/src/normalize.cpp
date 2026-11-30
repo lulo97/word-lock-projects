@@ -1,6 +1,6 @@
 #include "app.h"
 
-namespace wordlock {
+namespace pomodorolockcpp {
 
 const std::vector<std::wstring>& ThemeIds() {
     static const std::vector<std::wstring> themes = [] {
@@ -73,4 +73,4 @@ std::wstring Trim(const std::wstring& value) {
     return value.substr(begin, end - begin);
 }
 
-}  // namespace wordlock
+}  // namespace pomodorolockcpp

@@ -4,7 +4,7 @@
 #include <sstream>
 #include <string>
 
-namespace wordlock {
+namespace pomodorolockcpp {
 namespace {
 
 bool IsAppLine(const std::string& line) {
@@ -65,4 +65,4 @@ double QueryNvidiaSmiUsedMb() {
     return QueryNvidiaSmiGpuUsedMb();
 }
 
-}  // namespace wordlock
+}  // namespace pomodorolockcpp

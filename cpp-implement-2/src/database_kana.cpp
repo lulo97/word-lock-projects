@@ -1,7 +1,7 @@
 #include "app.h"
 #include "kana_seed.h"
 
-namespace wordlock {
+namespace pomodorolockcpp {
 
 void EnsureKanaTable() {
     ExecuteSql("CREATE TABLE IF NOT EXISTS kana_character ("
@@ -48,4 +48,4 @@ void SeedKanaData() {
     ExecuteSql("COMMIT");
 }
 
-}  // namespace wordlock
+}  // namespace pomodorolockcpp

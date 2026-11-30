@@ -2,7 +2,7 @@
 
 #include "app.h"
 
-using namespace wordlock;
+using namespace pomodorolockcpp;
 
 TEST_CASE("Trim handles wide whitespace", "[unit][parsing]") {
     REQUIRE(Trim(L"  hello  ") == L"hello");

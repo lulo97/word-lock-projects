@@ -2,7 +2,7 @@
 
 #include "selection.h"
 
-namespace wordlock {
+namespace pomodorolockcpp {
 
 enum class SelectionCategory {
     Task,
@@ -32,4 +32,4 @@ int SelectCandidateForCategory(
     const std::vector<SelectionCandidate>& candidates
 );
 
-}  // namespace wordlock
+}  // namespace pomodorolockcpp

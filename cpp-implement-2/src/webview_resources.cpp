@@ -1,6 +1,6 @@
 #include "app.h"
 
-namespace wordlock {
+namespace pomodorolockcpp {
 
 HRESULT HandleAppWebResourceRequest(
     ComPtr<ICoreWebView2Environment2> environment2,
@@ -38,4 +38,4 @@ HRESULT HandleAppWebResourceRequest(
     return S_OK;
 }
 
-}  // namespace wordlock
+}  // namespace pomodorolockcpp

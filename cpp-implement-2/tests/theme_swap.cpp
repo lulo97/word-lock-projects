@@ -5,7 +5,7 @@
 namespace {
 
 std::string NavigationScript(int stamp) {
-    return "(function () { var key = 'wordlockThemeSwapConfirmed_" + std::to_string(stamp) + "';" +
+    return "(function () { var key = 'pomodorolockcppThemeSwapConfirmed_" + std::to_string(stamp) + "';" +
            R"JS(
   var theme = document.documentElement && document.documentElement.dataset.theme
     ? document.documentElement.dataset.theme : '';
@@ -41,7 +41,7 @@ TEST_CASE("Swapped theme survives the next task navigation",
     options.args = L"--test-open-english";
     options.commandScript = NavigationScript(stamp);
     options.wantDomDump = true;
-    options.env = {{L"WORDLOCK_TEST_COUNTDOWN_SECONDS", L"2"}};
+    options.env = {{L"POMODOROLOCKCPP_TEST_COUNTDOWN_SECONDS", L"2"}};
     options.prefix = L"PomodoroLockThemeSwap";
     TestApp app(options);
 

@@ -1,6 +1,6 @@
 #include "app.h"
 
-namespace wordlock {
+namespace pomodorolockcpp {
 
 void ShowMainWindow() {
     StopCountdown();
@@ -88,4 +88,4 @@ void UpdateWebViewBounds(HWND hwnd, ComPtr<ICoreWebView2Controller>& controller)
     controller->put_Bounds(bounds);
 }
 
-}  // namespace wordlock
+}  // namespace pomodorolockcpp

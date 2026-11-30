@@ -70,7 +70,7 @@ TEST_CASE("Dumbbell mock uses heavy model and advances reps",
     options.args = L"--test-open-dumbbell";
     options.commandScript = kDumbbellScript;
     options.wantDomDump = true;
-    options.env = {{L"WORDLOCK_DUMBBELL_MOCK", L"1"}};
+    options.env = {{L"POMODOROLOCKCPP_DUMBBELL_MOCK", L"1"}};
     options.prefix = L"PomodoroLockDumbbellMock";
     TestApp testApp(options);
 

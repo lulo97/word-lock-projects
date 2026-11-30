@@ -2,7 +2,7 @@
 
 #include <vector>
 
-namespace wordlock {
+namespace pomodorolockcpp {
 
 // Runs a command without flashing a console window and captures stdout/stderr
 // plus the process exit code.
@@ -59,4 +59,4 @@ std::string RunHiddenSmiCommand(const std::wstring& cmdLine) {
     return output;
 }
 
-}  // namespace wordlock
+}  // namespace pomodorolockcpp

@@ -1,6 +1,6 @@
 #include "app.h"
 
-namespace wordlock {
+namespace pomodorolockcpp {
 
 std::wstring BuildSettingsDataJson() {
     const WorkoutDeviceCapabilities capabilities = GetDeviceCapabilities();
@@ -46,4 +46,4 @@ std::wstring BuildThemeListJson() {
     return json;
 }
 
-}  // namespace wordlock
+}  // namespace pomodorolockcpp

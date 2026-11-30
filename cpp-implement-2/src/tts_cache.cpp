@@ -2,7 +2,7 @@
 
 #include <ctime>
 
-namespace wordlock {
+namespace pomodorolockcpp {
 
 std::wstring NormalizeTtsText(const std::wstring& text) {
     return Trim(text);
@@ -90,4 +90,4 @@ bool TtsCachePut(const std::string& lang, const std::string& voice,
     return ok;
 }
 
-}  // namespace wordlock
+}  // namespace pomodorolockcpp

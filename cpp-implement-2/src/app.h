@@ -37,7 +37,7 @@
 #include <unordered_map>
 #include <vector>
 
-namespace wordlock {
+namespace pomodorolockcpp {
 
 using Microsoft::WRL::Callback;
 using Microsoft::WRL::ComPtr;
@@ -455,4 +455,4 @@ std::wstring GetJapaneseWordJson(int id);
 std::wstring GetRandomKanaJson(const std::wstring& script);
 std::wstring GetKanaJson(int id);
 
-}  // namespace wordlock
+}  // namespace pomodorolockcpp

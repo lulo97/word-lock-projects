@@ -10,8 +10,8 @@ TEST_CASE("Kill mode does not let an old WebView creation destroy the next task"
     // Keep the countdown from expiring naturally. The third queued message
     // reopens the main window and cancels the countdown immediately.
     options.env = {
-        {L"WORDLOCK_TEST_COUNTDOWN_SECONDS", L"30"},
-        {L"WORDLOCK_TEST_AUTO_THEME", L"0"},
+        {L"POMODOROLOCKCPP_TEST_COUNTDOWN_SECONDS", L"30"},
+        {L"POMODOROLOCKCPP_TEST_AUTO_THEME", L"0"},
     };
     options.countdownTickMs = 100;
     options.prefix = L"PomodoroLockMainWebViewKillRace";
@@ -28,9 +28,9 @@ TEST_CASE("Kill mode does not let an old WebView creation destroy the next task"
     //
     // Posting them in order gives the UI thread the transition sequence
     // without waiting for the first page to finish loading.
-    REQUIRE(PostMessageW(mainWindow, wordlock::kTrayMessage, 0, WM_LBUTTONUP));
+    REQUIRE(PostMessageW(mainWindow, pomodorolockcpp::kTrayMessage, 0, WM_LBUTTONUP));
     REQUIRE(PostMessageW(mainWindow, WM_CLOSE, 0, 0));
-    REQUIRE(PostMessageW(mainWindow, wordlock::kTrayMessage, 0, WM_LBUTTONUP));
+    REQUIRE(PostMessageW(mainWindow, pomodorolockcpp::kTrayMessage, 0, WM_LBUTTONUP));
 
     // The second task must be able to create and navigate its own WebView.
     // With the old shared-output-pointer implementation, the first

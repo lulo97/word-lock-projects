@@ -7,7 +7,7 @@
 #include <set>
 #include <vector>
 
-namespace wordlock {
+namespace pomodorolockcpp {
 namespace {
 
 std::set<DWORD> DescendantPids(DWORD root) {
@@ -91,4 +91,4 @@ double QueryProcessTreeVramMb() {
     return total / kBytesPerMb;
 }
 
-}  // namespace wordlock
+}  // namespace pomodorolockcpp

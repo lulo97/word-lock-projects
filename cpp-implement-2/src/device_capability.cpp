@@ -1,6 +1,6 @@
 #include "app.h"
 
-namespace wordlock {
+namespace pomodorolockcpp {
 namespace {
 
 bool TestAvailabilityOverride(const wchar_t* name, bool& value) {
@@ -95,4 +95,4 @@ std::wstring EffectiveYoloDevice() {
                                               GetDeviceCapabilities());
 }
 
-}  // namespace wordlock
+}  // namespace pomodorolockcpp

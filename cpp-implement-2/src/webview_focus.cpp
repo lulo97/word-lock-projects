@@ -1,6 +1,6 @@
 #include "app.h"
 
-namespace wordlock {
+namespace pomodorolockcpp {
 
 void InstallTaskInputFocus(ICoreWebView2* webView, ICoreWebView2Controller* controller) {
     if (webView == nullptr || controller == nullptr) {
@@ -34,4 +34,4 @@ void InstallTaskInputFocus(ICoreWebView2* webView, ICoreWebView2Controller* cont
         nullptr);
 }
 
-}  // namespace wordlock
+}  // namespace pomodorolockcpp

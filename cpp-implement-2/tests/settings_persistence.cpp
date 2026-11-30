@@ -38,7 +38,7 @@ TEST_CASE("Settings persist in settings.json across an app restart",
         "window.app.send('settings:persist-saved'); })();";
     firstOptions.useTestData = false;
     firstOptions.testHome = home.path.wstring();
-    firstOptions.env = {{L"WORDLOCK_TEST_GPU_NAME", L"4050"}};
+    firstOptions.env = {{L"POMODOROLOCKCPP_TEST_GPU_NAME", L"4050"}};
     firstOptions.prefix = L"PomodoroLockSettingsPersistFirst";
 
     {

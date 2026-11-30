@@ -1,6 +1,6 @@
 #include "app.h"
 
-namespace wordlock {
+namespace pomodorolockcpp {
 
 bool TryGetStringArrayField(const std::wstring& json,
                             const std::wstring& key,
@@ -80,4 +80,4 @@ std::wstring JsonStringArray(const std::vector<std::wstring>& values) {
     return out;
 }
 
-}  // namespace wordlock
+}  // namespace pomodorolockcpp

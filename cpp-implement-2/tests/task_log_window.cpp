@@ -14,7 +14,7 @@ void PressKey(WORD virtualKey) {
 }
 
 void OpenTaskLogFromTray(HWND mainWindow) {
-    REQUIRE(PostMessageW(mainWindow, wordlock::kTrayMessage, 0, WM_RBUTTONUP));
+    REQUIRE(PostMessageW(mainWindow, pomodorolockcpp::kTrayMessage, 0, WM_RBUTTONUP));
     REQUIRE(WaitForWindow(L"#32768", true, 3000) != nullptr);
     std::this_thread::sleep_for(std::chrono::milliseconds(100));
     // End plus three Ups reaches Task log in the test-mode menu order.

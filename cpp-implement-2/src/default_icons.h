@@ -2,7 +2,7 @@
 
 // Small fallback illustrations for seeded rows. They contain only shapes: no
 // text, labels, or words are baked into the SVG image itself.
-namespace wordlock {
+namespace pomodorolockcpp {
 
 inline constexpr char kAppleIcon[] =
     R"SVG(<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M32 21C21 13 9 20 9 35c0 14 9 23 17 23 3 0 4-2 6-2s3 2 6 2c8 0 17-9 17-23 0-15-12-22-23-14z" fill="#dc2626"/><path d="M32 21c0-7 4-12 10-14" fill="none" stroke="#7c2d12" stroke-width="4" stroke-linecap="round"/><path d="M32 19c5-8 13-9 18-4-5 6-12 8-18 4z" fill="#16a34a"/></svg>)SVG";
@@ -34,4 +34,4 @@ inline constexpr char kFishIcon[] =
 inline constexpr char kMountainIcon[] =
     R"SVG(<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M6 52L27 18l11 18 7-11 13 27z" fill="#64748b"/><path d="M21 27l6-9 6 10-6-3z" fill="#f8fafc"/><path d="M6 52h52" fill="none" stroke="#334155" stroke-width="3" stroke-linecap="round"/></svg>)SVG";
 
-}  // namespace wordlock
+}  // namespace pomodorolockcpp

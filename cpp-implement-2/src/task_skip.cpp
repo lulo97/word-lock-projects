@@ -1,6 +1,6 @@
 #include "app.h"
 
-namespace wordlock {
+namespace pomodorolockcpp {
 
 void AdvanceTheme() {
     g_settings.theme = NextThemeId(g_settings.theme);
@@ -21,4 +21,4 @@ void FinishCurrentTask() {
     StartCountdown();
 }
 
-}  // namespace wordlock
+}  // namespace pomodorolockcpp

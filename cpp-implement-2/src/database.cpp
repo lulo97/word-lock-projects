@@ -1,6 +1,6 @@
 #include "app.h"
 
-namespace wordlock {
+namespace pomodorolockcpp {
 
 bool ExecuteSql(const char* sql) {
     char* error = nullptr;
@@ -33,4 +33,4 @@ bool EnsureColumn(const char* table, const char* column, const char* definition)
     return ExecuteSql(alter.c_str());
 }
 
-}  // namespace wordlock
+}  // namespace pomodorolockcpp

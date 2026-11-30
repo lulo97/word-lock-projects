@@ -40,7 +40,7 @@ TEST_CASE("Second instance exits without disturbing the first",
     REQUIRE(first.Main() == firstWindow);
     REQUIRE(GetExitCodeProcess(first.process.hProcess, &firstExitCode));
     REQUIRE(firstExitCode == STILL_ACTIVE);
-    REQUIRE(PostMessageW(firstWindow, wordlock::kTrayMessage, 0, WM_LBUTTONUP));
+    REQUIRE(PostMessageW(firstWindow, pomodorolockcpp::kTrayMessage, 0, WM_LBUTTONUP));
     REQUIRE(WaitForHiddenWindow(firstWindow, 1500));
     REQUIRE(first.WaitVisible(first.countdownClass, 1500));
 

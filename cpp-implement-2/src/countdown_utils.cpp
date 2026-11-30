@@ -1,6 +1,6 @@
 #include "app.h"
 
-namespace wordlock {
+namespace pomodorolockcpp {
 
 namespace {
 
@@ -49,4 +49,4 @@ bool IsCountdownPausedForWindow() {
     return g_countdownSettingsPaused || g_countdownTaskLogPaused;
 }
 
-}  // namespace wordlock
+}  // namespace pomodorolockcpp

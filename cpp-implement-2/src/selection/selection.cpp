@@ -5,7 +5,7 @@
 #include <random>
 #include <unordered_map>
 
-namespace wordlock {
+namespace pomodorolockcpp {
 
 namespace {
 
@@ -86,4 +86,4 @@ void ClearSelectionContextLastIds() {
     ContextLastIds().clear();
 }
 
-}  // namespace wordlock
+}  // namespace pomodorolockcpp

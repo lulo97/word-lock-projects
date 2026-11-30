@@ -1,6 +1,6 @@
 #include "app.h"
 
-namespace wordlock {
+namespace pomodorolockcpp {
 
 void OpenIgnoreWordsWindow() {
     if (g_ignoreWordsWindow && IsWindow(g_ignoreWordsWindow)) {
@@ -75,4 +75,4 @@ LRESULT CALLBACK IgnoreWordsWndProc(HWND hwnd, UINT message, WPARAM wParam, LPAR
     return DefWindowProcW(hwnd, message, wParam, lParam);
 }
 
-}  // namespace wordlock
+}  // namespace pomodorolockcpp

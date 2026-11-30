@@ -2,7 +2,7 @@
 
 #include "app.h"
 
-using namespace wordlock;
+using namespace pomodorolockcpp;
 
 TEST_CASE("App resource URIs are parsed relative to the executable",
           "[unit][uri]") {

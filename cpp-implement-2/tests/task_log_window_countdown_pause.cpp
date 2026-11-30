@@ -7,7 +7,7 @@ namespace {
 TestApp::Options TaskLogCountdownOptions() {
     TestApp::Options options;
     options.args = L"--test-open-task-log";
-    options.env = {{L"WORDLOCK_TEST_COUNTDOWN_SECONDS", L"3"}};
+    options.env = {{L"POMODOROLOCKCPP_TEST_COUNTDOWN_SECONDS", L"3"}};
     options.countdownTickMs = 100;
     options.prefix = L"PomodoroLockTaskLogCountdown";
     return options;
@@ -65,7 +65,7 @@ TEST_CASE("Settings and task log pauses are released independently",
     REQUIRE(mainWindow != nullptr);
     REQUIRE(!IsWindowVisible(mainWindow));
 
-    PostMessageW(mainWindow, wordlock::kTestOpenSettingsMessage, 0, 0);
+    PostMessageW(mainWindow, pomodorolockcpp::kTestOpenSettingsMessage, 0, 0);
     const HWND settings = WaitForWindow(app.settingClass, true, 5000);
     REQUIRE(settings != nullptr);
 

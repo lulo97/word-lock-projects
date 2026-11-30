@@ -3,7 +3,7 @@
 #include <sstream>
 #include <vector>
 
-namespace wordlock {
+namespace pomodorolockcpp {
 
 // CPU names whose integrated graphics are fast enough for local inference.
 const std::vector<std::wstring>& IgpuCpuKeywords() {
@@ -40,4 +40,4 @@ ryzen 7 7735hs
     return keywords;
 }
 
-}  // namespace wordlock
+}  // namespace pomodorolockcpp

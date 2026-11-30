@@ -5,7 +5,7 @@
 #include "app.h"
 #include "selection_queries.h"
 
-namespace wordlock {
+namespace pomodorolockcpp {
 namespace selection_detail {
 
 struct SqlBinding {
@@ -110,4 +110,4 @@ inline std::wstring NormalizeScript(const std::wstring& script) {
 }
 
 }  // namespace selection_detail
-}  // namespace wordlock
+}  // namespace pomodorolockcpp

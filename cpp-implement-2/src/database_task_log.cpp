@@ -1,6 +1,6 @@
 #include "task_log_internal.h"
 
-namespace wordlock {
+namespace pomodorolockcpp {
 
 namespace task_log {
 
@@ -67,4 +67,4 @@ bool ParseTaskCode(const std::wstring& code, TaskType& out) {
     return false;
 }
 
-}  // namespace wordlock
+}  // namespace pomodorolockcpp

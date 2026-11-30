@@ -1,6 +1,6 @@
 #include "app.h"
 
-namespace wordlock {
+namespace pomodorolockcpp {
 
 std::wstring GetRandomKanaJson(const std::wstring& script) {
     const std::wstring selectedScript =
@@ -16,4 +16,4 @@ std::wstring GetKanaJson(int id) {
     return QueryRowJson("SELECT * FROM kana_character WHERE id = ?", {std::to_string(id)}, {"strokes"});
 }
 
-}  // namespace wordlock
+}  // namespace pomodorolockcpp

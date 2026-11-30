@@ -1,6 +1,6 @@
 #include "app.h"
 
-namespace wordlock {
+namespace pomodorolockcpp {
 
 int HexDigit(wchar_t ch) {
     if (ch >= L'0' && ch <= L'9') return ch - L'0';
@@ -76,4 +76,4 @@ bool IsAppResourceUriAllowed(const std::wstring& uri) {
     return targetText.size() == rootText.size() || targetText[rootText.size()] == L'\\';
 }
 
-}  // namespace wordlock
+}  // namespace pomodorolockcpp

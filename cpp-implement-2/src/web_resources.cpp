@@ -1,6 +1,6 @@
 #include "app.h"
 
-namespace wordlock {
+namespace pomodorolockcpp {
 
 std::wstring ContentTypeForFile(const std::filesystem::path& path) {
     std::wstring extension = path.extension().wstring();
@@ -60,4 +60,4 @@ ComPtr<ICoreWebView2WebResourceResponse> CreateFileWebResourceResponse(
     return response;
 }
 
-}  // namespace wordlock
+}  // namespace pomodorolockcpp

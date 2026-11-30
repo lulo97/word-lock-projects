@@ -4,7 +4,7 @@
 
   var BACKEND = window.appConfig.dumbbell.backend;
 
-  var mock = window.__WORDLOCK_DUMBBELL_MOCK__ === true ||
+  var mock = window.__POMODOROLOCKCPP_DUMBBELL_MOCK__ === true ||
       window.location.search.indexOf(window.appConfig.app.mockQuery) !== -1;
   var createMediapipe = window.DumbbellPose.createPoseTracker;  // set by pose-tracker.js
   var createYolo = window.WorkoutPose.createYoloTracker;

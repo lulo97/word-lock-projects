@@ -1,6 +1,6 @@
 #include "app.h"
 
-namespace wordlock {
+namespace pomodorolockcpp {
 
 void CancelPendingWebViewCreatesFor(ComPtr<ICoreWebView2Controller>* controllerOut) {
     g_pendingWebViewCreates.erase(
@@ -53,4 +53,4 @@ void SuspendMainWebViewForTaskChange() {
     }
 }
 
-}  // namespace wordlock
+}  // namespace pomodorolockcpp

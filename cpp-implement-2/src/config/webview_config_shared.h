@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 
 #include "config.h"
 
@@ -6,7 +6,7 @@
 
 #include <string>
 
-namespace wordlock {
+namespace pomodorolockcpp {
 namespace webview_config {
 
 inline std::wstring Quoted(const wchar_t* value) {
@@ -207,4 +207,4 @@ std::wstring BuildWebViewConfigFeatureJson();
 std::wstring BuildWebViewConfigUiJson();
 
 }  // namespace webview_config
-}  // namespace wordlock
+}  // namespace pomodorolockcpp

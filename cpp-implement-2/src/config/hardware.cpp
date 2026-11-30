@@ -1,6 +1,6 @@
 #include "config.h"
 
-namespace wordlock {
+namespace pomodorolockcpp {
 
 // nvidia-smi / PDH integration strings used by the GPU status UI.
 const wchar_t kNvidiaSmiQueryCommand[] =
@@ -16,7 +16,7 @@ const wchar_t kGpuNameQueryCommand[] =
 const wchar_t kVramCounterPath[] = L"\\GPU Process Memory(*)\\Dedicated Usage";
 const wchar_t kVramPidPattern[] = L"pid_%lu";
 const char kNvidiaSmiWebViewToken[] = "webview2";
-const char kNvidiaSmiAppToken[] = "wordlock";
+const char kNvidiaSmiAppToken[] = "pomodorolockcpp";
 const char kNvidiaSmiMiBToken[] = "MiB";
 
-}  // namespace wordlock
+}  // namespace pomodorolockcpp

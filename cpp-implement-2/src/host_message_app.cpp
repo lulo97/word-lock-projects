@@ -1,6 +1,6 @@
 #include "app.h"
 
-namespace wordlock {
+namespace pomodorolockcpp {
 
 void HandleAppMessage(const std::wstring& type, const std::wstring& message,
                       const ReplyFn& reply) {
@@ -49,4 +49,4 @@ void HandleAppMessage(const std::wstring& type, const std::wstring& message,
     }
 }
 
-}  // namespace wordlock
+}  // namespace pomodorolockcpp

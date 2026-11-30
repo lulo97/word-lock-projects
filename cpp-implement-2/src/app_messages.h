@@ -2,7 +2,7 @@
 
 #include <windows.h>
 
-namespace wordlock {
+namespace pomodorolockcpp {
 
 // Window messages shared by the application and the end-to-end tests.
 constexpr UINT kTrayMessage = WM_APP + 1;
@@ -13,4 +13,4 @@ constexpr UINT kTestResumeCountdownMessage = WM_APP + 5;
 constexpr UINT kTestOpenSettingsMessage = WM_APP + 6;
 constexpr UINT kRelaunchQuitMessage = WM_APP + 0x50;
 
-}  // namespace wordlock
+}  // namespace pomodorolockcpp

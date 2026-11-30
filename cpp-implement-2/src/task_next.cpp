@@ -2,7 +2,7 @@
 
 #include <algorithm>
 
-namespace wordlock {
+namespace pomodorolockcpp {
 
 namespace {
 
@@ -78,4 +78,4 @@ TaskType GetNextTaskType() {
     return PickLeastAttemptedTask(enabled);
 }
 
-}  // namespace wordlock
+}  // namespace pomodorolockcpp

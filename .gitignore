@@ -130,3 +130,4 @@ cpp-implement-2/yolo11n-pose.onnx
 cpp-implement-2/src/dumbbell/onnxruntime
 cpp-implement-2/yolo11s-pose.onnx
 cpp-implement-2/src/workout/onnxruntime
+cpp-implement-2/todo.txt

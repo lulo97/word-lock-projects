@@ -1,6 +1,6 @@
 #include "app.h"
 
-namespace wordlock {
+namespace pomodorolockcpp {
 
 bool SynthesizeTts(const std::wstring& text,
                    const std::wstring& lang,
@@ -53,4 +53,4 @@ bool SynthesizeTts(const std::wstring& text,
     return true;
 }
 
-}  // namespace wordlock
+}  // namespace pomodorolockcpp

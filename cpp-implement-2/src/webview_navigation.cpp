@@ -2,7 +2,7 @@
 
 #include <memory>
 
-namespace wordlock {
+namespace pomodorolockcpp {
 
 void InstallMainNavigationVisibility(ICoreWebView2* webView,
                                      ICoreWebView2Controller* controller) {
@@ -89,4 +89,4 @@ void InstallInitialNavigationVisibility(ICoreWebView2* webView,
         nullptr);
 }
 
-}  // namespace wordlock
+}  // namespace pomodorolockcpp

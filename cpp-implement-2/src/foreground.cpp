@@ -1,6 +1,6 @@
 #include "app.h"
 
-namespace wordlock {
+namespace pomodorolockcpp {
 
 void BringWindowToForeground(HWND hwnd) {
     if (hwnd == nullptr || !IsWindow(hwnd)) {
@@ -28,4 +28,4 @@ void BringWindowToForeground(HWND hwnd) {
     }
 }
 
-}  // namespace wordlock
+}  // namespace pomodorolockcpp

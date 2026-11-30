@@ -1,6 +1,6 @@
 #include "config.h"
 
-namespace wordlock {
+namespace pomodorolockcpp {
 
 // Resource and window identity.
 const int IDI_APP_ICON = 1;
@@ -48,4 +48,4 @@ const int kIgnoreWindowHeight = 620;
 const int kTaskLogWindowWidth = 900;
 const int kTaskLogWindowHeight = 720;
 
-}  // namespace wordlock
+}  // namespace pomodorolockcpp

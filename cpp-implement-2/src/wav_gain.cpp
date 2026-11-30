@@ -1,6 +1,6 @@
 #include "app.h"
 
-namespace wordlock {
+namespace pomodorolockcpp {
 
 std::vector<unsigned char> ApplyWavGain(std::vector<unsigned char> wav, double gain) {
     if (!std::isfinite(gain) || gain == 1.0 || wav.size() < kWavHeaderBytes ||
@@ -53,4 +53,4 @@ std::vector<unsigned char> ApplyWavGain(std::vector<unsigned char> wav, double g
     return wav;
 }
 
-}  // namespace wordlock
+}  // namespace pomodorolockcpp

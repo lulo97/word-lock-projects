@@ -1,6 +1,6 @@
 #include "app.h"
 
-namespace wordlock {
+namespace pomodorolockcpp {
 
 bool ConvertWavToOgg(const std::vector<unsigned char>& wav,
                      std::vector<unsigned char>& ogg) {
@@ -53,4 +53,4 @@ bool ConvertOggToWav(const std::vector<unsigned char>& ogg,
     return true;
 }
 
-}  // namespace wordlock
+}  // namespace pomodorolockcpp

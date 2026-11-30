@@ -1,6 +1,6 @@
 #include "app.h"
 
-namespace wordlock {
+namespace pomodorolockcpp {
 
 void RegisterWebViewBinding(ICoreWebView2Controller* controller,
                             ICoreWebView2* webView,
@@ -92,4 +92,4 @@ void InstallWebViewBridge(ICoreWebView2* webView, ICoreWebView2Controller* contr
     AddBootScript(webView, controller, g_settings.theme, onReady);
 }
 
-}  // namespace wordlock
+}  // namespace pomodorolockcpp

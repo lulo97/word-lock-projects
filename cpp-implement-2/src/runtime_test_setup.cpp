@@ -1,6 +1,6 @@
 #include "app.h"
 
-namespace wordlock {
+namespace pomodorolockcpp {
 
 void ApplyTestTaskSelection(bool english, bool japanese, bool dumbbell,
                             bool squat, bool alphabet) {
@@ -16,4 +16,4 @@ void ApplyTestTaskSelection(bool english, bool japanese, bool dumbbell,
     g_settings.tasks.squatWorkout = squat;
 }
 
-}  // namespace wordlock
+}  // namespace pomodorolockcpp

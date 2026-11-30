@@ -1,5 +1,5 @@
 {
-  "name": "win32-word-lock",
+  "name": "win32-pomodoro-lock-cpp",
   "version-string": "1.0.0",
   "dependencies": [
     "webview2",

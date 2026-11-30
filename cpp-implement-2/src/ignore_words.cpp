@@ -1,6 +1,6 @@
 #include "app.h"
 
-namespace wordlock {
+namespace pomodorolockcpp {
 
 bool IsJapaneseScriptWord(const std::wstring& word) {
     if (word.empty()) {
@@ -69,4 +69,4 @@ std::vector<std::wstring> ParseIgnoreKana(const std::wstring& value) {
     return words;
 }
 
-}  // namespace wordlock
+}  // namespace pomodorolockcpp

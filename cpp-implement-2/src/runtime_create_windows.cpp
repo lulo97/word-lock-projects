@@ -1,6 +1,6 @@
 #include "app.h"
 
-namespace wordlock {
+namespace pomodorolockcpp {
 
 UINT SystemDpi() {
     UINT dpi = GetDpiForSystem();
@@ -44,4 +44,4 @@ void CreateCountDownWindow(HINSTANCE hInstance, const wchar_t* className, UINT d
     }
 }
 
-}  // namespace wordlock
+}  // namespace pomodorolockcpp

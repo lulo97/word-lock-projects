@@ -1,6 +1,6 @@
 #include "app.h"
 
-namespace wordlock {
+namespace pomodorolockcpp {
 
 void InstallTestDomDump(ICoreWebView2* webView, const wchar_t* htmlFile) {
     if (!IsTestDomDumpEnabled()) return;
@@ -96,4 +96,4 @@ void InitializeMainWebView(HWND hwnd, TaskType task) {
         NavigateMainToTask(task);
     });
 }
-}  // namespace wordlock
+}  // namespace pomodorolockcpp

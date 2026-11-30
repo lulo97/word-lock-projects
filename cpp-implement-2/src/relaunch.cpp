@@ -2,7 +2,7 @@
 
 #include <vector>
 
-namespace wordlock {
+namespace pomodorolockcpp {
 
 // The portable wrapper's real launcher must be used; GetModuleFileNameW would
 // otherwise return the extracted inner exe and lose the portable setup.
@@ -55,4 +55,4 @@ void WaitForPreviousInstanceIfRelaunched() {
     LocalFree(argv);
 }
 
-}  // namespace wordlock
+}  // namespace pomodorolockcpp

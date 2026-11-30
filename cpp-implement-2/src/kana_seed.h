@@ -1,6 +1,6 @@
 #pragma once
 #include <cstddef>
-namespace wordlock {
+namespace pomodorolockcpp {
 struct KanaSeedRow {
     int id;
     const char* script;
@@ -14,4 +14,4 @@ struct KanaSeedRow {
 };
 extern const KanaSeedRow kKanaSeed[];
 extern const std::size_t kKanaSeedCount;
-}  // namespace wordlock
+}  // namespace pomodorolockcpp

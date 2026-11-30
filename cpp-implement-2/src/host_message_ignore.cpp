@@ -1,6 +1,6 @@
 #include "app.h"
 
-namespace wordlock {
+namespace pomodorolockcpp {
 
 bool HandleIgnoreWordsMessage(const std::wstring& type, const std::wstring& message,
                               const ReplyFn& reply) {
@@ -42,4 +42,4 @@ bool HandleIgnoreWordsMessage(const std::wstring& type, const std::wstring& mess
     return true;
 }
 
-}  // namespace wordlock
+}  // namespace pomodorolockcpp

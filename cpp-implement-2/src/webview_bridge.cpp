@@ -1,6 +1,6 @@
 #include "app.h"
 
-namespace wordlock {
+namespace pomodorolockcpp {
 
 void ConfigureWebViewPermissions(ICoreWebView2* webView) {
     ComPtr<ICoreWebView2_4> webView4;
@@ -48,4 +48,4 @@ void ConfigureWebViewResources(ICoreWebView2* webView,
         nullptr);
 }
 
-}  // namespace wordlock
+}  // namespace pomodorolockcpp

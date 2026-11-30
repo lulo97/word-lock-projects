@@ -1,6 +1,6 @@
 #include "app.h"
 
-namespace wordlock {
+namespace pomodorolockcpp {
 
 void InitializeWebViewEnvironment() {
     if (g_webViewEnvironment.started) {
@@ -93,4 +93,4 @@ void RequestWebViewController(HWND hwnd, ComPtr<ICoreWebView2Controller>* contro
     CreateControllerForWindow(hwnd, controllerOut, onReady);
 }
 
-}  // namespace wordlock
+}  // namespace pomodorolockcpp

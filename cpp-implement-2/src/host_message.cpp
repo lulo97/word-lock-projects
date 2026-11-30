@@ -1,6 +1,6 @@
 #include "app.h"
 
-namespace wordlock {
+namespace pomodorolockcpp {
 
 void HandleHostMessage(ICoreWebView2* sender, const std::wstring& message) {
     std::wstring type;
@@ -31,4 +31,4 @@ void HandleHostMessage(ICoreWebView2* sender, const std::wstring& message) {
     }
 }
 
-}  // namespace wordlock
+}  // namespace pomodorolockcpp

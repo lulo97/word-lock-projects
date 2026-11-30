@@ -1,7 +1,7 @@
 #include "app.h"
 #include "default_icons.h"
 
-namespace wordlock {
+namespace pomodorolockcpp {
 
 void InitializeDatabase() {
     const std::string path = IsTestDataMode()
@@ -92,4 +92,4 @@ void InitializeDatabase() {
     SeedTestData();
 }
 
-}  // namespace wordlock
+}  // namespace pomodorolockcpp

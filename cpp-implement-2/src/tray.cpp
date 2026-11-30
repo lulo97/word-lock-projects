@@ -1,6 +1,6 @@
 #include "app.h"
 
-namespace wordlock {
+namespace pomodorolockcpp {
 
 void ShowTrayMenu(HWND hwnd) {
     POINT cursor{};
@@ -85,4 +85,4 @@ void ShowTrayMenu(HWND hwnd) {
     }
 }
 
-}  // namespace wordlock
+}  // namespace pomodorolockcpp

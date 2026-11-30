@@ -1,6 +1,6 @@
 #include "app.h"
 
-namespace wordlock {
+namespace pomodorolockcpp {
 
 void LoadSettings() {
     g_settings = AppSettings{};
@@ -91,4 +91,4 @@ void SaveSettings() {
     file.write(bytes.data(), static_cast<std::streamsize>(bytes.size()));
 }
 
-}  // namespace wordlock
+}  // namespace pomodorolockcpp

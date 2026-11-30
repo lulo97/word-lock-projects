@@ -1,6 +1,6 @@
 #include "app.h"
 
-namespace wordlock {
+namespace pomodorolockcpp {
 
 namespace {
 
@@ -51,4 +51,4 @@ void RefreshBootScript(ICoreWebView2* webView, ICoreWebView2Controller* controll
     AddBootScript(webView, controller, theme, WebViewReady{});
 }
 
-}  // namespace wordlock
+}  // namespace pomodorolockcpp

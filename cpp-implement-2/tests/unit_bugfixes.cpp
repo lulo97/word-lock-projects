@@ -4,7 +4,7 @@
 
 #include <filesystem>
 
-using namespace wordlock;
+using namespace pomodorolockcpp;
 
 namespace {
 

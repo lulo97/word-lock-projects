@@ -78,7 +78,7 @@ TEST_CASE("Squat mock runs the full ten reps without a camera",
     options.args = L"--test-open-squat";
     options.commandScript = kSquatScript;
     options.wantDomDump = true;
-    options.env = {{L"WORDLOCK_SQUAT_MOCK", L"1"}};
+    options.env = {{L"POMODOROLOCKCPP_SQUAT_MOCK", L"1"}};
     options.prefix = L"PomodoroLockSquatMock";
     TestApp testApp(options);
 

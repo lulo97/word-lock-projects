@@ -5,7 +5,7 @@
 #include <sstream>
 #include <thread>
 
-namespace wordlock {
+namespace pomodorolockcpp {
 namespace {
 
 std::mutex& CacheMutex() {
@@ -90,4 +90,4 @@ std::wstring GetGpuInfoJson() {
     return Cache();
 }
 
-}  // namespace wordlock
+}  // namespace pomodorolockcpp

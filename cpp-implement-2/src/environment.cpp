@@ -1,6 +1,6 @@
 #include "app.h"
 
-namespace wordlock {
+namespace pomodorolockcpp {
 
 int ScaleForDpi(int value, UINT dpi) {
     return MulDiv(value, static_cast<int>(dpi), USER_DEFAULT_SCREEN_DPI);
@@ -83,4 +83,4 @@ void ResumeHeldChromeProcesses() {
     ResumeAllChromeProcesses();
 }
 
-}  // namespace wordlock
+}  // namespace pomodorolockcpp

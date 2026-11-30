@@ -2,7 +2,7 @@
 
 #include "app.h"
 
-using namespace wordlock;
+using namespace pomodorolockcpp;
 
 TEST_CASE("Ignore words with quotes and backslashes survive a JSON round trip",
           "[unit][json][regression]") {

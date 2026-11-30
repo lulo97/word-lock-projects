@@ -95,8 +95,8 @@ TEST_CASE("Settings quick buttons check and uncheck every task",
     options.args = L"--test-open-settings";
     options.commandScript = kTaskButtonsScript;
     options.wantDomDump = true;
-    options.env = {{L"WORDLOCK_TEST_IGPU_AVAILABLE", L"1"},
-                   {L"WORDLOCK_TEST_GPU_AVAILABLE", L"1"}};
+    options.env = {{L"POMODOROLOCKCPP_TEST_IGPU_AVAILABLE", L"1"},
+                   {L"POMODOROLOCKCPP_TEST_GPU_AVAILABLE", L"1"}};
     options.prefix = L"PomodoroLockTaskButtons";
     TestApp app(options);
 

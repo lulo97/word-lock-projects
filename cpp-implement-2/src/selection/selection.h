@@ -3,7 +3,7 @@
 #include <string>
 #include <vector>
 
-namespace wordlock {
+namespace pomodorolockcpp {
 
 enum class SelectionMethod {
     RoundRobin,
@@ -35,4 +35,4 @@ int GetSelectionContextLastId(const std::string& context);
 void SetSelectionContextLastId(const std::string& context, int id);
 void ClearSelectionContextLastIds();
 
-}  // namespace wordlock
+}  // namespace pomodorolockcpp

@@ -1,6 +1,6 @@
 #include "app.h"
 
-namespace wordlock {
+namespace pomodorolockcpp {
 
 std::wstring Utf8ToWide(const std::string& text) {
     if (text.empty()) {
@@ -60,4 +60,4 @@ const wchar_t* BoolLiteral(bool value) {
     return value ? L"true" : L"false";
 }
 
-}  // namespace wordlock
+}  // namespace pomodorolockcpp

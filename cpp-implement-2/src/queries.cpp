@@ -1,6 +1,6 @@
 #include "app.h"
 
-namespace wordlock {
+namespace pomodorolockcpp {
 
 std::wstring QueryRowJson(const std::string& sql,
                           const std::vector<std::string>& parameters,
@@ -65,4 +65,4 @@ std::vector<std::string> LowerUtf8List(const std::vector<std::wstring>& values) 
     return out;
 }
 
-}  // namespace wordlock
+}  // namespace pomodorolockcpp

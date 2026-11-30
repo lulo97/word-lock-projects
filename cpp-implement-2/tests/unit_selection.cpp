@@ -5,7 +5,7 @@
 #include <algorithm>
 #include <map>
 
-using namespace wordlock;
+using namespace pomodorolockcpp;
 
 namespace {
 

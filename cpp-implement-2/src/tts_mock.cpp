@@ -1,6 +1,6 @@
 #include "app.h"
 
-namespace wordlock {
+namespace pomodorolockcpp {
 namespace {
 
 void WriteLe16(std::vector<unsigned char>& bytes, size_t offset, uint16_t value) {
@@ -47,4 +47,4 @@ bool TryGetMockTtsWav(std::vector<unsigned char>& wav) {
     return !wav.empty();
 }
 
-}  // namespace wordlock
+}  // namespace pomodorolockcpp

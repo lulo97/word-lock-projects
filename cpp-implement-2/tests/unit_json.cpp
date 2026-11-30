@@ -2,7 +2,7 @@
 
 #include "app.h"
 
-using namespace wordlock;
+using namespace pomodorolockcpp;
 
 TEST_CASE("JSON string fields are read with escape handling", "[unit][json]") {
     std::wstring value;

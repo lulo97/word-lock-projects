@@ -1,6 +1,6 @@
 #include "app.h"
 
-namespace wordlock {
+namespace pomodorolockcpp {
 
 HICON LoadAppIcon(int width, int height) {
     HINSTANCE instance = g_hInstance != nullptr ? g_hInstance : GetModuleHandleW(nullptr);
@@ -13,4 +13,4 @@ HICON LoadAppIcon(int width, int height) {
                    width == 0 && height == 0 ? LR_DEFAULTSIZE : 0));
 }
 
-}  // namespace wordlock
+}  // namespace pomodorolockcpp

@@ -1,6 +1,6 @@
 #include "app.h"
 
-namespace wordlock {
+namespace pomodorolockcpp {
 
 void StartSettingsNavigation(ComPtr<ICoreWebView2>& webView) {
     if (g_settingsNavigationStarted || !webView || !g_webViewController) {
@@ -34,4 +34,4 @@ void InitializeSettingsWebView(HWND hwnd) {
     });
 }
 
-}  // namespace wordlock
+}  // namespace pomodorolockcpp

@@ -1,6 +1,6 @@
 #include "app.h"
 
-namespace wordlock {
+namespace pomodorolockcpp {
 
 bool FetchTtsWav(const std::wstring& text, const std::wstring& lang,
                  std::vector<unsigned char>& wav, std::wstring& error) {
@@ -92,4 +92,4 @@ bool FetchTtsWav(const std::wstring& text, const std::wstring& lang,
     return true;
 }
 
-}  // namespace wordlock
+}  // namespace pomodorolockcpp

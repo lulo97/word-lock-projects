@@ -1,6 +1,6 @@
 #include "config.h"
 
-namespace wordlock {
+namespace pomodorolockcpp {
 
 // Registry keys and values.
 const wchar_t kStartupApprovedRunKey[] =
@@ -22,9 +22,9 @@ const wchar_t kProcessorRegistryKey[] =
 const wchar_t kProcessorNameValue[] = L"ProcessorNameString";
 
 // Hardware probes can be forced in tests so UI options stay deterministic.
-const wchar_t kTestIgpuAvailableEnv[] = L"WORDLOCK_TEST_IGPU_AVAILABLE";
-const wchar_t kTestGpuAvailableEnv[] = L"WORDLOCK_TEST_GPU_AVAILABLE";
-const wchar_t kTestGpuNameEnv[] = L"WORDLOCK_TEST_GPU_NAME";
+const wchar_t kTestIgpuAvailableEnv[] = L"POMODOROLOCKCPP_TEST_IGPU_AVAILABLE";
+const wchar_t kTestGpuAvailableEnv[] = L"POMODOROLOCKCPP_TEST_GPU_AVAILABLE";
+const wchar_t kTestGpuNameEnv[] = L"POMODOROLOCKCPP_TEST_GPU_NAME";
 
 // Environment flag values and name helpers.
 const wchar_t kEnvFlagEnabledValue[] = L"1";
@@ -50,4 +50,4 @@ std::wstring BrowserArgumentsForDevice(const std::wstring& device) {
 }
 const wchar_t kVirtualHostName[] = L"app";
 
-}  // namespace wordlock
+}  // namespace pomodorolockcpp

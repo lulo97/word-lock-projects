@@ -1,6 +1,6 @@
 #include "app.h"
 
-namespace wordlock {
+namespace pomodorolockcpp {
 
 namespace {
 
@@ -53,4 +53,4 @@ bool WantsTestAlphabetOpen() {
     return HasTestArg(kTestOpenAlphabetArg);
 }
 
-}  // namespace wordlock
+}  // namespace pomodorolockcpp

@@ -2,7 +2,7 @@
 
 #include <iterator>
 
-namespace wordlock {
+namespace pomodorolockcpp {
 
 // Default settings.
 const wchar_t kDefaultThemeId[] = L"paper";
@@ -44,4 +44,4 @@ const ThemeConfig kThemes[] = {
 };
 const std::size_t kThemeCount = std::size(kThemes);
 
-}  // namespace wordlock
+}  // namespace pomodorolockcpp

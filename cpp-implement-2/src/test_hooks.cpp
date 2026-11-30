@@ -1,6 +1,6 @@
 #include "app.h"
 
-namespace wordlock {
+namespace pomodorolockcpp {
 
 namespace {
 bool g_testDomDumpWritten = false;
@@ -82,4 +82,4 @@ void ExecuteTestCommand(ICoreWebView2* webView, const wchar_t* htmlFile) {
     }
 }
 
-}  // namespace wordlock
+}  // namespace pomodorolockcpp

@@ -1,6 +1,6 @@
 #include "app.h"
 
-namespace wordlock {
+namespace pomodorolockcpp {
 
 std::wstring GetExecutableDirectory() {
     wchar_t exePath[MAX_PATH]{};
@@ -50,4 +50,4 @@ std::wstring GetDataDirectory() {
     return directory;
 }
 
-}  // namespace wordlock
+}  // namespace pomodorolockcpp

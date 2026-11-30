@@ -5,7 +5,7 @@
 
 #include "selection.h"
 
-namespace wordlock {
+namespace pomodorolockcpp {
 
 // Each query returns one row per eligible candidate with its attempt count.
 // Candidates with no history are still returned with attempts == 0 (LEFT JOIN).
@@ -36,4 +36,4 @@ inline std::vector<SelectionCandidate> GetKanaCandidates(
     return GetKanaSelectionCandidates(script, rangeDays);
 }
 
-}  // namespace wordlock
+}  // namespace pomodorolockcpp

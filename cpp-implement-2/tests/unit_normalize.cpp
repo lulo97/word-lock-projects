@@ -4,7 +4,7 @@
 
 #include "app.h"
 
-using namespace wordlock;
+using namespace pomodorolockcpp;
 
 TEST_CASE("Countdown seconds are normalized to a safe range", "[unit][normalize]") {
     REQUIRE(NormalizeCountdownSeconds(12.4) == 12);

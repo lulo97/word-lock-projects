@@ -1,6 +1,6 @@
 #include "app.h"
 
-namespace wordlock {
+namespace pomodorolockcpp {
 
 std::wstring BuildBootScript(const std::wstring& theme) {
     std::wstring script = LR"JS((function () {
@@ -54,8 +54,8 @@ std::wstring BuildBootScript(const std::wstring& theme) {
     }
   };
   window.app = api;
-  window.__WORDLOCK_DUMBBELL_MOCK__ = __DUMBBELL_MOCK__;
-  window.__WORDLOCK_SQUAT_MOCK__ = __SQUAT_MOCK__;
+  window.__POMODOROLOCKCPP_DUMBBELL_MOCK__ = __DUMBBELL_MOCK__;
+  window.__POMODOROLOCKCPP_SQUAT_MOCK__ = __SQUAT_MOCK__;
   applyTheme(api.theme);
   api.on('theme:changed', function (data) { try { if (document.documentElement && data && data.theme) document.documentElement.dataset.theme = data.theme; } catch (error) {} });
   if (window.chrome && window.chrome.webview) {
@@ -95,4 +95,4 @@ std::wstring BuildBootScript(const std::wstring& theme) {
     return script;
 }
 
-}  // namespace wordlock
+}  // namespace pomodorolockcpp

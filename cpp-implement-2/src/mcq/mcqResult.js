@@ -62,8 +62,7 @@
     Chat.init({
       key: 'mcq-chat:' + idParam,
       getContext: function () {
-        return 'You are a tutor helping a learner understand a multiple-choice question. ' +
-          'Be concise. Reply in the language the learner writes in.\n' +
+        return window.appConfig.mcq.chatPrompt +
           'Question: ' + mcq.question + '\n' +
           'Options: ' + answers.map(function (a, i) { return String.fromCharCode(65 + i) + '. ' + a; }).join(' | ') + '\n' +
           'Correct answer: ' + String.fromCharCode(65 + mcq.correct_answer_idx) + '\n' +

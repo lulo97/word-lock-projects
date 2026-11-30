@@ -2,13 +2,10 @@
 (function () {
   'use strict';
 
-  var TASKS = {
-    english: ['English word', 'word'], japanese: ['Japanese word', 'word'],
-    alphabet: ['Japanese draw', 'char'], mcq: ['Multiple choice', 'question'],
-    squat: ['Squat', 'rep'], dumbbell: ['Dumbbell', 'rep']
-  };
+  var CFG = window.appConfig.taskLog;
+  var TASKS = CFG.tasks;
   var ORDER = Object.keys(TASKS);
-  var days = 7;
+  var days = CFG.days;
   var $ = function (id) { return document.getElementById(id); };
 
   function meta(task) { return TASKS[task] || [task, 'item']; }
@@ -23,9 +20,9 @@
 
   function fmtDay(value) {
     var text = String(value || '');
-    if (text.length !== 8) return text;
+    if (text.length !== CFG.dateLength) return text;
     var date = new Date(+text.slice(0, 4), +text.slice(4, 6) - 1, +text.slice(6, 8));
-    return date.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+    return date.toLocaleDateString(CFG.locale, { weekday: 'short', day: 'numeric', month: 'short' });
   }
 
   function render(rows) {
@@ -72,7 +69,7 @@
       var segments = byDay[day].map(function (row) {
         total += row.sessions;
         return '<i title="' + meta(row.task)[0] + ': ' + row.sessions +
-               '" style="height:' + (row.sessions / max * 110) +
+               '" style="height:' + (row.sessions / max * CFG.chartHeightPx) +
                'px;background:' + color(row.task) + '"></i>';
       }).join('');
       return '<div class="col"><u>' + total + '</u><div class="stack">' + segments +

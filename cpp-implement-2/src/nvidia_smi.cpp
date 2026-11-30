@@ -13,8 +13,7 @@ double ParseMb(const std::string& text) {
 
 NvidiaSmiResult QueryNvidiaSmi() {
     NvidiaSmiResult result;
-    const std::string output = RunHiddenSmiCommand(
-        L"nvidia-smi --query-gpu=name,memory.total --format=csv,noheader,nounits");
+    const std::string output = RunHiddenSmiCommand(kNvidiaSmiQueryCommand);
     if (output.empty()) return result;
 
     std::string firstLine = output.substr(0, output.find('\n'));

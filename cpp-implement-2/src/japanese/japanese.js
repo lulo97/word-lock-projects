@@ -44,7 +44,7 @@
       feedbackEl.dataset.state = 'ok';
       setTimeout(function () {
         window.location.href = 'japaneseInfo.html?id=' + encodeURIComponent(currentWord.id);
-      }, 300);
+      }, window.appConfig.app.correctAnswerDelayMs);
     } else {
       feedbackEl.textContent = '';
       delete feedbackEl.dataset.state;

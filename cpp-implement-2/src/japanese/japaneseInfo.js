@@ -40,7 +40,7 @@
     setTimeout(function () {
       window.speakUI.speak(row.kanji, 'ja', document.getElementById('speak-kanji'),
         { userInitiated: false });
-    }, 200);
+    }, window.appConfig.app.infoAutoSpeakMs);
   }
 
   window.speakUI.bindSpeakButton('speak-kanji', function () {

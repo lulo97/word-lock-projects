@@ -1,12 +1,13 @@
 (function () {
   'use strict';
-  const BOX = 109, N = 32;
-  const GATE = 0.12;   // stroke accepted if mean distance <= 12% of the box
-  const D_MAX = 0.20;  // distance worth 0 points (0.06 -> 70 points)
-  const PASS = 70;
+  const CFG = window.appConfig.kana;
+  const BOX = CFG.box, N = CFG.sampleCount;
+  const GATE = CFG.gate;   // stroke accepted if mean distance <= gate * box
+  const D_MAX = CFG.dMax;  // distance worth 0 points
+  const PASS = CFG.passScore;
 
   // Hidden <svg> so getPointAtLength works on any path string.
-  const NS = 'http://www.w3.org/2000/svg';
+  const NS = CFG.svgNamespace;
   const svg = document.createElementNS(NS, 'svg');
   const probe = document.createElementNS(NS, 'path');
   svg.setAttribute('width', '0'); svg.setAttribute('height', '0');
@@ -58,7 +59,7 @@
   function smooth(raw) {               // called by the pad when the mouse is released
     let len = 0;
     for (let i = 1; i < raw.length; i++) len += Math.hypot(raw[i].x - raw[i - 1].x, raw[i].y - raw[i - 1].y);
-    return chaikin(resample(raw, Math.max(8, Math.min(120, Math.round(len)))), 2);
+    return chaikin(resample(raw, Math.max(CFG.smoothMinSamples, Math.min(CFG.smoothMaxSamples, Math.round(len)))), CFG.chaikinIterations);
   }
 
   const meanDist = (a, b) => a.reduce((s, p, i) => s + Math.hypot(p.x - b[i].x, p.y - b[i].y), 0) / a.length / BOX;
@@ -84,7 +85,7 @@
   }
 
   function overlap(user, ref) {        // thin vs thick masks replace the dilation code
-    const R = 128, rt = mask(ref, 3, R), ut = mask(user, 3, R), rk = mask(ref, 9, R), uk = mask(user, 9, R);
+    const R = CFG.maskResolution, rt = mask(ref, CFG.thinWidth, R), ut = mask(user, CFG.thinWidth, R), rk = mask(ref, CFG.thickWidth, R), uk = mask(user, CFG.thickWidth, R);
     let refN = 0, refHit = 0, usrN = 0, usrHit = 0;
     for (let i = 3; i < rt.length; i += 4) {
       if (rt[i]) { refN++; if (uk[i]) refHit++; }
@@ -94,9 +95,9 @@
     return { f1: cov + pre ? 2 * cov * pre / (cov + pre) : 0 };
   }
 
-  function total(scores, ov) {         // 70% stroke accuracy + 30% overall shape
+  function total(scores, ov) {         // weighted stroke accuracy + overall shape
     const avg = scores.reduce((a, b) => a + b, 0) / scores.length;
-    return Math.round(0.7 * avg + 30 * ov.f1);
+    return Math.round(CFG.strokeWeight * avg + CFG.shapeWeight * ov.f1);
   }
 
   window.KanaScore = { BOX, PASS, samplePath, smooth, checkStroke, overlap, total };

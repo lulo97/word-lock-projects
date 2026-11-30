@@ -12,14 +12,12 @@
   var cancelEl = document.getElementById('cancel');
   var saveEl = document.getElementById('save');
 
-  var hints = {
-    english: 'Comma-separated words only, e.g. abc, xyz, 123',
-    japanese: 'Comma-separated kanji, hiragana or katakana only, e.g. こんにちは, コンニチハ, 今日は',
-    kana: 'Comma-separated single hiragana characters only, e.g. あ, い, う'
-  };
+  var CFG = window.appConfig.ignoreWords;
+  var hints = CFG.hints;
 
-  var activeLanguage = 'english';
-  var drafts = { english: '', japanese: '', kana: '' };
+  var activeLanguage = CFG.defaultLanguage;
+  var drafts = {};
+  CFG.languages.forEach(function (lang) { drafts[lang] = ''; });
 
   function hideError() {
     errorEl.hidden = true;

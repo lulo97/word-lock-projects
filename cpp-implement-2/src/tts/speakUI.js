@@ -2,12 +2,13 @@
 (function () {
   'use strict';
 
+  var CFG = window.appConfig.tts;
   var audio = new Audio();
   var activeButtons = new Set();
   var animations = new Set();
-  var animationSteps = ['Speak.', 'Speak..', 'Speak...'];
-  var statusId = 'tts-status';
-  var defaultError = 'Speech could not be played.';
+  var animationSteps = CFG.animationSteps;
+  var statusId = CFG.statusId;
+  var defaultError = CFG.defaultError;
   var speechQueue = Promise.resolve();
   var disposed = false;
 
@@ -38,7 +39,7 @@
   function restoreButton(button) {
     if (!button) return;
     activeButtons.delete(button);
-    button.textContent = 'Speak';
+    button.textContent = CFG.speakLabel;
     button.disabled = false;
   }
 
@@ -49,7 +50,7 @@
     var timer = setInterval(function () {
       step = (step + 1) % animationSteps.length;
       button.textContent = animationSteps[step];
-    }, 300);
+    }, CFG.animationMs);
     animations.add(timer);
     return function () {
       clearInterval(timer);
@@ -69,7 +70,7 @@
 
       clearTtsMessage();
       audio.pause();
-      audio.src = 'data:audio/wav;base64,' + base64;
+      audio.src = CFG.audioPrefix + base64;
       return audio.play();
     }).catch(function (error) {
       if (disposed) return;
@@ -97,8 +98,8 @@
   function createSpeakButton(text, lang) {
     var button = document.createElement('button');
     button.type = 'button';
-    button.className = 'ui-btn ui-btn--sm';
-    button.textContent = 'Speak';
+    button.className = CFG.buttonClass;
+    button.textContent = CFG.speakLabel;
     button.addEventListener('click', function () {
       speak(text, lang, button, { userInitiated: true });
     });

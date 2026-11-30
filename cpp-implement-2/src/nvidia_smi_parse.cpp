@@ -8,8 +8,8 @@ namespace wordlock {
 namespace {
 
 bool IsAppLine(const std::string& line) {
-    return line.find("webview2") != std::string::npos ||
-           line.find("wordlock") != std::string::npos;
+    return line.find(kNvidiaSmiWebViewToken) != std::string::npos ||
+           line.find(kNvidiaSmiAppToken) != std::string::npos;
 }
 
 double SumCsvMb(const std::string& output) {
@@ -31,7 +31,7 @@ double SumProcessTableMb(const std::string& output) {
     double total = 0;
     while (std::getline(stream, line)) {
         if (!IsAppLine(line)) continue;
-        const auto mib = line.rfind("MiB");
+        const auto mib = line.rfind(kNvidiaSmiMiBToken);
         if (mib == std::string::npos) continue;
         size_t start = mib;
         while (start > 0 && std::isdigit(static_cast<unsigned char>(line[start - 1]))) {
@@ -49,20 +49,18 @@ double SumProcessTableMb(const std::string& output) {
 // available. WDDM drivers report per-process memory as N/A, so fall back to
 // the GPU-wide used figure. That fallback includes other apps' usage.
 double QueryNvidiaSmiGpuUsedMb() {
-    const std::string out = RunHiddenSmiCommand(
-        L"nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits");
+    const std::string out = RunHiddenSmiCommand(kNvidiaSmiGpuUsedCommand);
     if (out.empty()) return 0;
     try { return std::stod(out.substr(0, out.find('\n'))); }
     catch (...) { return 0; }
 }
 
 double QueryNvidiaSmiUsedMb() {
-    const std::string compute = RunHiddenSmiCommand(
-        L"nvidia-smi --query-compute-apps=process_name,used_gpu_memory "
-        L"--format=csv,noheader,nounits");
+    const std::string compute = RunHiddenSmiCommand(kNvidiaSmiUsedCommand);
     const double used = SumCsvMb(compute);
     if (used > 0) return used;
-    const double table = SumProcessTableMb(RunHiddenSmiCommand(L"nvidia-smi"));
+    const double table =
+        SumProcessTableMb(RunHiddenSmiCommand(kNvidiaSmiProcessTableCommand));
     if (table > 0) return table;
     return QueryNvidiaSmiGpuUsedMb();
 }

@@ -38,7 +38,7 @@
     setTimeout(function () {
       window.speakUI.speak(row.word, 'en', document.getElementById('speak-word'),
         { userInitiated: false });
-    }, 200);
+    }, window.appConfig.app.infoAutoSpeakMs);
   }
 
   window.speakUI.bindSpeakButton('speak-word', function () {

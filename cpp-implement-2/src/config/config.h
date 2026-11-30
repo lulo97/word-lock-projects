@@ -84,6 +84,11 @@ extern const int kTaskIndexWrap;
 extern const int kGpuRefreshIntervalMs;
 extern const int kExitFallbackMs;
 extern const int kLoadingSafetyMs;
+extern const int kRelaunchWaitMs;
+extern const int kRelaunchChildrenSettleMs;
+extern const int kWorkoutTargetReps;
+extern const int kTaskLogDays;
+extern const int kDefaultSelectionRangeDays;
 extern const double kCaloriePerRep;
 extern const double kBytesPerMb;
 extern const double kPi;
@@ -106,6 +111,14 @@ extern const wchar_t kStartupApprovedRunKey[];
 extern const wchar_t kLegacyRunValue[];
 extern const wchar_t kRunKey[];
 extern const wchar_t kRunValue[];
+extern const wchar_t kRelaunchArg[];
+extern const wchar_t kProcessorRegistryKey[];
+extern const wchar_t kProcessorNameValue[];
+constexpr std::size_t kProcessorNameBufferChars = 256;
+extern const wchar_t* const kEnvFalseValues[];
+extern const std::size_t kEnvFalseValueCount;
+extern const wchar_t* const kEnvTrueValues[];
+extern const std::size_t kEnvTrueValueCount;
 
 // WAV/PCM format constants.
 extern const int kPcmFormatTag;
@@ -212,6 +225,22 @@ extern const int kMockTtsSampleRate;
 extern const int kMockTtsSampleCount;
 extern const double kMockTtsToneHz;
 extern const double kMockTtsAmplitude;
+
+// GPU/tooling integration strings.
+extern const wchar_t kNvidiaSmiQueryCommand[];
+extern const wchar_t kNvidiaSmiUsedCommand[];
+extern const wchar_t kNvidiaSmiGpuUsedCommand[];
+extern const wchar_t kNvidiaSmiProcessTableCommand[];
+extern const wchar_t kGpuNameQueryCommand[];
+extern const wchar_t kVramCounterPath[];
+extern const wchar_t kVramPidPattern[];
+extern const char kNvidiaSmiWebViewToken[];
+extern const char kNvidiaSmiAppToken[];
+extern const char kNvidiaSmiMiBToken[];
+
+// JavaScript-facing configuration, injected by BuildBootScript(). All values
+// consumed by WebView scripts are defined in src/config/webview_config*.cpp.
+std::wstring BuildWebViewConfigJson();
 
 // User-facing defaults.
 extern const wchar_t kDefaultThemeId[];

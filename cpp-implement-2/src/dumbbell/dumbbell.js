@@ -3,14 +3,16 @@
 (function () {
   'use strict';
 
+  var CFG = window.appConfig;
+  var WORKOUT = CFG.workout;
   var RepCounter = window.DumbbellPose.RepCounter;
   var drawArms = window.DumbbellPose.drawArms;
   var createPoseTracker = window.DumbbellPose.createPoseTracker;
 
-  var TARGET_REPS = 10;
-  var SIDES = ['left', 'right'];
-  var SEG_ON = 'ui-seg is-on';
-  var SEG_OFF = 'ui-seg';
+  var TARGET_REPS = WORKOUT.targetReps;
+  var SIDES = WORKOUT.sides;
+  var SEG_ON = WORKOUT.segOn;
+  var SEG_OFF = WORKOUT.segOff;
 
   function $(id) { return document.getElementById(id); }
 
@@ -29,18 +31,18 @@
   var finished = false;
   var testPaused = false;
   var mockMode = window.__WORDLOCK_DUMBBELL_MOCK__ === true ||
-      window.location.search.indexOf('mock=1') !== -1;
+      window.location.search.indexOf(CFG.app.mockQuery) !== -1;
   var gpuInfo = null;
 
   function installMockVideo() {
     Object.defineProperty(videoEl, 'videoWidth', {
-      configurable: true, get: function () { return 640; }
+      configurable: true, get: function () { return WORKOUT.mockVideoSize; }
     });
     Object.defineProperty(videoEl, 'videoHeight', {
-      configurable: true, get: function () { return 640; }
+      configurable: true, get: function () { return WORKOUT.mockVideoSize; }
     });
     Object.defineProperty(videoEl, 'readyState', {
-      configurable: true, get: function () { return 4; }
+      configurable: true, get: function () { return WORKOUT.mockReadyState; }
     });
     Object.defineProperty(videoEl, 'currentTime', {
       configurable: true, get: function () { return performance.now() / 1000; }
@@ -137,7 +139,7 @@
     stop();
     renderReps();
     doneEl.classList.remove('hidden');
-    setTimeout(function () { window.app.exitTask(); }, 300);
+    setTimeout(function () { window.app.exitTask(); }, CFG.app.completionExitMs);
   }
 
   function stop() {

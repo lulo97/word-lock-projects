@@ -16,6 +16,11 @@ const wchar_t kPortableExecutableEnv[] = L"PORTABLE_EXECUTABLE_FILE";
 const wchar_t kUserProfileEnv[] = L"USERPROFILE";
 const wchar_t kDataDirectoryName[] = L"pomodoro_lock_cpp\\";
 
+// Hardware probe locations.
+const wchar_t kProcessorRegistryKey[] =
+    L"HARDWARE\\DESCRIPTION\\System\\CentralProcessor\\0";
+const wchar_t kProcessorNameValue[] = L"ProcessorNameString";
+
 // Hardware probes can be forced in tests so UI options stay deterministic.
 const wchar_t kTestIgpuAvailableEnv[] = L"WORDLOCK_TEST_IGPU_AVAILABLE";
 const wchar_t kTestGpuAvailableEnv[] = L"WORDLOCK_TEST_GPU_AVAILABLE";

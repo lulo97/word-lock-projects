@@ -4,18 +4,18 @@
 (function () {
   'use strict';
 
-  var MODEL_PATH = 'yolo11s-pose.onnx';
-  // Keep these absolute: ORT 1.20.1 dynamically imports the WASM glue module,
-  // and a bare specifier like "onnxruntime/ort-wasm-simd-threaded.mjs" cannot
-  // be resolved by the browser without an import map.
-  var ORT_SCRIPT = new URL('onnxruntime/ort.webgpu.min.js', document.baseURI).href;
-  var ORT_WASM_DIR = new URL('onnxruntime/', document.baseURI).href;
-  var IMG_SIZE = 480;        // must match the export imgsz
-  var CONF_PERSON = 0.3;
-  var CONF_KP = 0.4;
-  var MIN_CUTOFF = 1.0;      // lower = smoother drawing
-  var BETA = 0.02;           // higher = less lag when moving fast
-  var ARMS = { left: [5, 7, 9], right: [6, 8, 10] };
+  var CFG = window.appConfig.yolo;
+  var MODEL_PATH = CFG.modelPath;
+  // Keep these absolute: ORT dynamically imports the WASM glue module, and a
+  // bare specifier cannot be resolved by the browser without an import map.
+  var ORT_SCRIPT = new URL(CFG.ortScript, document.baseURI).href;
+  var ORT_WASM_DIR = new URL(CFG.ortWasmDir, document.baseURI).href;
+  var IMG_SIZE = CFG.imgSize;        // must match the export imgsz
+  var CONF_PERSON = CFG.confPerson;
+  var CONF_KP = CFG.confKp;
+  var MIN_CUTOFF = CFG.minCutoff;      // lower = smoother drawing
+  var BETA = CFG.beta;           // higher = less lag when moving fast
+  var ARMS = CFG.arms;
 
   function OneEuro() { this.x = null; this.dx = null; this.t = null; }
   function alpha(cutoff, dt) { return 1 / (1 + (1 / (2 * Math.PI * cutoff)) / dt); }
@@ -24,9 +24,9 @@
       this.x = [p[0], p[1]]; this.dx = [0, 0]; this.t = t;
       return this.x.slice();
     }
-    var dt = Math.max(t - this.t, 1e-3);
+    var dt = Math.max(t - this.t, CFG.minDeltaSeconds);
     this.t = t;
-    var ad = alpha(1.0, dt);
+    var ad = alpha(CFG.derivativeCutoff, dt);
     this.dx = [
       ad * ((p[0] - this.x[0]) / dt) + (1 - ad) * this.dx[0],
       ad * ((p[1] - this.x[1]) / dt) + (1 - ad) * this.dx[1]
@@ -51,11 +51,11 @@
   async function getPreferredDevice() {
     try {
       var settings = await window.app.call('settings:get');
-      if (settings && (settings.yoloDevice === 'cpu' || settings.yoloDevice === 'igpu')) {
+      if (settings && (settings.yoloDevice === CFG.devices.cpu || settings.yoloDevice === CFG.devices.igpu)) {
         return settings.yoloDevice;
       }
     } catch (e) { /* keep the GPU default */ }
-    return 'gpu';
+    return CFG.devices.gpu;
   }
 
   async function getGpuName() {
@@ -71,7 +71,7 @@
     if (!adapter && navigator.gpu) {
       try {
         adapter = await navigator.gpu.requestAdapter({
-          powerPreference: preferredDevice === 'igpu' ? 'low-power' : 'high-performance'
+          powerPreference: preferredDevice === CFG.devices.igpu ? CFG.lowPower : CFG.highPerformance
         });
       } catch (e) { return ''; }
     }
@@ -93,47 +93,48 @@
 
     if (!window.ort) await loadScript(ORT_SCRIPT);
     ort.env.wasm.wasmPaths = ORT_WASM_DIR;
-    ort.env.wasm.numThreads = Math.min(4, navigator.hardwareConcurrency || 1);
+    ort.env.wasm.numThreads = Math.min(CFG.maxThreads, navigator.hardwareConcurrency || 1);
 
     var preferredDevice = await getPreferredDevice();
     var gpuName = await getGpuName();
     if (ort.env.webgpu) {
       ort.env.webgpu.powerPreference =
-          preferredDevice === 'igpu' ? 'low-power' : 'high-performance';
+          preferredDevice === CFG.devices.igpu ? CFG.lowPower : CFG.highPerformance;
     }
     var session;
     var device;
-    if (preferredDevice === 'cpu') {
+    if (preferredDevice === CFG.devices.cpu) {
       session = await ort.InferenceSession.create(MODEL_PATH, {
-        executionProviders: ['wasm'],
-        graphOptimizationLevel: 'all'
+        executionProviders: [CFG.wasmProvider],
+        graphOptimizationLevel: CFG.graphOptimizationLevel
       });
-      device = 'CPU (WASM)';
+      device = CFG.labels.cpu;
       console.log('YOLO running on CPU (wasm, selected in settings)');
     } else {
       try {
         session = await ort.InferenceSession.create(MODEL_PATH, {
-          executionProviders: ['webgpu'],
-          graphOptimizationLevel: 'all'
+          executionProviders: [CFG.webGpuProvider],
+          graphOptimizationLevel: CFG.graphOptimizationLevel
         });
         var adapterLabel = await describeAdapter(preferredDevice);
-        if (preferredDevice === 'igpu') {
-          device = adapterLabel ? 'iGPU (' + adapterLabel + ')' : 'iGPU (WebGPU)';
+        if (preferredDevice === CFG.devices.igpu) {
+          device = adapterLabel ? 'iGPU (' + adapterLabel + ')' : CFG.labels.igpu;
         } else {
-          if (/intel|amd|radeon|vega|iris|uhd/i.test(adapterLabel)) {
+          var integratedPattern = new RegExp(CFG.integratedAdapterPattern, 'i');
+          if (integratedPattern.test(adapterLabel)) {
             console.warn('WebGPU selected an integrated adapter:', adapterLabel);
           }
           device = adapterLabel ? 'GPU (' + adapterLabel + ')'
-                                : (gpuName ? 'GPU (' + gpuName + ')' : 'GPU');
+                                : (gpuName ? 'GPU (' + gpuName + ')' : CFG.labels.gpu);
         }
         console.log('YOLO running on ' + device);
       } catch (gpuError) {
         console.warn('WebGPU failed, using CPU:', gpuError);
         session = await ort.InferenceSession.create(MODEL_PATH, {
-          executionProviders: ['wasm'],
-          graphOptimizationLevel: 'all'
+          executionProviders: [CFG.wasmProvider],
+          graphOptimizationLevel: CFG.graphOptimizationLevel
         });
-        device = 'CPU (wasm fallback)';
+        device = CFG.labels.wasmFallback;
         console.log('YOLO running on ' + device);
       }
     }
@@ -150,7 +151,7 @@
     var filters = [];
     function freshFilters() {
       filters.length = 0;
-      for (var i = 0; i < 17; i++) filters.push(new OneEuro());
+      for (var i = 0; i < CFG.keypointCount; i++) filters.push(new OneEuro());
     }
     freshFilters();
     var closed = false;
@@ -185,14 +186,14 @@
       var dw = Math.round(vw * scale), dh = Math.round(vh * scale);
       var padX = Math.floor((IMG_SIZE - dw) / 2);
       var padY = Math.floor((IMG_SIZE - dh) / 2);
-      ctx.fillStyle = 'rgb(114,114,114)';
+      ctx.fillStyle = CFG.letterboxColor;
       ctx.fillRect(0, 0, IMG_SIZE, IMG_SIZE);
       ctx.drawImage(videoEl, padX, padY, dw, dh);
       var rgba = ctx.getImageData(0, 0, IMG_SIZE, IMG_SIZE).data;
       for (var i = 0; i < area; i++) {
-        input[i] = rgba[i * 4] / 255;
-        input[area + i] = rgba[i * 4 + 1] / 255;
-        input[2 * area + i] = rgba[i * 4 + 2] / 255;
+        input[i] = rgba[i * 4] / CFG.pixelScale;
+        input[area + i] = rgba[i * 4 + 1] / CFG.pixelScale;
+        input[2 * area + i] = rgba[i * 4 + 2] / CFG.pixelScale;
       }
 
       var results = await runInference({
@@ -218,7 +219,7 @@
 
       var t = nowMs / 1000;
       var raw = [];
-      for (var k = 0; k < 17; k++) {
+      for (var k = 0; k < CFG.keypointCount; k++) {
         raw.push({
           x: (data[(5 + 3 * k) * N + best] - padX) / scale,   // video pixels
           y: (data[(6 + 3 * k) * N + best] - padY) / scale,

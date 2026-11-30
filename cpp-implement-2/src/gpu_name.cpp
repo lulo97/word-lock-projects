@@ -34,8 +34,7 @@ std::wstring GetGpuName() {
         Cache() = LowerWide(GetEnvironmentValue(kTestGpuNameEnv));
         return Cache();
     }
-    const std::string output =
-        RunHiddenSmiCommand(L"nvidia-smi --query-gpu=name --format=csv,noheader");
+    const std::string output = RunHiddenSmiCommand(kGpuNameQueryCommand);
     if (output.empty()) return L"";
     Cache() = ExtractGpuNumber(output.substr(0, output.find('\n')));
     return Cache();

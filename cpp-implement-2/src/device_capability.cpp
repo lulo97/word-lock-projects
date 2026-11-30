@@ -6,13 +6,17 @@ namespace {
 bool TestAvailabilityOverride(const wchar_t* name, bool& value) {
     if (!IsTestModeEnabled()) return false;
     const std::wstring text = LowerWide(GetEnvironmentValue(name));
-    if (text == L"0" || text == L"false" || text == L"no") {
-        value = false;
-        return true;
+    for (std::size_t i = 0; i < kEnvFalseValueCount; ++i) {
+        if (text == kEnvFalseValues[i]) {
+            value = false;
+            return true;
+        }
     }
-    if (text == L"1" || text == L"true" || text == L"yes") {
-        value = true;
-        return true;
+    for (std::size_t i = 0; i < kEnvTrueValueCount; ++i) {
+        if (text == kEnvTrueValues[i]) {
+            value = true;
+            return true;
+        }
     }
     return false;
 }
@@ -20,15 +24,13 @@ bool TestAvailabilityOverride(const wchar_t* name, bool& value) {
 std::wstring ProcessorName() {
     HKEY key = nullptr;
     const LSTATUS opened = RegOpenKeyExW(
-        HKEY_LOCAL_MACHINE,
-        L"HARDWARE\\DESCRIPTION\\System\\CentralProcessor\\0",
-        0, KEY_READ, &key);
+        HKEY_LOCAL_MACHINE, kProcessorRegistryKey, 0, KEY_READ, &key);
     if (opened != ERROR_SUCCESS) return L"";
 
-    wchar_t name[256]{};
+    wchar_t name[kProcessorNameBufferChars]{};
     DWORD size = sizeof(name);
     const LSTATUS queried = RegQueryValueExW(
-        key, L"ProcessorNameString", nullptr, nullptr,
+        key, kProcessorNameValue, nullptr, nullptr,
         reinterpret_cast<BYTE*>(name), &size);
     RegCloseKey(key);
     if (queried != ERROR_SUCCESS) return L"";

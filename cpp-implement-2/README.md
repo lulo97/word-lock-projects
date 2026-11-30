@@ -143,6 +143,17 @@ Stroke data for the alphabet task is generated once with
 Stroke shapes are derived from [KanjiVG](https://kanjivg.tagaini.net/) by Ulrich Apel,
 licensed under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
 
+## Configuration policy
+
+`src/config/` is the single source of truth for hardcoded/configurable values. Do not add magic numbers,
+feature flags, paths, timeouts, labels, or other tunables inline in C++ or JS code. Add them to
+`src/config/` (for example `config.h`, `numeric.cpp`, `flags.cpp`, `registry.cpp`, `webview_config.cpp`)
+and reference them from there.
+
+WebView JS receives config through `window.appConfig`, which is injected by `BuildBootScript()` from
+`src/config/webview_config.cpp`. JS code should read values from `window.appConfig` instead of declaring
+local config constants.
+
 ## Run
 
 ```powershell

@@ -2,8 +2,9 @@
 (function () {
   'use strict';
 
-  var LINE_COLOR_FALLBACK = '#22c55e';
-  var DOT_COLOR = '#ffffff';
+  var CFG = window.appConfig.workout.overlay;
+  var LINE_COLOR_FALLBACK = CFG.lineColorFallback;
+  var DOT_COLOR = CFG.dotColor;
 
   function lineColor() {
     var value = getComputedStyle(document.documentElement)
@@ -39,7 +40,7 @@
       var points = arm.points.map(map);
       if (points.length < 3) return;
 
-      ctx.lineWidth = 6;
+      ctx.lineWidth = CFG.lineWidth;
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
       ctx.strokeStyle = lineColor();
@@ -51,10 +52,10 @@
 
       points.forEach(function (p) {
         ctx.beginPath();
-        ctx.arc(p.x, p.y, 8, 0, Math.PI * 2);
+        ctx.arc(p.x, p.y, CFG.dotRadius, 0, Math.PI * 2);
         ctx.fillStyle = DOT_COLOR;
         ctx.fill();
-        ctx.lineWidth = 3;
+        ctx.lineWidth = CFG.outlineWidth;
         ctx.strokeStyle = lineColor();
         ctx.stroke();
       });

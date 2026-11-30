@@ -3,14 +3,9 @@
 (function () {
   'use strict';
 
-  var checkboxIds = [
-    'englishWord', 'multipleChoice', 'japaneseWord', 'dumbbellWorkout',
-    'squatWorkout', 'japaneseAlphabet', 'chromeFreeze', 'autoStart', 'autoTheme'
-  ];
-  var taskCheckboxIds = [
-    'englishWord', 'multipleChoice', 'japaneseWord', 'dumbbellWorkout',
-    'squatWorkout', 'japaneseAlphabet'
-  ];
+  var CFG = window.appConfig.settings;
+  var checkboxIds = CFG.checkboxIds;
+  var taskCheckboxIds = CFG.taskCheckboxIds;
   var checkboxes = {};
   checkboxIds.forEach(function (id) { checkboxes[id] = document.getElementById(id); });
 
@@ -28,12 +23,12 @@
   var noIGpuEl = document.getElementById('yoloNoIGpuNote');
   var noGpuEl = document.getElementById('yoloNoGpuNote');
   var gpuHintEl = document.getElementById('yoloGpuHint');
-  var savedYoloDevice = 'gpu';
-  var deviceOrder = ['cpu', 'igpu', 'gpu'];
-  var deviceLabels = { cpu: 'CPU', igpu: 'iGPU', gpu: 'GPU' };
+  var savedYoloDevice = CFG.defaultDevice;
+  var deviceOrder = CFG.deviceOrder;
+  var deviceLabels = Object.assign({}, CFG.deviceLabels);
   var deviceAvailability = { cpu: true, igpu: true, gpu: true };
   var themeGridEl = document.getElementById('themeGrid');
-  var selectedTheme = 'paper';
+  var selectedTheme = CFG.defaultTheme;
 
   function updateRestartWarning() {
     if (yoloWarnEl) yoloWarnEl.hidden = (yoloDeviceEl.value === savedYoloDevice);
@@ -46,10 +41,9 @@
       igpu: availability.igpu !== false,
       gpu: availability.gpu !== false
     };
-    deviceLabels.gpu = gpuName ? 'GPU (' + gpuName + ')' : 'GPU';
+    deviceLabels.gpu = gpuName ? 'GPU (' + gpuName + ')' : CFG.deviceLabels.gpu;
     if (gpuHintEl) {
-      gpuHintEl.textContent = 'CPU (WASM), iGPU (integrated), or GPU (NVIDIA' +
-          (gpuName ? ' ' + gpuName : '') + ')';
+      gpuHintEl.textContent = CFG.deviceHintPrefix + (gpuName ? ' ' + gpuName : '') + CFG.deviceHintSuffix;
     }
     yoloDeviceEl.replaceChildren();
     deviceOrder.forEach(function (value) {
@@ -59,7 +53,7 @@
       option.textContent = deviceLabels[value];
       yoloDeviceEl.appendChild(option);
     });
-    var fallback = deviceAvailability.gpu ? 'gpu'
+    var fallback = deviceAvailability.gpu ? CFG.defaultDevice
         : (deviceAvailability.igpu ? 'igpu' : 'cpu');
     var selected = deviceAvailability[requested] ? requested : fallback;
     yoloDeviceEl.value = selected;
@@ -133,7 +127,7 @@
     renderDeviceOptions(
         { igpu: settings.igpuAvailable, gpu: settings.gpuAvailable },
         settings.yoloDevice, settings.gpuName);
-    selectedTheme = settings.theme || 'paper';
+    selectedTheme = settings.theme || CFG.defaultTheme;
     renderVolume();
     renderThemeCards(themes);
     document.body.dataset.settingsLoaded = 'true';

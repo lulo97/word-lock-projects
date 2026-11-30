@@ -2,9 +2,10 @@
 (function () {
   'use strict';
 
-  var BASE = 'http://127.0.0.1:8080';
-  var MAX_TURNS = 10;
-  var MIN_CHAT_WIDTH = 280, MAX_CHAT_RATIO = 0.7, DEFAULT_CHAT_WIDTH = 360;
+  var CFG = window.appConfig.chat;
+  var BASE = CFG.base;
+  var MAX_TURNS = CFG.maxTurns;
+  var MIN_CHAT_WIDTH = CFG.minWidth, MAX_CHAT_RATIO = CFG.maxWidthRatio, DEFAULT_CHAT_WIDTH = CFG.defaultWidth;
   var el = {}, history = [], controller = null, ready = false, getContext = null;
   var storageKey = null, reply = '', replySaved = false, thinkTimer = null;
   var modelName = null, refreshing = false, loadingModel = false;
@@ -66,7 +67,7 @@
           })
           .finally(function () {
             btn.textContent = 'Copied';
-            setTimeout(function () { btn.textContent = 'Copy'; }, 1200);
+            setTimeout(function () { btn.textContent = 'Copy'; }, CFG.copyResetMs);
           });
       };
       pre.appendChild(btn);
@@ -118,11 +119,11 @@
   }
 
   async function checkHealth() {
-    var req = withTimeout(1500);
+    var req = withTimeout(CFG.timeoutMs);
     try {
-      var res = await fetch(BASE + '/health', { signal: req.signal });
+      var res = await fetch(BASE + CFG.healthPath, { signal: req.signal });
       var json = await res.json();
-      return res.ok && json.status === 'ok';
+      return res.ok && json.status === CFG.statusOk;
     } catch (e) {
       return false;
     } finally {
@@ -131,9 +132,9 @@
   }
 
   async function fetchModelName() {
-    var req = withTimeout(1500);
+    var req = withTimeout(CFG.timeoutMs);
     try {
-      var res = await fetch(BASE + '/v1/models', { signal: req.signal });
+      var res = await fetch(BASE + CFG.modelsPath, { signal: req.signal });
       if (!res.ok) return null;
       var json = await res.json();
       var list = json && (Array.isArray(json.data) ? json.data :
@@ -161,7 +162,7 @@
     el.reload.disabled = true;
     el.modelName.textContent = 'Loading model…';
     try {
-      if (slow) await delay(500);
+      if (slow) await delay(CFG.slowDelayMs);
       var name = await fetchModelName();
       if (name) {
         modelName = name;
@@ -184,7 +185,7 @@
     el.retry.disabled = true;
     el.retry.textContent = 'Retrying…';
     try {
-      if (slow) await delay(500);
+      if (slow) await delay(CFG.slowDelayMs);
       ready = await checkHealth();
       el.statusText.textContent = ready ? '' : 'Chat not available';
       el.retry.hidden = ready;
@@ -216,7 +217,7 @@
     thinkTimer = setInterval(function () {
       dots = dots % 3 + 1;
       bubble.textContent = 'Think' + new Array(dots + 1).join('.');
-    }, 400);
+    }, CFG.thinkingMs);
   }
 
   function stopThinking() {
@@ -252,7 +253,7 @@
           .concat(history.slice(-MAX_TURNS * 2))
       };
       if (modelName) payload.model = modelName;
-      var res = await fetch(BASE + '/v1/chat/completions', {
+      var res = await fetch(BASE + CFG.completionsPath, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         signal: controller.signal,

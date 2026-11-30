@@ -16,8 +16,8 @@ enum class SelectionCategory {
 };
 
 // How many days LeastAttemptsInRange looks back when a category is configured
-// to use it. The algorithm itself never sees this value; the query layer does.
-extern const int kDefaultSelectionRangeDays;
+// to use it. The value is declared in src/config/config.h. The algorithm itself
+// never sees it; the query layer does.
 
 SelectionMethod GetSelectionMethod(SelectionCategory category);
 int GetSelectionRangeDays(SelectionCategory category);

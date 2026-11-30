@@ -14,6 +14,11 @@ const int kTaskIndexWrap = 1000000;
 const int kGpuRefreshIntervalMs = 2000;
 const int kExitFallbackMs = 250;
 const int kLoadingSafetyMs = 1500;
+const int kRelaunchWaitMs = 15000;
+const int kRelaunchChildrenSettleMs = 500;
+const int kWorkoutTargetReps = 10;
+const int kTaskLogDays = 7;
+const int kDefaultSelectionRangeDays = 7;
 
 // Cosmetic workout feedback; not tracked or persisted anywhere.
 const double kCaloriePerRep = 0.2;

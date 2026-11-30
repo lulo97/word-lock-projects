@@ -41,9 +41,7 @@
     Chat.init({
       key: 'mcq-chat:' + String(currentMcq.id),
       getContext: function () {
-        return 'You are a tutor helping a learner understand a multiple-choice question. ' +
-          'Be concise. Reply in the language the learner writes in. ' +
-          'Do not reveal the correct answer.\n' +
+        return window.appConfig.mcq.chatPrompt +
           'Question: ' + currentMcq.question + '\n' +
           'Options: ' + (currentMcq.answers || []).map(function (a, i) {
             return String.fromCharCode(65 + i) + '. ' + a;
@@ -88,7 +86,7 @@
       copyStatus.textContent = '';
       delete copyStatus.dataset.state;
       copyStatusTimer = null;
-    }, 1800);
+    }, window.appConfig.mcq.copyStatusMs);
   }
 
   copyButton.addEventListener('click', async function () {
@@ -114,7 +112,7 @@
     setTimeout(function () {
       window.location.href = 'mcqResult.html?id=' + encodeURIComponent(currentMcq.id) +
         '&selected=' + index;
-    }, 400);
+    }, window.appConfig.mcq.navigationMs);
   }
 
   loadMcq();

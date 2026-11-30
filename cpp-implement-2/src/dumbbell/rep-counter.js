@@ -1,15 +1,17 @@
-// Elbow-angle rep counting: 5-frame median, 3-frame stage debounce, and the
-// timing/lost-arm guards used by the original workout screen.
+// Elbow-angle rep counting with median filtering, stage debounce, and
+// timing/lost-arm guards. Every tunable comes from window.appConfig.
 (function () {
   'use strict';
 
-  var UP_ANGLE = 45;
-  var DOWN_ANGLE = 155;
-  var HISTORY = 5;
-  var CONFIRM_FRAMES = 3;
-  var MIN_UP_MS = 300;
-  var MIN_REP_MS = 800;
-  var LOST_FRAMES = 10;
+  var CFG = window.appConfig;
+  var DB = CFG.dumbbell;
+  var UP_ANGLE = DB.upAngle;
+  var DOWN_ANGLE = DB.downAngle;
+  var HISTORY = DB.history;
+  var CONFIRM_FRAMES = DB.confirmFrames;
+  var MIN_UP_MS = DB.minUpMs;
+  var MIN_REP_MS = DB.minRepMs;
+  var LOST_FRAMES = DB.lostFrames;
 
   // Shared helper from workout/workout-pose.js; kept here as a convenience
   // export for existing callers.
@@ -21,7 +23,7 @@
   }
 
   function RepCounter(target) {
-    this.target = target == null ? 10 : target;
+    this.target = target == null ? CFG.workout.targetReps : target;
     this.reps = 0;
     this.stage = null;
     this.angle = null;

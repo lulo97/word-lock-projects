@@ -4,8 +4,6 @@
 
 namespace wordlock {
 
-const int kDefaultSelectionRangeDays = 7;
-
 SelectionMethod GetSelectionMethod(SelectionCategory category) {
     // Test mode overrides every configured method, keeping the old predictable
     // rotation without scattering test checks through the queries.

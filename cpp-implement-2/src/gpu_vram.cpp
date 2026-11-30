@@ -50,7 +50,7 @@ bool EnsureVramCounter() {
     if (state.query != nullptr) return true;
     if (PdhOpenQueryW(nullptr, 0, &state.query) != ERROR_SUCCESS) return false;
     const PDH_STATUS added = PdhAddEnglishCounterW(
-        state.query, L"\\GPU Process Memory(*)\\Dedicated Usage", 0, &state.counter);
+        state.query, kVramCounterPath, 0, &state.counter);
     if (added != ERROR_SUCCESS) {
         PdhCloseQuery(state.query);
         state.query = nullptr;
@@ -84,7 +84,7 @@ double QueryProcessTreeVramMb() {
     for (DWORD i = 0; i < count; ++i) {
         DWORD pid = 0;
         // Instance names look like "pid_1234_luid_0x..._phys_0".
-        if (swscanf_s(items[i].szName, L"pid_%lu", &pid) == 1 && pids.count(pid)) {
+        if (swscanf_s(items[i].szName, kVramPidPattern, &pid) == 1 && pids.count(pid)) {
             total += static_cast<double>(items[i].FmtValue.largeValue);
         }
     }

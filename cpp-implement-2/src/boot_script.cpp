@@ -5,6 +5,7 @@ namespace wordlock {
 std::wstring BuildBootScript(const std::wstring& theme) {
     std::wstring script = LR"JS((function () {
   'use strict';
+  window.appConfig = __APP_CONFIG__;
   var pending = {}, listeners = {}, seq = 0, exiting = false;
   function send(message) { if (window.chrome && window.chrome.webview) window.chrome.webview.postMessage(message); }
   function emit(type, data) { (listeners[type] || []).forEach(function (callback) { try { callback(data); } catch (error) {} }); }
@@ -83,6 +84,7 @@ std::wstring BuildBootScript(const std::wstring& theme) {
             script.replace(position, placeholder.size(), value);
         }
     };
+    replace_placeholder(L"__APP_CONFIG__", BuildWebViewConfigJson());
     replace_placeholder(L"__THEME__", JsonEscape(theme));
     replace_placeholder(L"__DUMBBELL_MOCK__",
                         BoolLiteral(EnvFlagEnabled(kDumbbellMockEnv)));

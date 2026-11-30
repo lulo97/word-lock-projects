@@ -1,5 +1,7 @@
 #include "config.h"
 
+#include <iterator>
+
 namespace wordlock {
 
 // Chrome freeze feature switches.
@@ -35,6 +37,15 @@ const wchar_t kTestOpenSquatArg[] = L"--test-open-squat";
 const wchar_t kTestOpenEnglishArg[] = L"--test-open-english";
 const wchar_t kTestOpenJapaneseArg[] = L"--test-open-japanese";
 const wchar_t kTestOpenAlphabetArg[] = L"--test-open-alphabet";
+
+// Boolean environment text values.
+const wchar_t* const kEnvFalseValues[] = {L"0", L"false", L"no"};
+const std::size_t kEnvFalseValueCount = std::size(kEnvFalseValues);
+const wchar_t* const kEnvTrueValues[] = {L"1", L"true", L"yes"};
+const std::size_t kEnvTrueValueCount = std::size(kEnvTrueValues);
+
+// Command-line switches.
+const wchar_t kRelaunchArg[] = L"--relaunch-pid=";
 
 // Feature flag: finished-task WebView behavior.
 const bool kKillMainWebViewOnTaskFinish = true;

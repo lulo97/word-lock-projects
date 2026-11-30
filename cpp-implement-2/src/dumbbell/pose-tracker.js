@@ -4,15 +4,16 @@
 (function () {
   'use strict';
 
-  var MODEL_PATH = 'pose_landmarker_heavy.task';
-  var ARMS = {
-    left: { shoulder: 11, elbow: 13, wrist: 15 },
-    right: { shoulder: 12, elbow: 14, wrist: 16 }
-  };
-  var MIN_VISIBILITY = 0.6;
+  var CFG = window.appConfig;
+  var DB = CFG.dumbbell;
+  var MP = DB.mediapipe;
+  var MOCK = DB.mock;
+  var MODEL_PATH = MP.modelPath;
+  var ARMS = MP.arms;
+  var MIN_VISIBILITY = MP.minVisibility;
 
   var mockEnabled = window.__WORDLOCK_DUMBBELL_MOCK__ === true ||
-      window.location.search.indexOf('mock=1') !== -1;
+      window.location.search.indexOf(CFG.app.mockQuery) !== -1;
   window.__dumbbellMock = {
     enabled: mockEnabled,
     modelAssetPath: null,
@@ -23,11 +24,15 @@
 
   function setMockArm(points, ids, angleDeg, xOffset) {
     var radians = angleDeg * Math.PI / 180;
-    points[ids.shoulder] = { x: 0.5 + xOffset, y: 0.32, z: 0, visibility: 1 };
-    points[ids.elbow] = { x: 0.5 + xOffset, y: 0.52, z: 0, visibility: 1 };
+    points[ids.shoulder] = {
+      x: MOCK.center + xOffset, y: MOCK.shoulderY, z: 0, visibility: 1
+    };
+    points[ids.elbow] = {
+      x: MOCK.center + xOffset, y: MOCK.elbowY, z: 0, visibility: 1
+    };
     points[ids.wrist] = {
-      x: 0.5 + xOffset + 0.2 * Math.sin(radians),
-      y: 0.52 - 0.2 * Math.cos(radians),
+      x: MOCK.center + xOffset + MOCK.reach * Math.sin(radians),
+      y: MOCK.elbowY - MOCK.reach * Math.cos(radians),
       z: 0,
       visibility: 1
     };

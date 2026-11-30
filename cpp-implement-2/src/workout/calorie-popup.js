@@ -4,9 +4,10 @@
 (function () {
   'use strict';
 
+  var CAL = window.appConfig.calorie;
   var CONFIG = {
-    durationMs: 800,
-    kcalPerRep: 0.2       // fallback; config value is loaded from the host
+    durationMs: CAL.durationMs,
+    kcalPerRep: CAL.kcalPerRep       // fallback; config value is loaded from the host
   };
 
   // Exposed for runtime tests and for callers that want the cosmetic value.
@@ -25,7 +26,7 @@
         CONFIG.kcalPerRep = settings.caloriePerRep;
         window.WorkoutPose.caloriePerRep = CONFIG.kcalPerRep;
       }
-    }).catch(function () { /* keep the hardcoded fallback */ });
+    }).catch(function () { /* keep the configured fallback */ });
   }
 
   function cameraHost() {
@@ -34,8 +35,8 @@
   }
 
   function formatKcal(value) {
-    var rounded = Math.round(value * 10) / 10;
-    return rounded.toFixed(1);
+    var rounded = Math.round(value * CAL.roundFactor) / CAL.roundFactor;
+    return rounded.toFixed(CAL.decimalPlaces);
   }
 
   // Show a popup inside the camera region. Repeated calls create independent
@@ -57,10 +58,10 @@
     // Randomised, but kept inside the central part of the camera region so the
     // text is always near the middle and readable from a distance.
     var rect = host.getBoundingClientRect ? host.getBoundingClientRect() : null;
-    var width = rect && rect.width ? rect.width : (host.clientWidth || 640);
-    var height = rect && rect.height ? rect.height : (host.clientHeight || 480);
-    var x = width * (0.33 + Math.random() * 0.34);
-    var y = height * (0.33 + Math.random() * 0.34);
+    var width = rect && rect.width ? rect.width : (host.clientWidth || CAL.fallbackWidth);
+    var height = rect && rect.height ? rect.height : (host.clientHeight || CAL.fallbackHeight);
+    var x = width * (CAL.positionStart + Math.random() * CAL.positionRange);
+    var y = height * (CAL.positionStart + Math.random() * CAL.positionRange);
 
     element.style.left = x.toFixed(1) + 'px';
     element.style.top = y.toFixed(1) + 'px';
@@ -76,7 +77,7 @@
       if (element.parentNode) element.parentNode.removeChild(element);
     };
     element.addEventListener('animationend', remove, { once: true });
-    setTimeout(remove, duration + 60);
+    setTimeout(remove, duration + CAL.cleanupGraceMs);
     return element;
   }
 

@@ -1,7 +1,7 @@
 // Squat workout: YOLO11-Pose upper-body tracking, camera/model lifecycle,
 // progress UI, and task completion. Counting lives in squat-counter.js.
-// The active counting method is selected by COUNT_METHOD in squat-counter.js;
-// this file reads counter.method so drawing and readouts switch together.
+// All tunables come from window.appConfig; this file reads counter.method so
+// drawing and readouts switch with the configured counting method.
 (function () {
   'use strict';
 
@@ -9,11 +9,17 @@
   // CONFIGURATION
   // =========================
 
-  var TARGET_REPS = 10;
-  var CALIBRATION_FRAMES = 30;
+  var CFG = window.appConfig;
+  var SQUAT = CFG.squat;
+  var WORKOUT = CFG.workout;
+  var YOLO = CFG.yolo;
+  var MOCK = SQUAT.mock;
+  var OVERLAY = SQUAT.overlay;
+  var TARGET_REPS = WORKOUT.targetReps;
+  var CALIBRATION_FRAMES = SQUAT.calibrationFrames;
   // Hold counting this long after the model is ready, so moving into position
   // cannot be counted as reps. Set to 0 to disable the ready countdown.
-  var COUNTDOWN_MS = 3000;
+  var COUNTDOWN_MS = SQUAT.countdownMs;
 
   function $(id) { return document.getElementById(id); }
 
@@ -60,7 +66,7 @@
   // getUserMedia call is made; a virtual clock compresses ten reps into a few
   // seconds for tests.
   var mockMode = window.__WORDLOCK_SQUAT_MOCK__ === true ||
-      window.location.search.indexOf('mock=1') !== -1;
+      window.location.search.indexOf(CFG.app.mockQuery) !== -1;
   var mockTimeMs = 0;
   var mockFrame = 0;
 
@@ -70,23 +76,23 @@
     detectCount: 0
   };
 
-  // Virtual clock advances 50 ms per detection so the counter's hold and
-  // spacing guards are satisfied in a fraction of real time.
+  // Virtual clock advances by the configured step per detection so the
+  // counter's hold and spacing guards are satisfied faster in tests.
   function clockNow() {
     if (!mockMode) return performance.now();
-    mockTimeMs += 50;
+    mockTimeMs += WORKOUT.mockClockStepMs;
     return mockTimeMs;
   }
 
   function installMockVideo() {
     Object.defineProperty(videoEl, 'videoWidth', {
-      configurable: true, get: function () { return 640; }
+      configurable: true, get: function () { return WORKOUT.mockVideoSize; }
     });
     Object.defineProperty(videoEl, 'videoHeight', {
-      configurable: true, get: function () { return 640; }
+      configurable: true, get: function () { return WORKOUT.mockVideoSize; }
     });
     Object.defineProperty(videoEl, 'readyState', {
-      configurable: true, get: function () { return 4; }
+      configurable: true, get: function () { return WORKOUT.mockReadyState; }
     });
     Object.defineProperty(videoEl, 'currentTime', {
       configurable: true, get: function () { return mockTimeMs / 1000; }
@@ -99,13 +105,21 @@
   function createMockPose() {
     function keypoints(offset) {
       var points = [];
-      for (var i = 0; i < 17; i++) {
-        points.push({ x: 0.5, y: 0.5, c: 0.9 });
+      for (var i = 0; i < MOCK.keypointCount; i++) {
+        points.push({ x: MOCK.center, y: MOCK.center, c: MOCK.confidence });
       }
-      points[5] = { x: 0.45, y: 0.30 + offset, c: 0.9 };
-      points[6] = { x: 0.55, y: 0.30 + offset, c: 0.9 };
-      points[11] = { x: 0.46, y: 0.50 + offset, c: 0.9 };
-      points[12] = { x: 0.54, y: 0.50 + offset, c: 0.9 };
+      points[YOLO.shoulders[0]] = {
+        x: MOCK.shoulderX[0], y: MOCK.shoulderY + offset, c: MOCK.confidence
+      };
+      points[YOLO.shoulders[1]] = {
+        x: MOCK.shoulderX[1], y: MOCK.shoulderY + offset, c: MOCK.confidence
+      };
+      points[YOLO.hips[0]] = {
+        x: MOCK.hipX[0], y: MOCK.hipY + offset, c: MOCK.confidence
+      };
+      points[YOLO.hips[1]] = {
+        x: MOCK.hipX[1], y: MOCK.hipY + offset, c: MOCK.confidence
+      };
       return points;
     }
 
@@ -114,11 +128,12 @@
       device: 'mock',
       detect: function () {
         window.__squatMock.detectCount += 1;
-        // 30 standing frames, then 12 down / 12 up frames per rep.
-        var phase = mockFrame < 30 ? 0 : Math.floor((mockFrame - 30) / 12) % 2;
-        // Four-point counts relative displacement (0.10 is enough); two-point
-        // must cross the fixed DOWN line at 0.55, so shoulders reach 0.60.
-        var downOffset = counter.method === 'two-points' ? 0.30 : 0.10;
+        // Standing frames, then alternating down/up frames per rep.
+        var phase = mockFrame < MOCK.standFrames
+            ? 0 : Math.floor((mockFrame - MOCK.standFrames) /
+                             MOCK.phaseFrames) % 2;
+        var downOffset = counter.method === SQUAT.twoPointMethod
+            ? MOCK.twoPointDownOffset : MOCK.fourPointDownOffset;
         var offset = phase === 1 ? downOffset : 0;
         mockFrame += 1;
         return { keypoints: keypoints(offset) };
@@ -137,7 +152,7 @@
     segments = [];
     for (var i = 0; i < TARGET_REPS; i++) {
       var segment = document.createElement('span');
-      segment.className = 'ui-seg';
+      segment.className = WORKOUT.segOff;
       barEl.appendChild(segment);
       segments.push(segment);
     }
@@ -148,7 +163,7 @@
     repsEl.textContent = counter.reps + ' / ' + TARGET_REPS;
 
     segments.forEach(function (segment, index) {
-      segment.className = index < counter.reps ? 'ui-seg is-on' : 'ui-seg';
+      segment.className = index < counter.reps ? WORKOUT.segOn : WORKOUT.segOff;
     });
 
     panelEl.classList.toggle('is-done', counter.done);
@@ -176,7 +191,7 @@
 
     anchorEl.textContent = 'Tracking: ' +
         (counter.currentAnchor || counter.primaryAnchor || 'waiting');
-    if (counter.method === 'two-points') {
+    if (counter.method === SQUAT.twoPointMethod) {
       // delta is the absolute shoulder y being compared with the drawn lines.
       movementEl.textContent = 'Shoulder Y: ' + counter.delta.toFixed(2) +
           ' (DOWN ' + counter.downLine.toFixed(2) +
@@ -224,7 +239,7 @@
 
     function map(index) {
       var p = kpts[index];
-      if (!p || p.c < 0.4) return null;
+      if (!p || p.c < SQUAT.kpConfidence) return null;
       return {
         x: p.x * vw * scale + offX,
         y: p.y * vh * scale + offY
@@ -232,13 +247,18 @@
     }
 
     // COCO connections relevant to upper-body squat tracking.
-    var bones = [[5, 6], [5, 11], [6, 12], [11, 12]];
+    var bones = [
+      [YOLO.shoulders[0], YOLO.shoulders[1]],
+      [YOLO.shoulders[0], YOLO.hips[0]],
+      [YOLO.shoulders[1], YOLO.hips[1]],
+      [YOLO.hips[0], YOLO.hips[1]]
+    ];
 
     var color = getComputedStyle(document.documentElement)
-        .getPropertyValue('--c-accent').trim() || '#22c55e';
+        .getPropertyValue('--c-accent').trim() || OVERLAY.accentFallback;
 
     ctx.strokeStyle = color;
-    ctx.lineWidth = 5;
+    ctx.lineWidth = OVERLAY.boneLineWidth;
     ctx.lineCap = 'round';
 
     bones.forEach(function (bone) {
@@ -251,14 +271,14 @@
       ctx.stroke();
     });
 
-    [5, 6, 11, 12].forEach(function (index) {
+    YOLO.shoulders.concat(YOLO.hips).forEach(function (index) {
       var p = map(index);
       if (!p) return;
       ctx.beginPath();
-      ctx.arc(p.x, p.y, 7, 0, Math.PI * 2);
-      ctx.fillStyle = '#ffffff';
+      ctx.arc(p.x, p.y, OVERLAY.boneDotRadius, 0, Math.PI * 2);
+      ctx.fillStyle = OVERLAY.dotColor;
       ctx.fill();
-      ctx.lineWidth = 3;
+      ctx.lineWidth = OVERLAY.boneOutlineWidth;
       ctx.strokeStyle = color;
       ctx.stroke();
     });
@@ -294,9 +314,9 @@
     // The canvas is mirrored by CSS, so labels are flipped back to stay legible.
     function label(text, y, color) {
       ctx.save();
-      ctx.translate(cw - 10, y - 6);
+      ctx.translate(cw - OVERLAY.labelInsetX, y - OVERLAY.labelOffsetY);
       ctx.scale(-1, 1);
-      ctx.font = 'bold 14px sans-serif';
+      ctx.font = OVERLAY.labelFont;
       ctx.textAlign = 'left';
       ctx.fillStyle = color;
       ctx.fillText(text, 0, 0);
@@ -305,42 +325,43 @@
 
     // Lines are always drawn, even before a person is detected.
     ctx.save();
-    ctx.setLineDash([12, 8]);
-    ctx.lineWidth = 3;
+    ctx.setLineDash(OVERLAY.lineDash);
+    ctx.lineWidth = OVERLAY.boneOutlineWidth;
 
-    ctx.strokeStyle = '#ef4444';
+    ctx.strokeStyle = OVERLAY.downColor;
     ctx.beginPath();
     ctx.moveTo(0, lineY(counter.downLine));
     ctx.lineTo(cw, lineY(counter.downLine));
     ctx.stroke();
-    label('DOWN line (go below)', lineY(counter.downLine), '#ef4444');
+    label('DOWN line (go below)', lineY(counter.downLine), OVERLAY.downColor);
 
-    ctx.strokeStyle = '#22c55e';
+    ctx.strokeStyle = OVERLAY.upColor;
     ctx.beginPath();
     ctx.moveTo(0, lineY(counter.upLine));
     ctx.lineTo(cw, lineY(counter.upLine));
     ctx.stroke();
-    label('UP line (come back above)', lineY(counter.upLine), '#22c55e');
+    label('UP line (come back above)', lineY(counter.upLine), OVERLAY.upColor);
     ctx.restore();
 
     function point(index) {
       var p = kpts && kpts[index];
-      if (!p || p.c < 0.4) return null;
+      if (!p || p.c < SQUAT.kpConfidence) return null;
       return {
         x: p.x * vw * scale + offX,
         y: p.y * vh * scale + offY
       };
     }
-    var a = point(5);
-    var b = point(6);
+    var a = point(YOLO.shoulders[0]);
+    var b = point(YOLO.shoulders[1]);
     if (!a || !b) return;
 
-    // Green = UP, amber = 180 ms hold running, red = DOWN.
-    var color = counter.pendingStage ? '#f59e0b'
-        : counter.stage === 'DOWN' ? '#ef4444' : '#22c55e';
+    // Colors and line widths come from config; pending means the hold timer
+    // is running before a stage change.
+    var color = counter.pendingStage ? OVERLAY.pendingColor
+        : counter.stage === 'DOWN' ? OVERLAY.downColor : OVERLAY.upColor;
 
     ctx.strokeStyle = color;
-    ctx.lineWidth = 6;
+    ctx.lineWidth = OVERLAY.shoulderLineWidth;
     ctx.lineCap = 'round';
     ctx.beginPath();
     ctx.moveTo(a.x, a.y);
@@ -349,10 +370,10 @@
 
     [a, b].forEach(function (p) {
       ctx.beginPath();
-      ctx.arc(p.x, p.y, 8, 0, Math.PI * 2);
-      ctx.fillStyle = '#ffffff';
+      ctx.arc(p.x, p.y, OVERLAY.shoulderDotRadius, 0, Math.PI * 2);
+      ctx.fillStyle = OVERLAY.dotColor;
       ctx.fill();
-      ctx.lineWidth = 3;
+      ctx.lineWidth = OVERLAY.boneOutlineWidth;
       ctx.strokeStyle = color;
       ctx.stroke();
     });
@@ -361,7 +382,7 @@
     var mx = (a.x + b.x) / 2;
     var my = (a.y + b.y) / 2;
     ctx.beginPath();
-    ctx.arc(mx, my, 6, 0, Math.PI * 2);
+    ctx.arc(mx, my, OVERLAY.shoulderDotRadius, 0, Math.PI * 2);
     ctx.fillStyle = color;
     ctx.fill();
   }
@@ -369,7 +390,7 @@
   // Single dispatch point; the method switch in squat-counter.js decides both
   // counting and drawing.
   function drawPose(kpts) {
-    if (counter.method === 'two-points') drawTwoPointPose(kpts);
+    if (counter.method === SQUAT.twoPointMethod) drawTwoPointPose(kpts);
     else drawFourPointPose(kpts);
   }
 
@@ -413,7 +434,7 @@
   // the same virtual clock as rep counting, so 3 s is only 60 test frames.
   function startCountingAfterCountdown() {
     drawPose(null);   // draw the fixed lines while the user gets ready
-    countdownEl.textContent = '3';
+    countdownEl.textContent = String(Math.ceil(COUNTDOWN_MS / 1000));
     countdownEl.classList.remove('hidden');
     statusEl.textContent = 'Get ready — counting starts after the countdown.';
 
@@ -423,7 +444,7 @@
       var remaining = COUNTDOWN_MS - (clockNow() - countdownStart);
       if (remaining <= 0) {
         countdownEl.classList.add('hidden');
-        statusEl.textContent = counter.method === 'two-points'
+        statusEl.textContent = counter.method === SQUAT.twoPointMethod
             ? 'Tracking shoulders. Cross the red line, then return above green.'
             : 'YOLO ready. Stand upright to calibrate.';
         requestAnimationFrame(poseLoop);
@@ -510,7 +531,7 @@
     renderUI();
     setTimeout(function () {
       if (window.app) window.app.exitTask();
-    }, 300);
+    }, CFG.app.completionExitMs);
   }
 
 

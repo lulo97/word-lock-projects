@@ -1,8 +1,9 @@
 (function () {
   'use strict';
+  const CFG = window.appConfig.kana;
   const BOX = window.KanaScore.BOX;
-  const PEN = 1.7, GHOST = 3.6;        // line widths in box units
-  const FILTER = 0.5, MIN_STEP = 0.3;  // 1 = raw mouse; lower = smoother but laggier
+  const PEN = CFG.penWidth, GHOST = CFG.ghostWidth;        // line widths in box units
+  const FILTER = CFG.filter, MIN_STEP = CFG.minStep;  // 1 = raw mouse; lower = smoother but laggier
 
   class KanaPad {
     constructor(canvas, onStroke) {
@@ -19,15 +20,16 @@
     }
 
     setReference(paths) {               // array of SVG path strings from the DB
-      this.ref = paths.map((d) => ({ path: new Path2D(d), pts: window.KanaScore.samplePath(d, 100) }));
+      this.ref = paths.map((d) => ({ path: new Path2D(d), pts: window.KanaScore.samplePath(d, CFG.guideSampleCount) }));
       this.resize();
     }
     restyle(redraw = true) {             // re-read theme colors (call on theme:changed)
       const cs = getComputedStyle(document.documentElement);
+      const fb = CFG.paletteFallbacks;
       const v = (n, d) => cs.getPropertyValue(n).trim() || d;
-      this.pal = { ink: v('--c-ink', '#111'), muted: v('--c-muted', '#888'), accent: v('--c-accent', '#2563eb'),
-        ok: v('--c-ok', '#16a34a'), bad: v('--c-bad', '#dc2626'), surface: v('--c-surface', '#fff'),
-        font: v('--font-display', 'sans-serif') };
+      this.pal = { ink: v('--c-ink', fb.ink), muted: v('--c-muted', fb.muted), accent: v('--c-accent', fb.accent),
+        ok: v('--c-ok', fb.ok), bad: v('--c-bad', fb.bad), surface: v('--c-surface', fb.surface),
+        font: v('--font-display', fb.font) };
       if (redraw) this.schedule();
     }
     resize() {
@@ -76,7 +78,7 @@
       if (this.raf) return;
       this.raf = requestAnimationFrame(() => {
         this.raf = 0; this.draw();
-        if (this.rejected && performance.now() - this.rejected.t < 450) this.schedule();
+        if (this.rejected && performance.now() - this.rejected.t < CFG.rejectMs) this.schedule();
       });
     }
     trace(pts) {                          // smooth curve through midpoints
@@ -89,10 +91,10 @@
       g.stroke();
     }
     badge(p, n, color) {                 // numbered circle at the start of a stroke
-      const g = this.g, x = p.x - 3.4, y = p.y - 3.4;
-      g.beginPath(); g.arc(x, y, 2.7, 0, Math.PI * 2); g.fillStyle = color; g.fill();
-      g.fillStyle = this.pal.surface; g.font = '700 3.5px ' + this.pal.font;
-      g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(n), x, y + 0.2);
+      const g = this.g, x = p.x - CFG.badgeOffset, y = p.y - CFG.badgeOffset;
+      g.beginPath(); g.arc(x, y, CFG.badgeRadius, 0, Math.PI * 2); g.fillStyle = color; g.fill();
+      g.fillStyle = this.pal.surface; g.font = CFG.badgeFont + this.pal.font;
+      g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(n), x, y + CFG.badgeTextDy);
     }
     draw() {
       const g = this.g, P = this.pal, next = this.strokes.length;
@@ -103,7 +105,7 @@
       if (this.guide) {
         g.lineWidth = GHOST;
         this.ref.forEach((s, i) => {
-          g.globalAlpha = i === next ? 0.5 : 0.2;
+          g.globalAlpha = i === next ? CFG.guideAlphaNext : CFG.guideAlphaIdle;
           g.strokeStyle = i === next ? P.accent : P.muted;
           g.stroke(s.path);
         });
@@ -114,7 +116,7 @@
       this.strokes.forEach((s) => this.trace(s));
       if (this.cur && this.cur.length > 1) this.trace(this.cur);
       if (this.rejected) {
-        g.globalAlpha = Math.max(0, 1 - (performance.now() - this.rejected.t) / 450);
+        g.globalAlpha = Math.max(0, 1 - (performance.now() - this.rejected.t) / CFG.rejectMs);
         g.strokeStyle = P.bad; this.trace(this.rejected.pts); g.globalAlpha = 1;
       }
     }

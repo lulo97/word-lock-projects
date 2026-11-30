@@ -65,7 +65,7 @@
       show(gpuEl, vramEl, 'unavailable (mock)');
     } else {
       update();
-      timer = setInterval(update, 2000);
+      timer = setInterval(update, window.appConfig.app.gpuRefreshMs);
     }
 
     return {

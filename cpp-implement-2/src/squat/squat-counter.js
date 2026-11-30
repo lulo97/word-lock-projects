@@ -1,37 +1,30 @@
 // Squat rep counting. Both methods use the COCO keypoints from YOLO11-Pose,
-// normalized to the video dimensions:
-//   'two-points'  - shoulders 5/6 compared with fixed DOWN / UP lines (default)
-//   'four-points' - original torso displacement baseline with hip fallback
-// Switching methods only requires editing COUNT_METHOD below; squat.js reads
-// counter.method so its drawing and labels follow the same switch.
+// normalized to the video dimensions. The active method and every threshold
+// come from window.appConfig (declared in src/config/webview_config.cpp);
+// squat.js reads counter.method so its drawing and labels follow the switch.
 (function () {
   'use strict';
 
-  // =========================
-  // METHOD SELECT (one-line switch)
-  // =========================
-  // Change 'two-points' to 'four-points' to restore the original counter.
-  var COUNT_METHOD = 'two-points';
-
-  // =========================
-  // CONFIGURATION
-  // =========================
-
-  var KP_CONF = 0.4;
-  var CALIBRATION_FRAMES = 30;
-
-  // Movement thresholds, measured as a fraction of video height.
-  var DOWN_THRESHOLD = 0.045;
-  var UP_THRESHOLD = 0.020;
-
-  // Two-point lines, in normalized video coordinates. Exposed on the counter
-  // so the lines drawn on the overlay are the exact values being compared.
-  var DOWN_LINE = 0.55;   // shoulders below this -> DOWN
-  var UP_LINE = 0.45;     // shoulders above this -> UP
-
-  var HOLD_MS = 180;
-  var MIN_REP_MS = 700;
-  var HISTORY_SIZE = 5;
+  var CFG = window.appConfig;
+  var SQUAT = CFG.squat;
+  var COUNT_METHOD = SQUAT.countMethod;
+  var TWO_POINT_METHOD = SQUAT.twoPointMethod;
+  var FOUR_POINT_METHOD = SQUAT.fourPointMethod;
+  var KP_CONF = SQUAT.kpConfidence;
+  var CALIBRATION_FRAMES = SQUAT.calibrationFrames;
+  var DOWN_THRESHOLD = SQUAT.downThreshold;
+  var UP_THRESHOLD = SQUAT.upThreshold;
+  var DOWN_LINE = SQUAT.downLine;
+  var UP_LINE = SQUAT.upLine;
+  var HOLD_MS = SQUAT.holdMs;
+  var MIN_REP_MS = SQUAT.minRepMs;
+  var HISTORY_SIZE = SQUAT.historySize;
+  var MIN_CALIBRATION_SAMPLES = SQUAT.minCalibrationSamples;
+  var CALIBRATION_VISIBILITY_RATIO = SQUAT.calibrationVisibilityRatio;
+  var FOUR_POINT_MIN_KEYPOINTS = SQUAT.fourPointMinKeypoints;
+  var TWO_POINT_MIN_KEYPOINTS = SQUAT.twoPointMinKeypoints;
+  var SHOULDERS = CFG.yolo.shoulders;
+  var HIPS = CFG.yolo.hips;
 
 
   // =========================
@@ -61,21 +54,22 @@
   // =========================
 
   function SquatCounter(target) {
-    this.target = target == null ? 10 : target;
-    this.method = COUNT_METHOD === 'four-points' ? 'four-points' : 'two-points';
+    this.target = target == null ? CFG.workout.targetReps : target;
+    this.method = COUNT_METHOD === FOUR_POINT_METHOD
+        ? FOUR_POINT_METHOD : TWO_POINT_METHOD;
 
     this.reps = 0;
     // The two-point method needs no calibration: its lines are fixed.
-    this.stage = this.method === 'two-points' ? 'UP' : 'CALIBRATING';
-    this.calibrated = this.method === 'two-points';
+    this.stage = this.method === TWO_POINT_METHOD ? 'UP' : 'CALIBRATING';
+    this.calibrated = this.method === TWO_POINT_METHOD;
     this.visible = false;
     this.calibrationCount = 0;
 
     this.samples = { shoulders: [], hips: [] };
     this.baselines = { shoulders: null, hips: null };
 
-    this.primaryAnchor = this.method === 'two-points' ? 'shoulders' : null;
-    this.currentAnchor = this.method === 'two-points' ? 'shoulders' : null;
+    this.primaryAnchor = this.method === TWO_POINT_METHOD ? 'shoulders' : null;
+    this.currentAnchor = this.method === TWO_POINT_METHOD ? 'shoulders' : null;
 
     this.history = [];
     this.delta = 0;
@@ -84,7 +78,7 @@
     this.pendingSince = null;
     this.lastRepAt = 0;
 
-    if (this.method === 'two-points') {
+    if (this.method === TWO_POINT_METHOD) {
       this.downLine = DOWN_LINE;
       this.upLine = UP_LINE;
     }
@@ -99,21 +93,23 @@
     var shoulderCount = this.samples.shoulders.length;
     var hipCount = this.samples.hips.length;
 
-    if (shoulderCount >= 10) {
+    if (shoulderCount >= MIN_CALIBRATION_SAMPLES) {
       this.baselines.shoulders = median(this.samples.shoulders);
     }
-    if (hipCount >= 10) {
+    if (hipCount >= MIN_CALIBRATION_SAMPLES) {
       this.baselines.hips = median(this.samples.hips);
     }
 
     // Prefer hips when they were consistently visible during calibration.
-    if (hipCount >= CALIBRATION_FRAMES * 0.6) {
+    if (hipCount >= CALIBRATION_FRAMES * CALIBRATION_VISIBILITY_RATIO) {
       this.primaryAnchor = 'hips';
-    } else if (shoulderCount >= CALIBRATION_FRAMES * 0.6) {
+    } else if (shoulderCount >=
+               CALIBRATION_FRAMES * CALIBRATION_VISIBILITY_RATIO) {
       this.primaryAnchor = 'shoulders';
-    } else if (hipCount >= shoulderCount && hipCount >= 10) {
+    } else if (hipCount >= shoulderCount &&
+               hipCount >= MIN_CALIBRATION_SAMPLES) {
       this.primaryAnchor = 'hips';
-    } else if (shoulderCount >= 10) {
+    } else if (shoulderCount >= MIN_CALIBRATION_SAMPLES) {
       this.primaryAnchor = 'shoulders';
     } else {
       return false;
@@ -134,22 +130,22 @@
   // Public entry point. The shared holder/debounce logic below is used by
   // both methods; only the measurement of "down" differs.
   SquatCounter.prototype.update = function (kpts, now) {
-    if (this.method === 'two-points') this.updateTwoPoints(kpts, now);
+    if (this.method === TWO_POINT_METHOD) this.updateTwoPoints(kpts, now);
     else this.updateFourPoints(kpts, now);
   };
 
   // Original four-point method: shoulder/hip midpoints, calibrated baseline,
   // relative displacement. Kept unchanged so switching back is lossless.
   SquatCounter.prototype.updateFourPoints = function (kpts, now) {
-    if (!kpts || kpts.length < 13) {
+    if (!kpts || kpts.length < FOUR_POINT_MIN_KEYPOINTS) {
       this.visible = false;
       this.resetPending();
       return;
     }
 
-    // COCO keypoints: shoulders 5/6, hips 11/12.
-    var shoulders = midpoint(kpts, 5, 6);
-    var hips = midpoint(kpts, 11, 12);
+    // COCO keypoints: shoulder and hip indices come from config.
+    var shoulders = midpoint(kpts, SHOULDERS[0], SHOULDERS[1]);
+    var hips = midpoint(kpts, HIPS[0], HIPS[1]);
 
     if (!shoulders && !hips) {
       this.visible = false;
@@ -229,7 +225,8 @@
   // delta here is the absolute shoulder y drawn on the overlay, so the dot
   // the user sees crossing a line is the exact value being tested.
   SquatCounter.prototype.updateTwoPoints = function (kpts, now) {
-    var shoulders = kpts && kpts.length >= 7 ? midpoint(kpts, 5, 6) : null;
+    var shoulders = kpts && kpts.length >= TWO_POINT_MIN_KEYPOINTS
+        ? midpoint(kpts, SHOULDERS[0], SHOULDERS[1]) : null;
 
     if (!shoulders) {
       this.visible = false;

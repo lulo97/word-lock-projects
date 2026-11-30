@@ -3,11 +3,6 @@
 #include <vector>
 
 namespace wordlock {
-namespace {
-
-const wchar_t kRelaunchArg[] = L"--relaunch-pid=";
-
-}  // namespace
 
 // The portable wrapper's real launcher must be used; GetModuleFileNameW would
 // otherwise return the extracted inner exe and lose the portable setup.
@@ -50,10 +45,10 @@ void WaitForPreviousInstanceIfRelaunched() {
         if (pid != 0) {
             HANDLE old = OpenProcess(SYNCHRONIZE, FALSE, pid);
             if (old) {
-                WaitForSingleObject(old, 15000);
+                WaitForSingleObject(old, kRelaunchWaitMs);
                 CloseHandle(old);
             }
-            Sleep(500);  // let old msedgewebview2 children release the profile
+            Sleep(kRelaunchChildrenSettleMs);  // let old WebView2 children release the profile
         }
         break;
     }

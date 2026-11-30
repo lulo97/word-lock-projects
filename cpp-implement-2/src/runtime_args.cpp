@@ -29,6 +29,10 @@ bool WantsTestSettingsOpen() {
     return HasTestArg(kTestOpenSettingsArg);
 }
 
+bool WantsTestTaskLogOpen() {
+    return HasTestArg(kTestOpenTaskLogArg);
+}
+
 bool WantsTestDumbbellOpen() {
     return HasTestArg(kTestOpenDumbbellArg);
 }

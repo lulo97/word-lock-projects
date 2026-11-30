@@ -10,10 +10,12 @@ const wchar_t kWindowClass[] = L"MainWindow";
 const wchar_t kCountDownClass[] = L"CountDownWindow";
 const wchar_t kSettingClass[] = L"SettingWindows";
 const wchar_t kIgnoreClass[] = L"IgnoreWordsWindows";
+const wchar_t kTaskLogClass[] = L"TaskLogWindows";
 const wchar_t kWindowTitle[] = L"MainWindow";
 const wchar_t kCountDownTitle[] = L"CountDownWindow";
 const wchar_t kSettingTitle[] = L"SettingWindows";
 const wchar_t kIgnoreTitle[] = L"IgnoreWordsWindows";
+const wchar_t kTaskLogTitle[] = L"Task log";
 
 // Tray UI.
 const wchar_t kTrayTip[] = L"PomodoroLockCpp";
@@ -24,6 +26,7 @@ const wchar_t kTrayMenuShowApp[] = L"Show App";
 const wchar_t kTrayMenuPause[] = L"Pause Countdown";
 const wchar_t kTrayMenuResume[] = L"Resume Countdown";
 const wchar_t kTrayMenuSettings[] = L"Settings";
+const wchar_t kTrayMenuTaskLog[] = L"Task log";
 const wchar_t kTrayMenuQuit[] = L"Quit";
 const int kTrayIconSize = 16;
 const UINT kTrayIconId = 1;
@@ -42,5 +45,7 @@ const int kSettingWindowWidth = 780;
 const int kSettingWindowHeight = 780;
 const int kIgnoreWindowWidth = 560;
 const int kIgnoreWindowHeight = 620;
+const int kTaskLogWindowWidth = 900;
+const int kTaskLogWindowHeight = 720;
 
 }  // namespace wordlock

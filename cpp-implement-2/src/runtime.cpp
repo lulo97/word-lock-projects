@@ -20,22 +20,15 @@ int Run(HINSTANCE hInstance, int nCmdShow) {
     }
     g_hInstance = hInstance;
     const bool testOpenSettings = WantsTestSettingsOpen();
+    const bool testOpenTaskLog = WantsTestTaskLogOpen();
     const bool testOpenDumbbell = WantsTestDumbbellOpen();
     const bool testOpenSquat = WantsTestSquatOpen();
     const bool testOpenEnglish = WantsTestEnglishOpen();
     const bool testOpenJapanese = WantsTestJapaneseOpen();
     const bool testOpenAlphabet = WantsTestAlphabetOpen();
     LoadSettings();
-    if (testOpenEnglish || testOpenJapanese || testOpenDumbbell ||
-        testOpenSquat || testOpenAlphabet) {
-        g_settings.tasks = TaskSettings{};
-        g_settings.tasks.multipleChoice = false;
-        g_settings.tasks.englishWord = testOpenEnglish;
-        g_settings.tasks.japaneseWord = testOpenJapanese;
-        g_settings.tasks.dumbbellWorkout = testOpenDumbbell;
-        g_settings.tasks.japaneseAlphabet = testOpenAlphabet;
-        g_settings.tasks.squatWorkout = testOpenSquat;
-    }
+    ApplyTestTaskSelection(testOpenEnglish, testOpenJapanese, testOpenDumbbell,
+                           testOpenSquat, testOpenAlphabet);
     InitializeDatabase();
     SyncAutoStartOnStartup();
 
@@ -59,7 +52,8 @@ int Run(HINSTANCE hInstance, int nCmdShow) {
         WindowClassForCurrentProcess(kWindowClass),
         WindowClassForCurrentProcess(kCountDownClass),
         WindowClassForCurrentProcess(kSettingClass),
-        WindowClassForCurrentProcess(kIgnoreClass)};
+        WindowClassForCurrentProcess(kIgnoreClass),
+        WindowClassForCurrentProcess(kTaskLogClass)};
     if (!RegisterAllWindowClasses(hInstance, classes)) {
         if (comInitialized) CoUninitialize();
         return 1;
@@ -83,6 +77,9 @@ int Run(HINSTANCE hInstance, int nCmdShow) {
     }
     if (testOpenSettings) {
         OpenSettingWindow();
+    }
+    if (testOpenTaskLog) {
+        OpenTaskLogWindow();
     }
     if (testOpenEnglish || testOpenJapanese || testOpenDumbbell ||
         testOpenSquat || testOpenAlphabet) {

@@ -11,9 +11,8 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam) 
         g_trayIcon.uCallbackMessage = kTrayMessage; g_trayIcon.hIcon = LoadAppIcon(kTrayIconSize, kTrayIconSize);
         wcscpy_s(g_trayIcon.szTip, kTrayTip);
 
-        if (!Shell_NotifyIconW(NIM_ADD, &g_trayIcon)) {
+        if (!Shell_NotifyIconW(NIM_ADD, &g_trayIcon))
             MessageBoxW(hwnd, kTrayIconFailureMessage, kErrorDialogTitle, MB_ICONERROR | MB_OK);
-        }
         return 0;
 
     case kTrayMessage:
@@ -59,9 +58,8 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam) 
         return TRUE;
 
     case WM_TIMER:
-        if (wParam == kChromeFreezeTimerId && g_settings.chromeFreeze && IsWindowVisible(hwnd)) {
+        if (wParam == kChromeFreezeTimerId && g_settings.chromeFreeze && IsWindowVisible(hwnd))
             FreezeChromeProcesses();
-        }
         return 0;
 
     case WM_CLOSE:
@@ -78,6 +76,9 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam) 
         }
         if (g_settingWindow && IsWindow(g_settingWindow)) {
             DestroyWindow(g_settingWindow);
+        }
+        if (g_taskLogWindow && IsWindow(g_taskLogWindow)) {
+            DestroyWindow(g_taskLogWindow);
         }
         if (g_countDownWindow && IsWindow(g_countDownWindow)) {
             DestroyWindow(g_countDownWindow);

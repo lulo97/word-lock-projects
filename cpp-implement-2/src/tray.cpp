@@ -32,13 +32,14 @@ void ShowTrayMenu(HWND hwnd) {
 
     AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
     if (IsTestModeEnabled()) {
-        // Injected keyboard navigation wraps from the first item to the last
-        // enabled one. Keep Settings last in automated runs so the tray menu
-        // can be driven without depending on screen geometry.
+        // Keep the last two items unchanged for the existing Settings tray
+        // test, which reaches them with End/Up instead of screen geometry.
+        AppendMenuW(menu, MF_STRING, ID_TRAY_TASK_LOG, kTrayMenuTaskLog);
         AppendMenuW(menu, MF_STRING, ID_TRAY_EXIT, kTrayMenuQuit);
         AppendMenuW(menu, MF_STRING, ID_TRAY_SETTING, kTrayMenuSettings);
     } else {
         AppendMenuW(menu, MF_STRING, ID_TRAY_SETTING, kTrayMenuSettings);
+        AppendMenuW(menu, MF_STRING, ID_TRAY_TASK_LOG, kTrayMenuTaskLog);
         AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
         AppendMenuW(menu, MF_STRING, ID_TRAY_EXIT, kTrayMenuQuit);
     }
@@ -70,6 +71,9 @@ void ShowTrayMenu(HWND hwnd) {
         break;
     case ID_TRAY_SETTING:
         OpenSettingWindow();
+        break;
+    case ID_TRAY_TASK_LOG:
+        OpenTaskLogWindow();
         break;
     case ID_TRAY_EXIT:
         // Distinguish an intentional quit from closing the task window, which

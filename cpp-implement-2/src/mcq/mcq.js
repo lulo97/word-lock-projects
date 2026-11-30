@@ -108,6 +108,7 @@
     if (answered || !currentMcq || index < 0 ||
         index >= (currentMcq.answers || []).length) return;
     answered = true;
+    window.app.send('task:log', { task: 'mcq', ref: currentMcq.id, choice: index });
     optionsEl.dataset.locked = '';
     optionsEl.children[index].classList.add('is-picked');
     setTimeout(function () {

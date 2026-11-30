@@ -69,9 +69,11 @@
 
     for (var leftRep = leftBefore; leftRep < arms.left.reps; leftRep++) {
       window.WorkoutPose.showCaloriePopup();
+      window.app.send('task:log', { task: 'dumbbell', side: 'left' });
     }
     for (var rightRep = rightBefore; rightRep < arms.right.reps; rightRep++) {
       window.WorkoutPose.showCaloriePopup();
+      window.app.send('task:log', { task: 'dumbbell', side: 'right' });
     }
 
     drawArms(overlayEl, videoEl, result);

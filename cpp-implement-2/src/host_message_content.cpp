@@ -55,6 +55,22 @@ bool HandleContentMessage(const std::wstring& type, const std::wstring& message,
         if (TryGetStringField(message, L"value", theme)) {
             BroadcastTheme(theme);
         }
+    } else if (type == L"task:log") {
+        std::wstring code, side;
+        double ref = -1, choice = -1;
+        TryGetStringField(message, L"task", code);
+        TryGetStringField(message, L"side", side);
+        TryGetNumberField(message, L"ref", ref);
+        TryGetNumberField(message, L"choice", choice);
+        TaskType task;
+        if (ParseTaskCode(code, task)) {
+            RecordTaskItem(task, static_cast<int>(ref), WideToUtf8(side),
+                           static_cast<int>(choice));
+        }
+    } else if (type == L"report:daily") {
+        double days = 7;
+        TryGetNumberField(message, L"days", days);
+        reply(GetDailyReportJson(std::clamp(static_cast<int>(days), 1, 365)));
     } else {
         return false;
     }

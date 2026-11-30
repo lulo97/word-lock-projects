@@ -252,6 +252,7 @@ struct TestApp {
         countdownClass = L"CountDownWindow" + suffix;
         settingClass = L"SettingWindows" + suffix;
         ignoreClass = L"IgnoreWordsWindows" + suffix;
+        taskLogClass = L"TaskLogWindows" + suffix;
     }
 
     TestApp(const TestApp&) = delete;
@@ -288,6 +289,7 @@ struct TestApp {
     std::wstring countdownClass;
     std::wstring settingClass;
     std::wstring ignoreClass;
+    std::wstring taskLogClass;
     PROCESS_INFORMATION process{};
     HANDLE job = nullptr;
 

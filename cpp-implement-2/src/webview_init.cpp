@@ -10,8 +10,10 @@ void InstallTestDomDump(ICoreWebView2* webView, const wchar_t* htmlFile) {
     const bool dumbbellDump = wcscmp(htmlFile, kDumbbellHtml) == 0;
     const bool squatDump = wcscmp(htmlFile, kSquatHtml) == 0;
     const bool alphabetDump = wcscmp(htmlFile, kAlphabetHtml) == 0;
+    const bool taskLogDump = wcscmp(htmlFile, kTaskLogHtml) == 0;
     const bool wordDump = wcscmp(htmlFile, kEnglishHtml) == 0 || wcscmp(htmlFile, kJapaneseHtml) == 0;
-    if (!settingsDump && !ignoreDump && !dumbbellDump && !squatDump && !alphabetDump && !wordDump) return;
+    if (!settingsDump && !ignoreDump && !dumbbellDump && !squatDump &&
+        !alphabetDump && !taskLogDump && !wordDump) return;
     const std::wstring dumpScript = alphabetDump
         ? L"JSON.stringify({romaji:(document.getElementById('romaji')||{}).textContent,"
           L"example:(document.getElementById('example')||{}).textContent,"
@@ -50,9 +52,7 @@ void InstallTestDomDump(ICoreWebView2* webView, const wchar_t* htmlFile) {
                     Callback<ICoreWebView2ExecuteScriptCompletedHandler>(
                         [view, domHtmlFile](HRESULT result, LPCWSTR resultJson) -> HRESULT {
                             if (FAILED(result) || resultJson == nullptr) WriteTestDomDump(L"{\"domScriptFailed\":true}");
-                            else {
-                                WriteTestDomDump(resultJson); ExecuteTestCommand(view.Get(), domHtmlFile.c_str());
-                            }
+                            else { WriteTestDomDump(resultJson); ExecuteTestCommand(view.Get(), domHtmlFile.c_str()); }
                             return S_OK;
                         }).Get());
                 if (FAILED(hr)) WriteTestDomDump(L"{\"domScriptStartFailed\":true}");

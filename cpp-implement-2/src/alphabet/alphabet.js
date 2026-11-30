@@ -60,7 +60,10 @@
       if (finalScore < S.PASS) { refresh(`${finalScore}%: you need ${S.PASS}%. Press Clear and try again`, 'bad'); return; }
     }
     leaving = true;
-    if (kana) { try { await app.call('kana:correct', { idValue: String(kana.id) }); } catch (e) {} }
+    if (kana) {
+      try { await app.call('kana:correct', { idValue: String(kana.id) }); } catch (e) {}
+      app.send('task:log', { task: 'alphabet', ref: kana.id });
+    }
     app.exitTask();                      // host then shows the countdown
   }
 

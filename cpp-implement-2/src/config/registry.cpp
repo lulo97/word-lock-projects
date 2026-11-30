@@ -31,6 +31,7 @@ const wchar_t kRegisterClassMainError[] = L"RegisterClassW failed.";
 const wchar_t kRegisterClassCountDownError[] = L"RegisterClassW for CountDownWindow failed.";
 const wchar_t kRegisterClassSettingError[] = L"RegisterClassW for SettingWindows failed.";
 const wchar_t kRegisterClassIgnoreError[] = L"RegisterClassW for IgnoreWordsWindows failed.";
+const wchar_t kRegisterClassTaskLogError[] = L"RegisterClassW for TaskLogWindows failed.";
 const wchar_t kCreateCountDownWindowError[] = L"CreateWindowExW for CountDownWindow failed.";
 const wchar_t kWebViewEnvironmentErrorMessage[] = L"WebView2 environment initialization failed.";
 const wchar_t kWebViewControllerErrorMessage[] = L"WebView2 controller initialization failed.";

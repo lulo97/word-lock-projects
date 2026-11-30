@@ -32,8 +32,12 @@ bool RegisterAllWindowClasses(HINSTANCE hInstance, const WindowClasses& classes)
                              kRegisterClassSettingError)) {
         return false;
     }
-    return RegisterWindowClass(hInstance, classes.ignore.c_str(), IgnoreWordsWndProc,
-                               kRegisterClassIgnoreError);
+    if (!RegisterWindowClass(hInstance, classes.ignore.c_str(), IgnoreWordsWndProc,
+                             kRegisterClassIgnoreError)) {
+        return false;
+    }
+    return RegisterWindowClass(hInstance, classes.taskLog.c_str(), TaskLogWndProc,
+                               kRegisterClassTaskLogError);
 }
 
 }  // namespace wordlock

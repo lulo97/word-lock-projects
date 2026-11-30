@@ -29,6 +29,7 @@ const wchar_t kTestCommandFileEnv[] = L"WORDLOCK_TEST_COMMAND_FILE";
 const wchar_t kTestIgnoreCommandFileEnv[] = L"WORDLOCK_TEST_IGNORE_COMMAND_FILE";
 const wchar_t kTestMessageLogFileEnv[] = L"WORDLOCK_TEST_MESSAGE_LOG_FILE";
 const wchar_t kTestOpenSettingsArg[] = L"--test-open-settings";
+const wchar_t kTestOpenTaskLogArg[] = L"--test-open-task-log";
 const wchar_t kTestOpenDumbbellArg[] = L"--test-open-dumbbell";
 const wchar_t kTestOpenSquatArg[] = L"--test-open-squat";
 const wchar_t kTestOpenEnglishArg[] = L"--test-open-english";

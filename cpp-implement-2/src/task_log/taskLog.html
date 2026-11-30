@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en" data-loading>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Task Log</title>
+<link rel="stylesheet" href="ui.css">
+<link rel="stylesheet" href="themes.css">
+<style>
+  /* Task hues are stable across themes; --c-* comes from ui.css/themes.css. */
+  :root {
+    --t-english:#2563eb; --t-japanese:#db2777; --t-alphabet:#9333ea;
+    --t-mcq:#d97706; --t-squat:#16a34a; --t-dumbbell:#0891b2;
+  }
+  body { padding:20px; }
+  h1 { font-size:20px; margin:0; }
+  header { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:16px; flex-wrap:wrap; }
+  .seg { display:inline-flex; border:1px solid var(--c-line); border-radius:8px; overflow:hidden; background:var(--c-surface); }
+  .seg button { border:0; background:none; color:var(--c-muted); padding:6px 14px; cursor:pointer; font:inherit; }
+  .seg button.on { background:var(--c-accent); color:#fff; }
+  .panel { background:var(--c-surface); border:1px solid var(--c-line); border-radius:12px; padding:14px 16px; }
+  .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:10px; margin-bottom:14px; }
+  .card small { color:var(--c-muted); display:block; }
+  .card b { font-size:26px; }
+  .card span { font-size:12px; color:var(--c-muted); }
+  h2 { font-size:13px; text-transform:uppercase; letter-spacing:.06em; color:var(--c-muted); margin:0 0 10px; }
+  .legend { display:flex; flex-wrap:wrap; gap:6px 14px; margin-bottom:12px; font-size:12px; color:var(--c-muted); }
+  .dot { display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:5px; }
+  .chart { display:flex; align-items:flex-end; gap:8px; height:150px; padding-bottom:4px; }
+  .col { flex:1; min-width:0; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%; }
+  .stack { width:100%; max-width:44px; display:flex; flex-direction:column-reverse; border-radius:5px; overflow:hidden; }
+  .stack i { display:block; width:100%; }
+  .col em { font-style:normal; font-size:11px; color:var(--c-muted); margin-top:4px; white-space:nowrap; }
+  .col u { text-decoration:none; font-size:11px; font-weight:600; }
+  table { width:100%; border-collapse:collapse; }
+  th { text-align:left; font-size:12px; color:var(--c-muted); font-weight:600; padding:6px 8px; }
+  td { padding:8px; border-top:1px solid var(--c-line); }
+  td.n, th.n { text-align:right; font-variant-numeric:tabular-nums; }
+  tr.day td { background:var(--c-bg); font-weight:600; border-top:1px solid var(--c-line); }
+  .tag { display:inline-flex; align-items:center; gap:6px; }
+  .pill { font-size:11px; padding:1px 8px; border-radius:99px; background:var(--c-bg); color:var(--c-muted); margin-left:4px; }
+  .pill.bad { color:var(--c-bad); } .pill.ok { color:var(--c-ok); }
+  .empty { text-align:center; color:var(--c-muted); padding:28px 0; }
+  .gap { height:14px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Task log</h1>
+  <div class="seg" id="range">
+    <button data-d="1">Today</button><button data-d="7" class="on">7 days</button>
+    <button data-d="14">14 days</button><button data-d="30">30 days</button>
+  </div>
+</header>
+
+<div class="cards" id="cards"></div>
+
+<section class="panel">
+  <h2>Finished tasks per day</h2>
+  <div class="legend" id="legend"></div>
+  <div class="chart" id="chart"></div>
+</section>
+<div class="gap"></div>
+<section class="panel">
+  <h2>Details</h2>
+  <table>
+    <thead><tr><th>Task</th><th class="n">Done</th><th class="n">Units</th><th>Notes</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+</section>
+
+<script src="taskLog.js"></script>
+</body>
+</html>

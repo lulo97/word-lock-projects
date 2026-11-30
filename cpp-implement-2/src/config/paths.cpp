@@ -12,6 +12,7 @@ const char kInMemoryDatabase[] = ":memory:";
 // WebView asset pages.
 const wchar_t kSettingsHtml[] = L"settings.html";
 const wchar_t kIgnoreWordsHtml[] = L"ignoreWords.html";
+const wchar_t kTaskLogHtml[] = L"taskLog.html";
 const wchar_t kDumbbellHtml[] = L"dumbbell.html";
 const wchar_t kSquatHtml[] = L"squat.html";
 const wchar_t kAlphabetHtml[] = L"alphabet.html";

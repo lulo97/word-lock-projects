@@ -260,6 +260,7 @@
     counter.update(kpts, now);
     for (var rep = repsBefore; rep < counter.reps; rep++) {
       window.WorkoutPose.showCaloriePopup();
+      window.app.send('task:log', { task: 'squat' });
     }
     drawPose(kpts);
     renderUI();

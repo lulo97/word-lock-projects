@@ -27,6 +27,7 @@
 #include <cstdint>
 #include <functional>
 #include <iterator>
+#include <map>
 #include <memory>
 #include <stdexcept>
 #include <string>
@@ -129,6 +130,7 @@ extern HWND g_mainWindow;
 extern HWND g_countDownWindow;
 extern HWND g_settingWindow;
 extern HWND g_ignoreWordsWindow;
+extern HWND g_taskLogWindow;
 extern bool g_mainWebViewInitialized;
 extern bool g_isQuitting;
 extern NOTIFYICONDATAW g_trayIcon;
@@ -138,6 +140,7 @@ extern std::shared_ptr<ComPtr<ICoreWebView2Controller>>
     g_mainWebViewControllerRequest;
 extern ComPtr<ICoreWebView2Controller> g_webViewController;
 extern ComPtr<ICoreWebView2Controller> g_ignoreWordsController;
+extern ComPtr<ICoreWebView2Controller> g_taskLogController;
 
 LRESULT CALLBACK CountDownWndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam);
 
@@ -168,6 +171,7 @@ struct WindowClasses {
     std::wstring countDown;
     std::wstring setting;
     std::wstring ignore;
+    std::wstring taskLog;
 };
 
 std::wstring GetExecutableDirectory();
@@ -221,9 +225,13 @@ void FinishCurrentTask();
 void RememberCountDownPosition(HWND hwnd);
 void ApplyCountDownPosition(HWND hwnd);
 TaskType GetNextTaskType();
-void EnsureTaskMetadataTable();
-int GetTaskAttempt(TaskType task);
-void RecordTaskAttempt(TaskType task);
+const char* TaskCode(TaskType t);
+bool ParseTaskCode(const std::wstring& code, TaskType& out);
+void EnsureTaskLogTables();
+void RecordTaskSession(TaskType t);
+bool RecordTaskItem(TaskType t, int refId, const std::string& side, int choice);
+std::map<int, int> GetTodaySessionCounts();
+std::wstring GetDailyReportJson(int days);
 TaskType PickLeastAttemptedTask(const std::vector<TaskType>& enabled);
 const wchar_t* TaskAsset(TaskType task);
 void NavigateMainToTask(TaskType task);
@@ -307,6 +315,9 @@ std::vector<std::string> LowerUtf8List(const std::vector<std::wstring>& values);
 int RunMessageLoop();
 int Run(HINSTANCE hInstance, int nCmdShow);
 bool WantsTestSettingsOpen();
+bool WantsTestTaskLogOpen();
+void ApplyTestTaskSelection(bool english, bool japanese, bool dumbbell,
+                            bool squat, bool alphabet);
 bool WantsTestDumbbellOpen();
 bool WantsTestSquatOpen();
 bool WantsTestEnglishOpen();
@@ -327,6 +338,9 @@ std::wstring JsonStringArray(const std::vector<std::wstring>& values);
 void SaveSettings();
 void OpenSettingWindow();
 LRESULT CALLBACK SettingWndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam);
+void OpenTaskLogWindow();
+void HideTaskLogWindow();
+LRESULT CALLBACK TaskLogWndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam);
 bool IsTestDomDumpEnabled();
 void WriteTestDomDump(const std::wstring& contents);
 void ResetTestDomDump();

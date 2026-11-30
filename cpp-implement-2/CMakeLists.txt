@@ -2,8 +2,13 @@ cmake_minimum_required(VERSION 3.20)
 
 project(PomodoroLockCpp LANGUAGES CXX)
 
+option(BUILD_TIMING "Enable MSVC compile timing diagnostics (/Bt+ and /d2cgsummary)" OFF)
+
 if(MSVC)
     add_compile_options(/MP)
+    if(BUILD_TIMING)
+        add_compile_options(/Bt+ /d2cgsummary)
+    endif()
 endif()
 
 set(CMAKE_CXX_STANDARD 17)
@@ -119,7 +124,7 @@ add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
             "$<TARGET_FILE_DIR:${PROJECT_NAME}>/mediapipe/wasm"
     COMMAND ${CMAKE_COMMAND} -E copy_if_different
             "${CMAKE_CURRENT_SOURCE_DIR}/vendor/mediapipe/vision_bundle.mjs"
-            "$<TARGET_FILE_DIR:${PROJECT_NAME}>/mediapipe/vision_bundle.mjs"
+            "$<TARGET_NAME_DIR:${PROJECT_NAME}>/mediapipe/vision_bundle.mjs"
     COMMAND ${CMAKE_COMMAND} -E copy_directory
             "${CMAKE_CURRENT_SOURCE_DIR}/vendor/mediapipe/wasm"
             "$<TARGET_FILE_DIR:${PROJECT_NAME}>/mediapipe/wasm"

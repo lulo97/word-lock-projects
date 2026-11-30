@@ -68,6 +68,8 @@ $required = @(
     'squat\squat.js',
     'yolo11n-pose.onnx',
     'yolo11s-pose.onnx',
+    'marked.min.js',
+    'purify.min.js',
     'onnxruntime\ort.wasm.min.js',
     'onnxruntime\ort.webgpu.min.js',
     'onnxruntime\ort-wasm-simd-threaded.mjs',

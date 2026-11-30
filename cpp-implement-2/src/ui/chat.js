@@ -9,6 +9,7 @@
   var storageKey = null, reply = '', replySaved = false, thinkTimer = null;
   var modelName = null, refreshing = false, loadingModel = false;
   var chatWidth = DEFAULT_CHAT_WIDTH, dragStart = null;
+  var renderPending = false;
 
   function store() {
     try { return window.sessionStorage; } catch (e) { return null; }
@@ -43,6 +44,45 @@
 
   function delay(ms) {
     return new Promise(function (resolve) { setTimeout(resolve, ms); });
+  }
+
+  function renderMd(node, text) {
+    if (!window.marked || !window.DOMPurify) { node.textContent = text; return; }
+    node.innerHTML = DOMPurify.sanitize(marked.parse(text, { gfm: true, breaks: true }));
+    node.querySelectorAll('pre').forEach(function (pre) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'chat-code-copy';
+      btn.textContent = 'Copy';
+      btn.onclick = function () {
+        var code = pre.querySelector('code');
+        var t = (code || pre).textContent;
+        (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject())
+          .catch(function () {
+            var ta = document.createElement('textarea');
+            ta.value = t; document.body.appendChild(ta); ta.select();
+            try { document.execCommand('copy'); } catch (e) {}
+            ta.remove();
+          })
+          .finally(function () {
+            btn.textContent = 'Copied';
+            setTimeout(function () { btn.textContent = 'Copy'; }, 1200);
+          });
+      };
+      pre.appendChild(btn);
+    });
+  }
+
+  // Throttle re-rendering to once per animation frame while streaming.
+  function scheduleRender(bubble) {
+    if (renderPending) return;
+    renderPending = true;
+    var snapshot = reply;
+    requestAnimationFrame(function () {
+      renderPending = false;
+      renderMd(bubble, snapshot);
+      el.log.scrollTop = el.log.scrollHeight;
+    });
   }
 
   function maxChatWidth() {
@@ -136,7 +176,7 @@
     }
   }
 
-  async function refresh() {
+  async function refresh(slow) {
     if (refreshing) return;
     refreshing = true;
     el.statusText.textContent = 'Checking chat…';
@@ -144,6 +184,7 @@
     el.retry.disabled = true;
     el.retry.textContent = 'Retrying…';
     try {
+      if (slow) await delay(500);
       ready = await checkHealth();
       el.statusText.textContent = ready ? '' : 'Chat not available';
       el.retry.hidden = ready;
@@ -162,7 +203,8 @@
     var d = document.createElement('div');
     d.className = 'chat-msg';
     d.dataset.role = role;
-    d.textContent = text;
+    if (role === 'assistant' && text) renderMd(d, text);
+    else d.textContent = text;
     el.log.appendChild(d);
     el.log.scrollTop = el.log.scrollHeight;
     return d;
@@ -234,8 +276,7 @@
             if (delta) {
               stopThinking();
               reply += delta;
-              bubble.textContent = reply;
-              el.log.scrollTop = el.log.scrollHeight;
+              scheduleRender(bubble);
             }
           } catch (e) { /* partial JSON, ignore */ }
         }
@@ -252,7 +293,9 @@
       }
     } finally {
       stopThinking();
-      if (bubble.dataset.role === 'assistant' && !reply) bubble.textContent = '';
+      if (bubble.dataset.role === 'assistant') {
+        if (reply) renderMd(bubble, reply); else bubble.textContent = '';
+      }
       controller = null;
       el.send.textContent = 'Send';
       saveState();
@@ -286,8 +329,14 @@
       });
       el.toggle.onclick = function () { setOpen(true); };
       el.close.onclick = function () { setOpen(false); };
-      el.retry.onclick = refresh;
+      el.retry.onclick = function () { refresh(true); };
       el.reload.onclick = function () { loadModel(true); };
+      el.log.addEventListener('click', function (e) {
+        var a = e.target.closest && e.target.closest('a');
+        if (!a) return;
+        e.preventDefault();
+        if (window.app && window.app.send) window.app.send('shell:open', { url: a.href });
+      });
       el.resize.addEventListener('pointerdown', resizeDown);
       el.resize.addEventListener('pointermove', resizeMove);
       el.resize.addEventListener('pointerup', resizeUp);

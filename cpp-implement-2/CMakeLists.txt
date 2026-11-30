@@ -55,7 +55,7 @@ foreach(asset taskLog.html taskLog.js)
     copy_webview_asset("${CMAKE_CURRENT_SOURCE_DIR}/src/task_log/${asset}" "${asset}")
 endforeach()
 
-foreach(asset ui.css themes.css info-render.js chat.js chat.css)
+foreach(asset ui.css themes.css info-render.js chat.js chat.css marked.min.js purify.min.js)
     copy_webview_asset("${CMAKE_CURRENT_SOURCE_DIR}/src/ui/${asset}" "${asset}")
 endforeach()
 

@@ -23,7 +23,9 @@ constexpr char kSquatScript[] = R"JS((function () {
     function feed(offset) { window.__squatTest.feedPose(keypoints(offset), t); t += 50; }
     for (var i = 0; i < 30; i++) feed(0);
     for (var rep = 0; rep < 10; rep++) {
-      for (var down = 0; down < 12; down++) feed(0.10);
+      // 0.30 puts shoulders at y=0.60, crossing the two-point DOWN line (0.55).
+      // It also satisfies the original relative-displacement counter.
+      for (var down = 0; down < 12; down++) feed(0.30);
       for (var up = 0; up < 12; up++) feed(0);
     }
     window.app.send('squat:rows-fed');

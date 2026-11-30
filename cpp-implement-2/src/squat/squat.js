@@ -1,5 +1,7 @@
 // Squat workout: YOLO11-Pose upper-body tracking, camera/model lifecycle,
 // progress UI, and task completion. Counting lives in squat-counter.js.
+// The active counting method is selected by COUNT_METHOD in squat-counter.js;
+// this file reads counter.method so drawing and readouts switch together.
 (function () {
   'use strict';
 
@@ -9,6 +11,9 @@
 
   var TARGET_REPS = 10;
   var CALIBRATION_FRAMES = 30;
+  // Hold counting this long after the model is ready, so moving into position
+  // cannot be counted as reps. Set to 0 to disable the ready countdown.
+  var COUNTDOWN_MS = 3000;
 
   function $(id) { return document.getElementById(id); }
 
@@ -28,6 +33,7 @@
   var barEl = $('squat-bar');
   var panelEl = $('squat-panel');
   var doneEl = $('done');
+  var countdownEl = $('countdown');
 
   var gpuInfoEl = $('gpu-info');
   var vramInfoEl = $('vram-info');
@@ -108,9 +114,12 @@
       device: 'mock',
       detect: function () {
         window.__squatMock.detectCount += 1;
-        // 30 standing frames calibrate, then 12 down / 12 up frames per rep.
+        // 30 standing frames, then 12 down / 12 up frames per rep.
         var phase = mockFrame < 30 ? 0 : Math.floor((mockFrame - 30) / 12) % 2;
-        var offset = phase === 1 ? 0.10 : 0;
+        // Four-point counts relative displacement (0.10 is enough); two-point
+        // must cross the fixed DOWN line at 0.55, so shoulders reach 0.60.
+        var downOffset = counter.method === 'two-points' ? 0.30 : 0.10;
+        var offset = phase === 1 ? downOffset : 0;
         mockFrame += 1;
         return { keypoints: keypoints(offset) };
       },
@@ -167,8 +176,15 @@
 
     anchorEl.textContent = 'Tracking: ' +
         (counter.currentAnchor || counter.primaryAnchor || 'waiting');
-    movementEl.textContent = 'Movement: ' +
-        (counter.delta * 100).toFixed(1) + '%';
+    if (counter.method === 'two-points') {
+      // delta is the absolute shoulder y being compared with the drawn lines.
+      movementEl.textContent = 'Shoulder Y: ' + counter.delta.toFixed(2) +
+          ' (DOWN ' + counter.downLine.toFixed(2) +
+          ' / UP ' + counter.upLine.toFixed(2) + ')';
+    } else {
+      movementEl.textContent = 'Movement: ' +
+          (counter.delta * 100).toFixed(1) + '%';
+    }
 
     if (counter.done) {
       doneEl.classList.remove('hidden');
@@ -181,7 +197,8 @@
   // DRAW YOLO POSE
   // =========================
 
-  function drawPose(kpts) {
+  // Original four-point drawing (shoulder/hip bones), kept intact.
+  function drawFourPointPose(kpts) {
     var cw = videoEl.clientWidth;
     var ch = videoEl.clientHeight;
     if (!cw || !ch) return;
@@ -247,6 +264,115 @@
     });
   }
 
+  // New two-point drawing: the fixed DOWN / UP lines plus shoulders 5/6.
+  // The lines use the same normalized-to-canvas mapping as the keypoints, so
+  // what the user sees crossing a line is what the counter actually compares.
+  function drawTwoPointPose(kpts) {
+    var cw = videoEl.clientWidth;
+    var ch = videoEl.clientHeight;
+    if (!cw || !ch) return;
+
+    if (overlayEl.width !== cw || overlayEl.height !== ch) {
+      overlayEl.width = cw;
+      overlayEl.height = ch;
+    }
+
+    var ctx = overlayEl.getContext('2d');
+    ctx.clearRect(0, 0, cw, ch);
+    if (!videoEl.videoWidth || !videoEl.videoHeight) return;
+
+    var vw = videoEl.videoWidth;
+    var vh = videoEl.videoHeight;
+
+    // Match the video's object-fit: cover geometry, like the four-point draw.
+    var scale = Math.max(cw / vw, ch / vh);
+    var offX = (cw - vw * scale) / 2;
+    var offY = (ch - vh * scale) / 2;
+
+    function lineY(normY) { return normY * vh * scale + offY; }
+
+    // The canvas is mirrored by CSS, so labels are flipped back to stay legible.
+    function label(text, y, color) {
+      ctx.save();
+      ctx.translate(cw - 10, y - 6);
+      ctx.scale(-1, 1);
+      ctx.font = 'bold 14px sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillStyle = color;
+      ctx.fillText(text, 0, 0);
+      ctx.restore();
+    }
+
+    // Lines are always drawn, even before a person is detected.
+    ctx.save();
+    ctx.setLineDash([12, 8]);
+    ctx.lineWidth = 3;
+
+    ctx.strokeStyle = '#ef4444';
+    ctx.beginPath();
+    ctx.moveTo(0, lineY(counter.downLine));
+    ctx.lineTo(cw, lineY(counter.downLine));
+    ctx.stroke();
+    label('DOWN line (go below)', lineY(counter.downLine), '#ef4444');
+
+    ctx.strokeStyle = '#22c55e';
+    ctx.beginPath();
+    ctx.moveTo(0, lineY(counter.upLine));
+    ctx.lineTo(cw, lineY(counter.upLine));
+    ctx.stroke();
+    label('UP line (come back above)', lineY(counter.upLine), '#22c55e');
+    ctx.restore();
+
+    function point(index) {
+      var p = kpts && kpts[index];
+      if (!p || p.c < 0.4) return null;
+      return {
+        x: p.x * vw * scale + offX,
+        y: p.y * vh * scale + offY
+      };
+    }
+    var a = point(5);
+    var b = point(6);
+    if (!a || !b) return;
+
+    // Green = UP, amber = 180 ms hold running, red = DOWN.
+    var color = counter.pendingStage ? '#f59e0b'
+        : counter.stage === 'DOWN' ? '#ef4444' : '#22c55e';
+
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 6;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(a.x, a.y);
+    ctx.lineTo(b.x, b.y);
+    ctx.stroke();
+
+    [a, b].forEach(function (p) {
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 8, 0, Math.PI * 2);
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = color;
+      ctx.stroke();
+    });
+
+    // Midpoint marker: this is the value compared with the two lines.
+    var mx = (a.x + b.x) / 2;
+    var my = (a.y + b.y) / 2;
+    ctx.beginPath();
+    ctx.arc(mx, my, 6, 0, Math.PI * 2);
+    ctx.fillStyle = color;
+    ctx.fill();
+  }
+
+  // Single dispatch point; the method switch in squat-counter.js decides both
+  // counting and drawing.
+  function drawPose(kpts) {
+    if (counter.method === 'two-points') drawTwoPointPose(kpts);
+    else drawFourPointPose(kpts);
+  }
+
 
   // =========================
   // PROCESS YOLO RESULT
@@ -276,6 +402,39 @@
       processPose({ keypoints: kpts }, now == null ? performance.now() : now);
     }
   };
+
+
+  // =========================
+  // READY COUNTDOWN
+  // =========================
+
+  // The detection loop is not started until this finishes, so none of the
+  // frames used while getting into position can become reps. Mock mode uses
+  // the same virtual clock as rep counting, so 3 s is only 60 test frames.
+  function startCountingAfterCountdown() {
+    drawPose(null);   // draw the fixed lines while the user gets ready
+    countdownEl.textContent = '3';
+    countdownEl.classList.remove('hidden');
+    statusEl.textContent = 'Get ready — counting starts after the countdown.';
+
+    var countdownStart = clockNow();
+    function tick() {
+      if (finished) return;
+      var remaining = COUNTDOWN_MS - (clockNow() - countdownStart);
+      if (remaining <= 0) {
+        countdownEl.classList.add('hidden');
+        statusEl.textContent = counter.method === 'two-points'
+            ? 'Tracking shoulders. Cross the red line, then return above green.'
+            : 'YOLO ready. Stand upright to calibrate.';
+        requestAnimationFrame(poseLoop);
+        return;
+      }
+      var number = String(Math.ceil(remaining / 1000));
+      if (countdownEl.textContent !== number) countdownEl.textContent = number;
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
 
 
   // =========================
@@ -331,6 +490,7 @@
     }
 
     videoEl.srcObject = null;
+    countdownEl.classList.add('hidden');
 
     var ctx = overlayEl.getContext('2d');
     ctx.clearRect(0, 0, overlayEl.width, overlayEl.height);
@@ -373,8 +533,7 @@
         installMockVideo();
         pose = createMockPose();
         poseInfoEl.textContent = 'Model: ' + pose.model + ' · Device: ' + pose.device;
-        statusEl.textContent = 'Mock pose ready. Standing still to calibrate.';
-        requestAnimationFrame(poseLoop);
+        startCountingAfterCountdown();
         return;
       }
 
@@ -414,9 +573,7 @@
       }
 
       poseInfoEl.textContent = 'Model: ' + pose.model + ' · Device: ' + pose.device;
-      statusEl.textContent = 'YOLO ready. Stand upright to calibrate.';
-
-      requestAnimationFrame(poseLoop);
+      startCountingAfterCountdown();
 
     } catch (error) {
       console.error(error);

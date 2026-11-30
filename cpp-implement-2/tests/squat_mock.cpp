@@ -14,6 +14,13 @@ constexpr char kSquatScript[] = R"JS((function () {
     if (mock && mock.enabled && !mock.cameraRequested) signal('squat:no-camera');
     if (mock && mock.detectCount > 30) signal('squat:detecting');
 
+    // The ready countdown must appear, then disappear before reps finish.
+    var countdown = document.getElementById('countdown');
+    if (countdown && !countdown.classList.contains('hidden') &&
+        countdown.textContent === '3') signal('squat:countdown-3');
+    if (countdown && countdown.classList.contains('hidden') &&
+        seen['squat:countdown-3']) signal('squat:countdown-done');
+
     var reps = document.getElementById('squat-reps');
     if (reps && reps.textContent === '10 / 10') signal('squat:10-reps');
     var stage = document.getElementById('squat-stage');
@@ -51,6 +58,7 @@ constexpr char kSquatScript[] = R"JS((function () {
     }
 
     if (seen['squat:no-camera'] && seen['squat:detecting'] &&
+        seen['squat:countdown-3'] && seen['squat:countdown-done'] &&
         seen['squat:overlay-drawn'] && seen['squat:10-reps'] &&
         seen['squat:done'] && seen['squat:gpu-info-mock'] &&
         seen['squat:vram-info-mock'] && seen['squat:calorie-popup']) {
@@ -78,7 +86,8 @@ TEST_CASE("Squat mock runs the full ten reps without a camera",
     REQUIRE(WaitForNonEmptyFile(testApp.dumpFile, 3000));
 
     const std::vector<std::string> requiredMessages{
-        "squat:no-camera", "squat:detecting", "squat:overlay-drawn",
+        "squat:no-camera", "squat:detecting", "squat:countdown-3",
+        "squat:countdown-done", "squat:overlay-drawn",
         "squat:10-reps", "squat:done", "squat:gpu-info-mock",
         "squat:vram-info-mock", "squat:calorie-popup"};
     REQUIRE(WaitForAllMessages(testApp.messageLog, requiredMessages, 15000));

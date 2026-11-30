@@ -192,6 +192,25 @@ body {
   font-size: 1.5rem;
 }
 
+/* Ready countdown over the workout camera; reps start after it disappears. */
+.ui-countdown {
+  position: absolute;
+  inset: 0;
+  z-index: 15;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  font-size: clamp(6rem, 22vw, 14rem);
+  font-weight: 900;
+  line-height: 1;
+  pointer-events: none;
+  text-shadow:
+    -4px -4px 0 #000000, 4px -4px 0 #000000,
+    -4px 4px 0 #000000, 4px 4px 0 #000000,
+    0 8px 28px rgba(0, 0, 0, 0.7);
+}
+
 /* Small utility classes used by the screen markup */
 .flex { display: flex; }
 .flex-col { flex-direction: column; }

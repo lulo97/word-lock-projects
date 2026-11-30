@@ -18,7 +18,7 @@ constexpr char kAlphabetScript[] = R"JS((async function () {
   }
   signal('ka:page');
 
-  var picked = await window.app.call('kana:getRandom');
+  var picked = await window.app.call('japaneseDrawUnit:getRandom');
   if (!picked || !picked.id || !picked.glyph || !picked.romaji ||
       !Array.isArray(picked.strokes) || picked.strokes.length === 0 ||
       typeof picked.strokes[0] !== 'string') {
@@ -31,7 +31,7 @@ constexpr char kAlphabetScript[] = R"JS((async function () {
   // through the host so the test does not depend on insert order.
   var count = 0;
   for (var code = 0x3041; code <= 0x309F; ++code) {
-    var row = await window.app.call('kana:get', { idValue: String(code) });
+    var row = await window.app.call('japaneseDrawUnit:get', { idValue: String(code) });
     if (row && row.id === code) ++count;
   }
   if (count === 46) signal('ka:46');
@@ -39,15 +39,15 @@ constexpr char kAlphabetScript[] = R"JS((async function () {
   window.app.send('task:log', { task: 'alphabet', ref: picked.id });
   signal('ka:logged');
   var saved = await window.app.call('ignoreWords:save',
-                                    { english: '', japanese: '', kana: 'あ, い' });
+                                    { english: '', japanese: '', japaneseDrawUnit: 'あ, い' });
   if (saved && saved.ok) signal('ka:ignore-save');
   var rejected = await window.app.call('ignoreWords:save',
-                                       { english: '', japanese: '', kana: 'ああ' });
+                                       { english: '', japanese: '', japaneseDrawUnit: 'ああ' });
   if (rejected && rejected.ok === false) signal('ka:ignore-reject');
 
   var leaks = 0;
   for (var k = 0; k < 80; ++k) {
-    var next = await window.app.call('kana:getRandom');
+    var next = await window.app.call('japaneseDrawUnit:getRandom');
     if (next && (next.glyph === '\u3042' || next.glyph === '\u3044')) ++leaks;
   }
   if (leaks === 0) signal('ka:ignore-filter');
@@ -56,7 +56,7 @@ constexpr char kAlphabetScript[] = R"JS((async function () {
 
 }  // namespace
 
-TEST_CASE("Alphabet task loads kana rows and records an attempt",
+TEST_CASE("Alphabet task loads japanese draw unit rows and records an attempt",
           "[alphabet][database][runtime]") {
     REQUIRE(std::filesystem::exists(AppExecutablePath()));
 

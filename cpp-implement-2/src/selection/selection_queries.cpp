@@ -8,9 +8,9 @@ namespace {
 
 using namespace selection_detail;
 
-std::vector<std::string> IgnoredKana() {
+std::vector<std::string> IgnoredJapaneseDrawUnit() {
     std::vector<std::string> values;
-    for (const std::wstring& glyph : g_settings.ignoreWords.kana) {
+    for (const std::wstring& glyph : g_settings.ignoreWords.japaneseDrawUnit) {
         if (!glyph.empty()) values.push_back(WideToUtf8(glyph));
     }
     return values;
@@ -75,16 +75,16 @@ std::vector<SelectionCandidate> GetMcqSelectionCandidates(int rangeDays) {
     return Run(query);
 }
 
-std::vector<SelectionCandidate> GetKanaSelectionCandidates(const std::wstring& script,
+std::vector<SelectionCandidate> GetJapaneseDrawUnitSelectionCandidates(const std::wstring& script,
                                                            int rangeDays) {
     EnsureCandidateTables();
     CandidateQuery query;
-    query.sql = "SELECT k.id, COUNT(i.id) FROM kana_character k "
+    query.sql = "SELECT k.id, COUNT(i.id) FROM japanese_draw_unit k "
                 "LEFT JOIN task_item i ON i.ref_id = k.id AND i.task_id = ?";
     query.bindings.push_back(SqlBinding::Int(static_cast<int>(TaskType::Alphabet)));
     query.AddDate("i", rangeDays);
     query.AddWhere("k.script = ?", {WideToUtf8(NormalizeScript(script))});
-    const auto ignored = IgnoredKana();
+    const auto ignored = IgnoredJapaneseDrawUnit();
     if (!ignored.empty()) {
         query.AddWhere("k.glyph NOT IN (" + InList(ignored.size()) + ")", ignored);
     }

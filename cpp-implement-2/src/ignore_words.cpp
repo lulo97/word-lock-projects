@@ -57,7 +57,7 @@ std::vector<std::wstring> ParseIgnoreWords(const std::wstring& value, bool japan
     return words;
 }
 
-std::vector<std::wstring> ParseIgnoreKana(const std::wstring& value) {
+std::vector<std::wstring> ParseIgnoreJapaneseDrawUnit(const std::wstring& value) {
     // Same rules as Japanese words: one line, commas, Japanese script only...
     std::vector<std::wstring> words = ParseIgnoreWords(value, true);
     for (const std::wstring& w : words) {

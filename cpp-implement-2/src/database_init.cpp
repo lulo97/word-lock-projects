@@ -37,7 +37,7 @@ void InitializeDatabase() {
                "PRIMARY KEY(lang, voice, text))");
     ExecuteSql("CREATE INDEX IF NOT EXISTS idx_tts_cache_last_used "
                "ON tts_cache(last_used_at)");
-    EnsureKanaTable();
+    EnsureJapaneseDrawUnitTable();
     EnsureTaskLogTables();
 
     EnsureColumn("english_word", "examples_vi", "TEXT NOT NULL DEFAULT '[]'");
@@ -88,7 +88,7 @@ void InitializeDatabase() {
         "svg_icon=excluded.svg_icon", kCherryBlossomIcon);
     runSeed(sql); sqlite3_free(sql);
 
-    SeedKanaData();
+    SeedJapaneseDrawUnitData();
     SeedTestData();
 }
 

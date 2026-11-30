@@ -22,8 +22,8 @@ std::wstring BuildWebViewConfigUiJson() {
     json += L",\"taskCheckboxIds\":[" + Quoted(L"englishWord") + L"," + Quoted(L"multipleChoice") + L"," + Quoted(L"japaneseWord") + L"," + Quoted(L"dumbbellWorkout") + L"," + Quoted(L"squatWorkout") + L"," + Quoted(L"japaneseAlphabet") + L"]}";
 
     json += L",\"ignoreWords\":{\"defaultLanguage\":" + Quoted(kDefaultLanguage);
-    json += L",\"languages\":[" + Quoted(kDefaultLanguage) + L"," + Quoted(L"japanese") + L"," + Quoted(L"kana") + L"]";
-    json += L",\"hints\":{\"english\":" + Quoted(kHintEnglish) + L",\"japanese\":" + Quoted(kHintJapanese) + L",\"kana\":" + Quoted(kHintKana) + L"}}";
+    json += L",\"languages\":[" + Quoted(kDefaultLanguage) + L"," + Quoted(L"japanese") + L"," + Quoted(L"japaneseDrawUnit") + L"]";
+    json += L",\"hints\":{\"english\":" + Quoted(kHintEnglish) + L",\"japanese\":" + Quoted(kHintJapanese) + L",\"japaneseDrawUnit\":" + Quoted(kHintJapaneseDrawUnit) + L"}}";
     return json;
 }
 

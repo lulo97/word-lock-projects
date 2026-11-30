@@ -1,11 +1,11 @@
 (function () {
   'use strict';
-  const CFG = window.appConfig.kana;
-  const BOX = window.KanaScore.BOX;
+  const CFG = window.appConfig.japaneseDrawUnit;
+  const BOX = window.JapaneseDrawUnitScore.BOX;
   const PEN = CFG.penWidth, GHOST = CFG.ghostWidth;        // line widths in box units
   const FILTER = CFG.filter, MIN_STEP = CFG.minStep;  // 1 = raw mouse; lower = smoother but laggier
 
-  class KanaPad {
+  class JapaneseDrawUnitPad {
     constructor(canvas, onStroke) {
       this.cv = canvas; this.g = canvas.getContext('2d'); this.onStroke = onStroke;
       this.ref = []; this.strokes = []; this.cur = null; this.rejected = null;
@@ -20,7 +20,7 @@
     }
 
     setReference(paths) {               // array of SVG path strings from the DB
-      this.ref = paths.map((d) => ({ path: new Path2D(d), pts: window.KanaScore.samplePath(d, CFG.guideSampleCount) }));
+      this.ref = paths.map((d) => ({ path: new Path2D(d), pts: window.JapaneseDrawUnitScore.samplePath(d, CFG.guideSampleCount) }));
       this.resize();
     }
     restyle(redraw = true) {             // re-read theme colors (call on theme:changed)
@@ -64,7 +64,7 @@
       const raw = this.cur.concat([this.point(e)]);   // snap the end to the release point
       this.cur = null;
       if (raw.length >= 3) {
-        const pts = window.KanaScore.smooth(raw);
+        const pts = window.JapaneseDrawUnitScore.smooth(raw);
         if (this.onStroke(pts)) this.strokes.push(pts);
         else this.rejected = { pts, t: performance.now() };
       }
@@ -121,5 +121,5 @@
       }
     }
   }
-  window.KanaPad = KanaPad;
+  window.JapaneseDrawUnitPad = JapaneseDrawUnitPad;
 })();

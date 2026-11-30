@@ -57,7 +57,7 @@ automatically.
   integrated one. Switch `BACKEND` in `pose-select.js` to `'mediapipe'` to use MediaPipe instead.
   The tracker still exposes `window.__dumbbellTest.feedPose(left, right, null, now)` for
   synthetic poses.
-- **Japanese alphabet:** 46 hiragana are seeded into `kana_character` from KanjiVG SVG stroke
+- **Japanese alphabet:** 46 hiragana are seeded into `japanese_draw_unit` from KanjiVG SVG stroke
   paths. One character is chosen at a time (least practised first, with randomness), and the
   WebView canvas scores stroke accuracy and whole-shape overlap locally. Romaji and an example
   word stay on screen while drawing. Strokes can be undone (`Backspace` / `Ctrl+Z`), cleared
@@ -77,7 +77,7 @@ automatically.
   `%USERPROFILE%\pomodoro_lock_cpp\pomodoro_lock_cpp.db`. The separate folder and database
   name keep this app isolated from the Electron `PomodoroLock` app.
 - Ignore words are filtered case-insensitively from random English and Japanese queries. The
-  Alphabet tab adds single-character kana entries that are excluded from the alphabet task.
+  Alphabet tab adds single-character Japanese draw unit entries that are excluded from the alphabet task.
 - Speech posts `{"input","lang","voice":"female"}` to `http://127.0.0.1:8080/tts`; when the
   server is unavailable, automatic speech stays quiet while button clicks show an error.
 - Successful speech is cached in the `tts_cache` table as un-gained OGG bytes, keyed by
@@ -139,7 +139,7 @@ CMake copies all HTML/CSS/JS assets, `sqlite3.dll`, `WebView2Loader.dll`, and th
 into `build\Release`.
 
 Stroke data for the alphabet task is generated once with
-`python tools/build_kana_seed.py` (requires internet) and committed as `src/kana_seed_data.cpp`.
+`python tools/build_japanese_draw_unit_seed.py` (requires internet) and committed as `src/japanese_draw_unit_seed_data.cpp`.
 Stroke shapes are derived from [KanjiVG](https://kanjivg.tagaini.net/) by Ulrich Apel,
 licensed under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
 

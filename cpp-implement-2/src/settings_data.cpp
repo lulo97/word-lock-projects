@@ -27,7 +27,7 @@ std::wstring BuildSettingsDataJson() {
     json += L",\"caloriePerRep\":" + std::to_wstring(kCaloriePerRep);
     json += L",\"ignoreWords\":{\"english\":" + JsonStringArray(g_settings.ignoreWords.english) +
             L",\"japanese\":" + JsonStringArray(g_settings.ignoreWords.japanese) +
-            L",\"kana\":" + JsonStringArray(g_settings.ignoreWords.kana) + L"}";
+            L",\"japaneseDrawUnit\":" + JsonStringArray(g_settings.ignoreWords.japaneseDrawUnit) + L"}";
     json += L"}";
     return json;
 }

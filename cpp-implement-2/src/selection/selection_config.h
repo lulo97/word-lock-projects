@@ -9,10 +9,10 @@ enum class SelectionCategory {
     English,
     Japanese,
     Mcq,
-    Kana,
+    JapaneseDrawUnit,
     // Convenience aliases for callers that spell these names differently.
     MCQ = Mcq,
-    Alphabet = Kana
+    Alphabet = JapaneseDrawUnit
 };
 
 // How many days LeastAttemptsInRange looks back when a category is configured

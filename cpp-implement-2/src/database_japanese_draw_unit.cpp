@@ -1,10 +1,12 @@
 #include "app.h"
-#include "kana_seed.h"
+#include "japanese_draw_unit_seed.h"
 
 namespace pomodorolockcpp {
 
-void EnsureKanaTable() {
-    ExecuteSql("CREATE TABLE IF NOT EXISTS kana_character ("
+void EnsureJapaneseDrawUnitTable() {
+    // japanese_draw_unit: a single Japanese learning unit for drawing practice -
+    // one hiragana character, one katakana character, or one kanji word.
+    ExecuteSql("CREATE TABLE IF NOT EXISTS japanese_draw_unit ("
                "id INTEGER PRIMARY KEY, "  // Unicode code point
                "script TEXT NOT NULL CHECK (script IN ('hiragana','katakana','kanji')), "
                "glyph TEXT NOT NULL UNIQUE CHECK (length(glyph) = 1), "
@@ -14,23 +16,23 @@ void EnsureKanaTable() {
                "example_meaning TEXT NOT NULL DEFAULT '', "
                "stroke_count INTEGER NOT NULL, "
                "strokes TEXT NOT NULL DEFAULT '[]')");
-    ExecuteSql("CREATE INDEX IF NOT EXISTS idx_kana_script ON kana_character(script)");
+    ExecuteSql("CREATE INDEX IF NOT EXISTS idx_japanese_draw_unit_script ON japanese_draw_unit(script)");
 }
 
-void SeedKanaData() {
+void SeedJapaneseDrawUnitData() {
     if (g_db == nullptr) return;
     ExecuteSql("BEGIN");  // one transaction = fast
     sqlite3_stmt* st = nullptr;
     const char* sql =
-        "INSERT INTO kana_character (id, script, glyph, romaji, example_word, "
+        "INSERT INTO japanese_draw_unit (id, script, glyph, romaji, example_word, "
         "example_reading, example_meaning, stroke_count, strokes) "
         "VALUES (?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET "
         "romaji=excluded.romaji, example_word=excluded.example_word, "
         "example_reading=excluded.example_reading, example_meaning=excluded.example_meaning, "
         "stroke_count=excluded.stroke_count, strokes=excluded.strokes";
     if (sqlite3_prepare_v2(g_db, sql, -1, &st, nullptr) == SQLITE_OK) {
-        for (std::size_t i = 0; i < kKanaSeedCount; ++i) {
-            const KanaSeedRow& r = kKanaSeed[i];
+        for (std::size_t i = 0; i < kJapaneseDrawUnitSeedCount; ++i) {
+            const JapaneseDrawUnitSeedRow& r = kJapaneseDrawUnitSeed[i];
             sqlite3_reset(st);
             sqlite3_bind_int(st, 1, r.id);
             sqlite3_bind_text(st, 2, r.script, -1, SQLITE_STATIC);

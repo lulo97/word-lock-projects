@@ -59,7 +59,7 @@ enum class TaskType { English, Mcq, Japanese, Dumbbell, Alphabet, Squat };
 struct IgnoreWords {
     std::vector<std::wstring> english;
     std::vector<std::wstring> japanese;
-    std::vector<std::wstring> kana;
+    std::vector<std::wstring> japaneseDrawUnit;
 };
 
 struct AppSettings {
@@ -245,8 +245,8 @@ bool ExecuteSql(const char* sql);
 bool EnsureColumn(const char* table, const char* column, const char* definition);
 void InitializeDatabase();
 void SeedTestData();
-void EnsureKanaTable();
-void SeedKanaData();
+void EnsureJapaneseDrawUnitTable();
+void SeedJapaneseDrawUnitData();
 std::wstring GetDatabaseInfoJson();
 void StartGpuInfoMonitor();
 std::wstring GetGpuInfoJson();
@@ -287,7 +287,7 @@ void HideIgnoreWordsWindow();
 LRESULT CALLBACK IgnoreWordsWndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam);
 bool IsJapaneseScriptWord(const std::wstring& word);
 std::vector<std::wstring> ParseIgnoreWords(const std::wstring& value, bool japanese);
-std::vector<std::wstring> ParseIgnoreKana(const std::wstring& value);
+std::vector<std::wstring> ParseIgnoreJapaneseDrawUnit(const std::wstring& value);
 bool TryGetStringArrayField(const std::wstring& json,
                             const std::wstring& key,
                             std::vector<std::wstring>& out);
@@ -452,7 +452,7 @@ std::wstring GetRandomMcqJson();
 std::wstring GetMcqJson(int id);
 std::wstring GetRandomJapaneseWordJson();
 std::wstring GetJapaneseWordJson(int id);
-std::wstring GetRandomKanaJson(const std::wstring& script);
-std::wstring GetKanaJson(int id);
+std::wstring GetRandomJapaneseDrawUnitJson(const std::wstring& script);
+std::wstring GetJapaneseDrawUnitJson(int id);
 
 }  // namespace pomodorolockcpp

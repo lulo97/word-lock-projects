@@ -10,25 +10,25 @@ bool HandleIgnoreWordsMessage(const std::wstring& type, const std::wstring& mess
     } else if (type == L"ignoreWords:get") {
         reply(L"{\"english\":" + JsonStringArray(g_settings.ignoreWords.english) +
               L",\"japanese\":" + JsonStringArray(g_settings.ignoreWords.japanese) +
-              L",\"kana\":" + JsonStringArray(g_settings.ignoreWords.kana) + L"}");
+              L",\"japaneseDrawUnit\":" + JsonStringArray(g_settings.ignoreWords.japaneseDrawUnit) + L"}");
     } else if (type == L"ignoreWords:save") {
         std::wstring englishText;
         std::wstring japaneseText;
-        std::wstring kanaText;
+        std::wstring japaneseDrawUnitText;
         TryGetStringField(message, L"english", englishText);
         TryGetStringField(message, L"japanese", japaneseText);
-        TryGetStringField(message, L"kana", kanaText);
+        TryGetStringField(message, L"japaneseDrawUnit", japaneseDrawUnitText);
         try {
             IgnoreWords words;
             words.english = ParseIgnoreWords(englishText, false);
             words.japanese = ParseIgnoreWords(japaneseText, true);
-            words.kana = ParseIgnoreKana(kanaText);
+            words.japaneseDrawUnit = ParseIgnoreJapaneseDrawUnit(japaneseDrawUnitText);
             g_settings.ignoreWords = std::move(words);
             SaveSettings();
             reply(L"{\"ok\":true,\"words\":{\"english\":" +
                   JsonStringArray(g_settings.ignoreWords.english) +
                   L",\"japanese\":" + JsonStringArray(g_settings.ignoreWords.japanese) +
-                  L",\"kana\":" + JsonStringArray(g_settings.ignoreWords.kana) + L"}}");
+                  L",\"japaneseDrawUnit\":" + JsonStringArray(g_settings.ignoreWords.japaneseDrawUnit) + L"}}");
         } catch (...) {
             reply(L"{\"ok\":false,\"error\":" + JsLiteral(kIgnoreError) + L"}");
         }

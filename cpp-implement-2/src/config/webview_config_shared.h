@@ -130,32 +130,32 @@ constexpr double kCaloriePositionRange = 0.34;
 constexpr int kCalorieRoundFactor = 10;
 constexpr int kCalorieDecimalPlaces = 1;
 
-constexpr int kKanaBox = 109;
-constexpr int kKanaSampleCount = 32;
-constexpr double kKanaGate = 0.12;
-constexpr double kKanaDMax = 0.20;
-constexpr int kKanaPassScore = 70;
+constexpr int kJapaneseDrawUnitBox = 109;
+constexpr int kJapaneseDrawUnitSampleCount = 32;
+constexpr double kJapaneseDrawUnitGate = 0.12;
+constexpr double kJapaneseDrawUnitDMax = 0.20;
+constexpr int kJapaneseDrawUnitPassScore = 70;
 inline const wchar_t kSvgNamespace[] = L"http://www.w3.org/2000/svg";
-constexpr int kKanaMaskResolution = 128;
-constexpr int kKanaThinWidth = 3;
-constexpr int kKanaThickWidth = 9;
-constexpr double kKanaStrokeWeight = 0.7;
-constexpr int kKanaShapeWeight = 30;
-constexpr int kKanaSmoothMinSamples = 8;
-constexpr int kKanaSmoothMaxSamples = 120;
-constexpr int kKanaChaikinIterations = 2;
-constexpr int kKanaRejectMs = 450;
-constexpr double kKanaPenWidth = 1.7;
-constexpr double kKanaGhostWidth = 3.6;
-constexpr double kKanaFilter = 0.5;
-constexpr double kKanaMinStep = 0.3;
-constexpr double kKanaGuideAlphaNext = 0.5;
-constexpr double kKanaGuideAlphaIdle = 0.2;
-constexpr double kKanaBadgeOffset = 3.4;
-constexpr double kKanaBadgeRadius = 2.7;
-constexpr double kKanaBadgeTextDy = 0.2;
-constexpr int kKanaGuideSampleCount = 100;
-inline const wchar_t kKanaBadgeFont[] = L"700 3.5px ";
+constexpr int kJapaneseDrawUnitMaskResolution = 128;
+constexpr int kJapaneseDrawUnitThinWidth = 3;
+constexpr int kJapaneseDrawUnitThickWidth = 9;
+constexpr double kJapaneseDrawUnitStrokeWeight = 0.7;
+constexpr int kJapaneseDrawUnitShapeWeight = 30;
+constexpr int kJapaneseDrawUnitSmoothMinSamples = 8;
+constexpr int kJapaneseDrawUnitSmoothMaxSamples = 120;
+constexpr int kJapaneseDrawUnitChaikinIterations = 2;
+constexpr int kJapaneseDrawUnitRejectMs = 450;
+constexpr double kJapaneseDrawUnitPenWidth = 1.7;
+constexpr double kJapaneseDrawUnitGhostWidth = 3.6;
+constexpr double kJapaneseDrawUnitFilter = 0.5;
+constexpr double kJapaneseDrawUnitMinStep = 0.3;
+constexpr double kJapaneseDrawUnitGuideAlphaNext = 0.5;
+constexpr double kJapaneseDrawUnitGuideAlphaIdle = 0.2;
+constexpr double kJapaneseDrawUnitBadgeOffset = 3.4;
+constexpr double kJapaneseDrawUnitBadgeRadius = 2.7;
+constexpr double kJapaneseDrawUnitBadgeTextDy = 0.2;
+constexpr int kJapaneseDrawUnitGuideSampleCount = 100;
+inline const wchar_t kJapaneseDrawUnitBadgeFont[] = L"700 3.5px ";
 
 inline const wchar_t kChatBase[] = L"http://127.0.0.1:8080";
 inline const wchar_t kChatHealthPath[] = L"/health";
@@ -196,7 +196,7 @@ inline const wchar_t kHintJapanese[] =
     L"Comma-separated kanji, hiragana or katakana only, e.g. "
     L"\u3053\u3093\u306b\u3061\u306f, \u30b3\u30f3\u30cb\u30c1\u30cf, "
     L"\u4eca\u65e5\u306f";
-inline const wchar_t kHintKana[] =
+inline const wchar_t kHintJapaneseDrawUnit[] =
     L"Comma-separated single hiragana characters only, e.g. "
     L"\u3042, \u3044, \u3046";
 

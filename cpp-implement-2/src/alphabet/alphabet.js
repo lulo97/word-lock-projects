@@ -1,8 +1,8 @@
 (function () {
   'use strict';
   const $ = (id) => document.getElementById(id);
-  const S = window.KanaScore;
-  let kana = null, pad = null, scores = [], finalScore = null, leaving = false;
+  const S = window.JapaneseDrawUnitScore;
+  let unit = null, pad = null, scores = [], finalScore = null, leaving = false;
 
   function say(text, state) {
     const el = $('feedback');
@@ -55,13 +55,13 @@
 
   async function finish() {
     if (leaving) return;
-    if (kana) {
+    if (unit) {
       if (finalScore === null) { refresh('Finish all strokes first', 'bad'); return; }
       // Every finished drawing counts as an attempt, regardless of score.
     }
     leaving = true;
-    if (kana) {
-      app.send('task:log', { task: 'alphabet', ref: kana.id });
+    if (unit) {
+      app.send('task:log', { task: 'alphabet', ref: unit.id });
     }
     app.exitTask();                      // host then shows the countdown
   }
@@ -76,18 +76,18 @@
   document.querySelectorAll('button').forEach((b) => b.addEventListener('mousedown', (e) => e.preventDefault()));
 
   async function start() {
-    try { kana = await app.call('kana:getRandom'); } catch (e) { kana = null; }
-    if (!kana) {                         // everything ignored, or DB unavailable
+    try { unit = await app.call('japaneseDrawUnit:getRandom'); } catch (e) { unit = null; }
+    if (!unit) {                         // everything ignored, or DB unavailable
       $('romaji').textContent = '-'; $('example').textContent = '-';
       $('pad-wrap').hidden = true;
       say('Nothing to practise (every character is ignored). Press Enter to exit.');
       app.reveal();
       return;
     }
-    $('romaji').textContent = kana.romaji;
-    $('example').textContent = `${kana.example_word} (${kana.example_reading}) - ${kana.example_meaning}`;
-    pad = new window.KanaPad($('pad'), onStroke);
-    pad.setReference(kana.strokes);
+    $('romaji').textContent = unit.romaji;
+    $('example').textContent = `${unit.example_word} (${unit.example_reading}) - ${unit.example_meaning}`;
+    pad = new window.JapaneseDrawUnitPad($('pad'), onStroke);
+    pad.setReference(unit.strokes);
     app.on('theme:changed', () => pad.restyle());
     $('undo').onclick = undo; $('clear').onclick = clearAll; $('guide').onclick = toggleGuide;
     refresh();

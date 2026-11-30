@@ -15,7 +15,7 @@ std::vector<SelectionCandidate> GetTaskSelectionCandidates(int rangeDays = 0);
 std::vector<SelectionCandidate> GetEnglishSelectionCandidates(int rangeDays = 0);
 std::vector<SelectionCandidate> GetJapaneseSelectionCandidates(int rangeDays = 0);
 std::vector<SelectionCandidate> GetMcqSelectionCandidates(int rangeDays = 0);
-std::vector<SelectionCandidate> GetKanaSelectionCandidates(
+std::vector<SelectionCandidate> GetJapaneseDrawUnitSelectionCandidates(
     const std::wstring& script = L"hiragana", int rangeDays = 0);
 
 // Short aliases used by the integration points.
@@ -31,9 +31,9 @@ inline std::vector<SelectionCandidate> GetJapaneseCandidates(int rangeDays = 0) 
 inline std::vector<SelectionCandidate> GetMcqCandidates(int rangeDays = 0) {
     return GetMcqSelectionCandidates(rangeDays);
 }
-inline std::vector<SelectionCandidate> GetKanaCandidates(
+inline std::vector<SelectionCandidate> GetJapaneseDrawUnitCandidates(
     const std::wstring& script = L"hiragana", int rangeDays = 0) {
-    return GetKanaSelectionCandidates(script, rangeDays);
+    return GetJapaneseDrawUnitSelectionCandidates(script, rangeDays);
 }
 
 }  // namespace pomodorolockcpp

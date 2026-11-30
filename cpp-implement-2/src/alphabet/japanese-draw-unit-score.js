@@ -1,6 +1,6 @@
 (function () {
   'use strict';
-  const CFG = window.appConfig.kana;
+  const CFG = window.appConfig.japaneseDrawUnit;
   const BOX = CFG.box, N = CFG.sampleCount;
   const GATE = CFG.gate;   // stroke accepted if mean distance <= gate * box
   const D_MAX = CFG.dMax;  // distance worth 0 points
@@ -100,5 +100,5 @@
     return Math.round(CFG.strokeWeight * avg + CFG.shapeWeight * ov.f1);
   }
 
-  window.KanaScore = { BOX, PASS, samplePath, smooth, checkStroke, overlap, total };
+  window.JapaneseDrawUnitScore = { BOX, PASS, samplePath, smooth, checkStroke, overlap, total };
 })();

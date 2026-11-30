@@ -5,7 +5,7 @@
 
   var tabEnglishEl = document.getElementById('tabEnglish');
   var tabJapaneseEl = document.getElementById('tabJapanese');
-  var tabKanaEl = document.getElementById('tabKana');
+  var tabJapaneseDrawUnitEl = document.getElementById('tabJapaneseDrawUnit');
   var hintEl = document.getElementById('hint');
   var wordsEl = document.getElementById('words');
   var errorEl = document.getElementById('error');
@@ -26,7 +26,7 @@
   function render() {
     tabEnglishEl.setAttribute('aria-selected', String(activeLanguage === 'english'));
     tabJapaneseEl.setAttribute('aria-selected', String(activeLanguage === 'japanese'));
-    tabKanaEl.setAttribute('aria-selected', String(activeLanguage === 'kana'));
+    tabJapaneseDrawUnitEl.setAttribute('aria-selected', String(activeLanguage === 'japaneseDrawUnit'));
     hintEl.textContent = hints[activeLanguage];
     wordsEl.value = drafts[activeLanguage];
     hideError();
@@ -40,7 +40,7 @@
 
   tabEnglishEl.addEventListener('click', function () { switchLanguage('english'); });
   tabJapaneseEl.addEventListener('click', function () { switchLanguage('japanese'); });
-  tabKanaEl.addEventListener('click', function () { switchLanguage('kana'); });
+  tabJapaneseDrawUnitEl.addEventListener('click', function () { switchLanguage('japaneseDrawUnit'); });
   wordsEl.addEventListener('input', hideError);
 
   cancelEl.addEventListener('click', function () {
@@ -54,7 +54,7 @@
       result = await window.app.call('ignoreWords:save', {
         english: drafts.english,
         japanese: drafts.japanese,
-        kana: drafts.kana
+        japaneseDrawUnit: drafts.japaneseDrawUnit
       });
     } catch (error) {
       result = null;
@@ -68,7 +68,7 @@
     drafts = {
       english: result.words.english.join(', '),
       japanese: result.words.japanese.join(', '),
-      kana: (result.words.kana || []).join(', ')
+      japaneseDrawUnit: (result.words.japaneseDrawUnit || []).join(', ')
     };
     render();
     window.app.send('ignoreWords:close');
@@ -85,7 +85,7 @@
     drafts = {
       english: (words.english || []).join(', '),
       japanese: (words.japanese || []).join(', '),
-      kana: (words.kana || []).join(', ')
+      japaneseDrawUnit: (words.japaneseDrawUnit || []).join(', ')
     };
     render();
   }

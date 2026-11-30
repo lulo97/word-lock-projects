@@ -62,7 +62,7 @@ int ScalarInt(const std::string& sql) {
 void OpenSelectionDatabase() {
     REQUIRE(sqlite3_open(":memory:", &g_db) == SQLITE_OK);
     EnsureTaskLogTables();
-    EnsureKanaTable();
+    EnsureJapaneseDrawUnitTable();
     Execute("CREATE TABLE english_word (id INTEGER PRIMARY KEY, word TEXT NOT NULL, "
             "examples TEXT NOT NULL DEFAULT '[]', examples_vi TEXT NOT NULL DEFAULT '[]')");
     Execute("CREATE TABLE japanese_word (id INTEGER PRIMARY KEY, kanji TEXT NOT NULL, "
@@ -80,7 +80,7 @@ void OpenSelectionDatabase() {
     Execute("INSERT INTO mcq (id, question, answers, correct_answer_idx, explanation) VALUES "
             "(30, 'one', '[\"a\",\"b\"]', 1, 'eight'), "
             "(31, 'two', '[\"a\",\"b\"]', 0, 'explanation')");
-    Execute("INSERT INTO kana_character (id, script, glyph, romaji, stroke_count) VALUES "
+    Execute("INSERT INTO japanese_draw_unit (id, script, glyph, romaji, stroke_count) VALUES "
             "(0x3042, 'hiragana', '\xe3\x81\x82', 'a', 1), "
             "(0x3044, 'hiragana', '\xe3\x81\x84', 'i', 1), "
             "(0x30A2, 'katakana', '\xe3\x82\xa2', 'a', 1)");
@@ -163,9 +163,9 @@ TEST_CASE("Round-robin cursors are independent per context", "[unit][selection]"
     ContextGuard guard;
     ClearSelectionContextLastIds();
     SetSelectionContextLastId("english", 10);
-    SetSelectionContextLastId("kana:hiragana", 0x3042);
+    SetSelectionContextLastId("japaneseDrawUnit:hiragana", 0x3042);
     REQUIRE(GetSelectionContextLastId("english") == 10);
-    REQUIRE(GetSelectionContextLastId("kana:katakana") == -1);
+    REQUIRE(GetSelectionContextLastId("japaneseDrawUnit:katakana") == -1);
     REQUIRE(GetSelectionContextLastId("english") == 10);
     ClearSelectionContextLastIds();
     REQUIRE(GetSelectionContextLastId("english") == -1);
@@ -176,7 +176,7 @@ TEST_CASE("Configuration uses all-time least attempts, test mode uses round robi
     TestModeGuard guard(false);
     for (SelectionCategory category : {SelectionCategory::Task, SelectionCategory::English,
                                        SelectionCategory::Japanese, SelectionCategory::Mcq,
-                                       SelectionCategory::Kana}) {
+                                       SelectionCategory::JapaneseDrawUnit}) {
         REQUIRE(GetSelectionMethod(category) == SelectionMethod::LeastAttemptsAllTime);
         REQUIRE(GetAttemptRangeDays(category) == 0);
     }
@@ -185,7 +185,7 @@ TEST_CASE("Configuration uses all-time least attempts, test mode uses round robi
         TestModeGuard testMode(true);
         for (SelectionCategory category : {SelectionCategory::Task, SelectionCategory::English,
                                            SelectionCategory::Japanese, SelectionCategory::Mcq,
-                                           SelectionCategory::Kana}) {
+                                           SelectionCategory::JapaneseDrawUnit}) {
             REQUIRE(GetSelectionMethod(category) == SelectionMethod::RoundRobin);
         }
     }
@@ -203,9 +203,9 @@ TEST_CASE("Candidate queries count task_item attempts and keep zero-attempt rows
     REQUIRE(Counts(GetEnglishCandidates()) == std::map<int, int>{{10, 3}, {11, 0}, {12, 0}});
     REQUIRE(Counts(GetJapaneseCandidates()) == std::map<int, int>{{20, 0}, {21, 1}});
     REQUIRE(Counts(GetMcqCandidates()) == std::map<int, int>{{30, 1}, {31, 0}});
-    REQUIRE(Counts(GetKanaCandidates(L"hiragana")) ==
+    REQUIRE(Counts(GetJapaneseDrawUnitCandidates(L"hiragana")) ==
             std::map<int, int>{{0x3042, 2}, {0x3044, 0}});
-    REQUIRE(Counts(GetKanaCandidates(L"katakana")) == std::map<int, int>{{0x30A2, 0}});
+    REQUIRE(Counts(GetJapaneseDrawUnitCandidates(L"katakana")) == std::map<int, int>{{0x30A2, 0}});
 
     // Task counts come from sessions only, and are all-time by default.
     REQUIRE(Counts(GetTaskCandidates()).at(static_cast<int>(TaskType::English)) == 2);
@@ -215,7 +215,7 @@ TEST_CASE("Candidate queries count task_item attempts and keep zero-attempt rows
     REQUIRE(Counts(GetEnglishCandidates(1)).at(10) == 3);
 }
 
-TEST_CASE("Candidate queries preserve ignored-word and ignored-kana filters",
+TEST_CASE("Candidate queries preserve ignored-word and ignored-japanese-draw-unit filters",
           "[unit][selection][database]") {
     DatabaseGuard databaseGuard;
     SettingsGuard settingsGuard;
@@ -225,13 +225,13 @@ TEST_CASE("Candidate queries preserve ignored-word and ignored-kana filters",
     g_settings.ignoreWords = IgnoreWords{};
     g_settings.ignoreWords.english.push_back(L"CHARLIE");
     g_settings.ignoreWords.japanese.push_back(L"inu");
-    g_settings.ignoreWords.kana.push_back(Utf8ToWide("\xe3\x81\x82"));
+    g_settings.ignoreWords.japaneseDrawUnit.push_back(Utf8ToWide("\xe3\x81\x82"));
 
     REQUIRE(Counts(GetEnglishCandidates()) == std::map<int, int>{{10, 3}, {11, 0}});
     REQUIRE(Counts(GetJapaneseCandidates()) == std::map<int, int>{{20, 0}});
-    const auto kana = Counts(GetKanaCandidates(L"hiragana"));
-    REQUIRE(kana.find(0x3042) == kana.end());
-    REQUIRE(kana.at(0x3044) == 0);
+    const auto units = Counts(GetJapaneseDrawUnitCandidates(L"hiragana"));
+    REQUIRE(units.find(0x3042) == units.end());
+    REQUIRE(units.at(0x3044) == 0);
 }
 
 TEST_CASE("Getters choose least-attempted candidates and return null when none remain",
@@ -246,19 +246,19 @@ TEST_CASE("Getters choose least-attempted candidates and return null when none r
     for (int i = 0; i < 50; ++i) {
         REQUIRE(JsonId(GetRandomEnglishWordJson()) != 10);
         REQUIRE(JsonId(GetRandomMcqJson()) != 30);
-        REQUIRE(JsonId(GetRandomKanaJson(L"hiragana")) != 0x3042);
+        REQUIRE(JsonId(GetRandomJapaneseDrawUnitJson(L"hiragana")) != 0x3042);
     }
 
     g_settings.ignoreWords.english = {L"apple", L"bravo", L"charlie"};
     g_settings.ignoreWords.japanese = {L"neko", L"inu"};
-    g_settings.ignoreWords.kana = {Utf8ToWide("\xe3\x81\x82"), Utf8ToWide("\xe3\x81\x84"),
+    g_settings.ignoreWords.japaneseDrawUnit = {Utf8ToWide("\xe3\x81\x82"), Utf8ToWide("\xe3\x81\x84"),
                                    Utf8ToWide("\xe3\x82\xa2")};
     REQUIRE(GetRandomEnglishWordJson() == L"null");
     REQUIRE(GetRandomJapaneseWordJson() == L"null");
-    REQUIRE(GetRandomKanaJson(L"hiragana") == L"null");
+    REQUIRE(GetRandomJapaneseDrawUnitJson(L"hiragana") == L"null");
 }
 
-TEST_CASE("Test mode rotates words and kana per context", "[unit][selection][database]") {
+TEST_CASE("Test mode rotates words and japanese draw units per context", "[unit][selection][database]") {
     DatabaseGuard databaseGuard;
     SettingsGuard settingsGuard;
     ContextGuard contextGuard;
@@ -272,10 +272,10 @@ TEST_CASE("Test mode rotates words and kana per context", "[unit][selection][dat
     REQUIRE(JsonId(GetRandomEnglishWordJson()) == 12);
     REQUIRE(JsonId(GetRandomEnglishWordJson()) == 10);
 
-    REQUIRE(JsonId(GetRandomKanaJson(L"hiragana")) == 0x3042);
-    REQUIRE(JsonId(GetRandomKanaJson(L"katakana")) == 0x30A2);
-    REQUIRE(JsonId(GetRandomKanaJson(L"hiragana")) == 0x3044);
-    REQUIRE(JsonId(GetRandomKanaJson(L"katakana")) == 0x30A2);
+    REQUIRE(JsonId(GetRandomJapaneseDrawUnitJson(L"hiragana")) == 0x3042);
+    REQUIRE(JsonId(GetRandomJapaneseDrawUnitJson(L"katakana")) == 0x30A2);
+    REQUIRE(JsonId(GetRandomJapaneseDrawUnitJson(L"hiragana")) == 0x3044);
+    REQUIRE(JsonId(GetRandomJapaneseDrawUnitJson(L"katakana")) == 0x30A2);
 }
 
 TEST_CASE("Task selection uses sessions, not item attempts", "[unit][selection][database]") {

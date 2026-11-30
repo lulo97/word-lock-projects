@@ -50,7 +50,11 @@ void LoadSettings() {
     std::vector<std::wstring> words;
     if (TryGetStringArrayField(json, L"english", words)) g_settings.ignoreWords.english = words;
     if (TryGetStringArrayField(json, L"japanese", words)) g_settings.ignoreWords.japanese = words;
-    if (TryGetStringArrayField(json, L"kana", words)) g_settings.ignoreWords.kana = words;
+    if (TryGetStringArrayField(json, L"japaneseDrawUnit", words)) {
+        g_settings.ignoreWords.japaneseDrawUnit = words;
+    } else if (TryGetStringArrayField(json, L"kana", words)) {
+        g_settings.ignoreWords.japaneseDrawUnit = words;  // backward compat
+    }
 
     g_settings.yoloDevice = EffectiveYoloDevice();
     if (!hasGpuSetting || !hasNameSetting) {
@@ -85,7 +89,7 @@ void SaveSettings() {
     json += L"  \"ignoreWords\": {\n";
     json += L"    \"english\": " + JsonStringArray(g_settings.ignoreWords.english) + L",\n";
     json += L"    \"japanese\": " + JsonStringArray(g_settings.ignoreWords.japanese) + L",\n";
-    json += L"    \"kana\": " + JsonStringArray(g_settings.ignoreWords.kana) + L"\n";
+    json += L"    \"japaneseDrawUnit\": " + JsonStringArray(g_settings.ignoreWords.japaneseDrawUnit) + L"\n";
     json += L"  }\n}\n";
     const std::string bytes = WideToUtf8(json);
     file.write(bytes.data(), static_cast<std::streamsize>(bytes.size()));

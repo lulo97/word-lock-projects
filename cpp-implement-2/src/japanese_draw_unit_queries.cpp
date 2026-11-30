@@ -2,18 +2,18 @@
 
 namespace pomodorolockcpp {
 
-std::wstring GetRandomKanaJson(const std::wstring& script) {
+std::wstring GetRandomJapaneseDrawUnitJson(const std::wstring& script) {
     const std::wstring selectedScript =
         script.empty() ? std::wstring(L"hiragana") : LowerWide(script);
-    const auto candidates = GetKanaCandidates(selectedScript,
-                                              GetAttemptRangeDays(SelectionCategory::Kana));
-    const std::string context = "kana:" + WideToUtf8(selectedScript);
-    const int id = SelectCandidateForCategory(SelectionCategory::Kana, context, candidates);
-    return id < 0 ? L"null" : GetKanaJson(id);
+    const auto candidates = GetJapaneseDrawUnitCandidates(selectedScript,
+                                              GetAttemptRangeDays(SelectionCategory::JapaneseDrawUnit));
+    const std::string context = "japaneseDrawUnit:" + WideToUtf8(selectedScript);
+    const int id = SelectCandidateForCategory(SelectionCategory::JapaneseDrawUnit, context, candidates);
+    return id < 0 ? L"null" : GetJapaneseDrawUnitJson(id);
 }
 
-std::wstring GetKanaJson(int id) {
-    return QueryRowJson("SELECT * FROM kana_character WHERE id = ?", {std::to_string(id)}, {"strokes"});
+std::wstring GetJapaneseDrawUnitJson(int id) {
+    return QueryRowJson("SELECT * FROM japanese_draw_unit WHERE id = ?", {std::to_string(id)}, {"strokes"});
 }
 
 }  // namespace pomodorolockcpp

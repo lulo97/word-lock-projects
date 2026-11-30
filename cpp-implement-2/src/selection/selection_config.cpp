@@ -16,7 +16,7 @@ SelectionMethod GetSelectionMethod(SelectionCategory category) {
         case SelectionCategory::English:
         case SelectionCategory::Japanese:
         case SelectionCategory::Mcq:
-        case SelectionCategory::Kana:
+        case SelectionCategory::JapaneseDrawUnit:
             return SelectionMethod::LeastAttemptsAllTime;
     }
 

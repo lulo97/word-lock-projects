@@ -209,7 +209,7 @@ TEST_CASE("Host message log handler accepts plain JSON numbers and rejects bad p
     REQUIRE_FALSE(HandleContentMessage(L"progress:get", L"{}", IgnoreReply, -1));
     REQUIRE_FALSE(HandleContentMessage(L"word:correct", L"{}", IgnoreReply, -1));
     REQUIRE_FALSE(HandleContentMessage(L"japanese:correct", L"{}", IgnoreReply, -1));
-    REQUIRE_FALSE(HandleContentMessage(L"kana:correct", L"{}", IgnoreReply, -1));
+    REQUIRE_FALSE(HandleContentMessage(L"japaneseDrawUnit:correct", L"{}", IgnoreReply, -1));
     REQUIRE(ScalarInt("SELECT COUNT(*) FROM task_item") == 1);
     REQUIRE(ScalarInt("SELECT ref_id FROM task_item") == 7);
 

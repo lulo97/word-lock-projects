@@ -399,6 +399,21 @@ body {
   padding: 1.75rem 1.5rem;
 }
 
+.mcq-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+}
+
+.mcq-copy-status {
+  min-height: 1rem;
+  font-size: 0.75rem;
+  color: var(--c-muted);
+}
+.mcq-copy-status[data-state="ok"] { color: var(--c-ok); }
+.mcq-copy-status[data-state="bad"] { color: var(--c-bad); }
+
 .mcq-options { display: flex; flex-direction: column; gap: 0.6rem; }
 
 .mcq-option {

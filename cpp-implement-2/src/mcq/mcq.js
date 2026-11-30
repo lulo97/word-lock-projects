@@ -4,6 +4,9 @@
 
   var questionEl = document.getElementById('question');
   var optionsEl = document.getElementById('options');
+  var copyButton = document.getElementById('copyQuestion');
+  var copyStatus = document.getElementById('copyStatus');
+  var copyStatusTimer = null;
   var currentMcq = null;
   var answered = false;
 
@@ -37,6 +40,57 @@
     window.app.reveal();
   }
 
+  async function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch (error) {
+        // WebView2 can reject the async path; fall back to the legacy copy.
+      }
+    }
+
+    var textarea = document.createElement('textarea');
+    textarea.value = text;
+    textarea.setAttribute('readonly', '');
+    textarea.style.position = 'fixed';
+    textarea.style.opacity = '0';
+    document.body.appendChild(textarea);
+    textarea.select();
+    var copied = false;
+    try {
+      copied = document.execCommand('copy');
+    } catch (error) {
+      copied = false;
+    }
+    textarea.remove();
+    return copied;
+  }
+
+  function showCopyStatus(message, state) {
+    copyStatus.textContent = message;
+    copyStatus.dataset.state = state;
+    if (copyStatusTimer) clearTimeout(copyStatusTimer);
+    copyStatusTimer = setTimeout(function () {
+      copyStatus.textContent = '';
+      delete copyStatus.dataset.state;
+      copyStatusTimer = null;
+    }, 1800);
+  }
+
+  copyButton.addEventListener('click', async function () {
+    copyButton.blur();
+    if (!currentMcq) return;
+
+    var lines = [currentMcq.question];
+    (currentMcq.answers || []).forEach(function (answer, index) {
+      lines.push(String.fromCharCode(65 + index) + '. ' + answer);
+    });
+
+    var copied = await copyText(lines.join('\n'));
+    showCopyStatus(copied ? 'Copied' : 'Copy failed', copied ? 'ok' : 'bad');
+  });
+
   function choose(index) {
     if (answered || !currentMcq || index < 0 ||
         index >= (currentMcq.answers || []).length) return;
@@ -48,13 +102,6 @@
         '&selected=' + index;
     }, 400);
   }
-
-  window.addEventListener('keydown', function (event) {
-    var answers = currentMcq ? (currentMcq.answers || []) : [];
-    var index = event.key >= '1' && event.key <= '9' ? Number(event.key) - 1
-        : /^[a-d]$/i.test(event.key) ? event.key.toLowerCase().charCodeAt(0) - 97 : -1;
-    if (index >= 0 && index < answers.length) choose(index);
-  });
 
   loadMcq();
 })();

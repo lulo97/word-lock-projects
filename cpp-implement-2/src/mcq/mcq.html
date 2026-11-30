@@ -11,8 +11,12 @@
   <main class="mcq">
     <p class="ui-kicker">Choose one</p>
     <div id="question" class="ui-panel mcq-question"></div>
+    <div class="mcq-actions">
+      <button id="copyQuestion" type="button" class="ui-btn ui-btn--sm">Copy question</button>
+      <span id="copyStatus" class="mcq-copy-status" role="status" aria-live="polite"></span>
+    </div>
     <div id="options" class="mcq-options"></div>
-    <p class="ui-hint">Press <span class="ui-keycap">1</span>–<span class="ui-keycap">4</span> or click</p>
+    <p class="ui-hint">Click an option</p>
   </main>
 
   <script src="mcq.js"></script>

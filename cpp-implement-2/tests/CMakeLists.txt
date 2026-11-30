@@ -25,13 +25,13 @@ foreach(test_source IN LISTS TEST_SOURCES)
         # must never run two of them at the same time.
         set_tests_properties(${test_name} PROPERTIES
             WORKING_DIRECTORY "${CMAKE_BINARY_DIR}"
-            TIMEOUT 30
+            TIMEOUT 5
             RESOURCE_LOCK desktop
         )
     else()
         set_tests_properties(${test_name} PROPERTIES
             WORKING_DIRECTORY "${CMAKE_BINARY_DIR}"
-            TIMEOUT 10
+            TIMEOUT 3
         )
     endif()
 endforeach()

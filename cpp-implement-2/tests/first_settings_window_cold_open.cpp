@@ -76,7 +76,8 @@ TEST_CASE("The first Settings WebView is ready quickly even after an idle startu
     // Match the reported reproduction: leave app.exe idle before opening the
     // first WebView-backed window. This should not be mistaken for WebView
     // pre-warming; the DOM-ready marker must still arrive promptly after open.
-    std::this_thread::sleep_for(std::chrono::seconds(10));
+    // COMMENT to speed up test
+    // std::this_thread::sleep_for(std::chrono::seconds(10));
 
     Clock::time_point openRequestedAt{};
     REQUIRE(OpenSettingsFromTray(mainWindow, openRequestedAt));

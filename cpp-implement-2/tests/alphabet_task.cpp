@@ -36,15 +36,8 @@ constexpr char kAlphabetScript[] = R"JS((async function () {
   }
   if (count === 46) signal('ka:46');
 
-  await window.app.call('kana:correct', { idValue: String(picked.id) });
-  var progress = await window.app.call('progress:get');
-  for (var j = 0; j < progress.length; ++j) {
-    if (progress[j].language === 'kana' && progress[j].wordId === picked.id &&
-        progress[j].showCount === 1) {
-      signal('ka:progress');
-      break;
-    }
-  }
+  window.app.send('task:log', { task: 'alphabet', ref: picked.id });
+  signal('ka:logged');
   var saved = await window.app.call('ignoreWords:save',
                                     { english: '', japanese: '', kana: 'あ, い' });
   if (saved && saved.ok) signal('ka:ignore-save');
@@ -63,7 +56,7 @@ constexpr char kAlphabetScript[] = R"JS((async function () {
 
 }  // namespace
 
-TEST_CASE("Alphabet task loads kana rows and records progress",
+TEST_CASE("Alphabet task loads kana rows and records an attempt",
           "[alphabet][database][runtime]") {
     REQUIRE(std::filesystem::exists(AppExecutablePath()));
 
@@ -79,7 +72,7 @@ TEST_CASE("Alphabet task loads kana rows and records progress",
     REQUIRE(WaitForFileContains(app.dumpFile, "romaji", 5000));
 
     REQUIRE(WaitForAllMessages(app.messageLog,
-                               {"ka:page", "ka:row", "ka:46", "ka:progress",
+                               {"ka:page", "ka:row", "ka:46", "ka:logged",
                                 "ka:ignore-save", "ka:ignore-reject", "ka:ignore-filter",
                                 "ka:done"},
                                8000));

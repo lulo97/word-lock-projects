@@ -67,6 +67,21 @@ TEST_CASE("task log schema seeds every task and drops task_metadata",
                       "AND unit='character'") == 1);
 }
 
+TEST_CASE("Task schema indexes item attempts and drops the old progress table",
+          "[unit][tasks][database]") {
+    DatabaseGuard databaseGuard;
+    OpenInMemoryDatabase(false);
+    Execute("CREATE TABLE word_show_progress (language TEXT, word_id INTEGER)");
+    EnsureTaskLogTables();
+
+    REQUIRE(ScalarInt("SELECT COUNT(*) FROM sqlite_master WHERE type='index' "
+                      "AND name='idx_item_task_ref'") == 1);
+    REQUIRE(ScalarInt("SELECT COUNT(*) FROM sqlite_master WHERE type='index' "
+                      "AND name='idx_item_day'") == 1);
+    REQUIRE(ScalarInt("SELECT COUNT(*) FROM sqlite_master WHERE type='table' "
+                      "AND name='word_show_progress'") == 0);
+}
+
 TEST_CASE("ParseTaskCode only accepts known task codes", "[unit][tasks]") {
     TaskType task = TaskType::Squat;
     REQUIRE(ParseTaskCode(L"english", task));
@@ -138,14 +153,18 @@ TEST_CASE("RecordTaskItem validates payloads and stamps correctness",
     REQUIRE_FALSE(RecordTaskItem(TaskType::Mcq, 0, "", -1));
     REQUIRE(RecordTaskItem(TaskType::English, 0, "", -1));
     REQUIRE_FALSE(RecordTaskItem(TaskType::English, -1, "", -1));
+    REQUIRE(RecordTaskItem(TaskType::Alphabet, 3, "", -1));
+    REQUIRE_FALSE(RecordTaskItem(TaskType::Alphabet, -1, "", -1));
     REQUIRE_FALSE(RecordTaskItem(TaskType::Dumbbell, -1, "up", -1));
     REQUIRE(RecordTaskItem(TaskType::Dumbbell, -1, "left", -1));
     REQUIRE(RecordTaskItem(TaskType::Squat, -1, "", -1));
 
-    REQUIRE(ScalarInt("SELECT COUNT(*) FROM task_item") == 6);
+    REQUIRE(ScalarInt("SELECT COUNT(*) FROM task_item") == 7);
     REQUIRE(ScalarInt("SELECT COUNT(*) FROM task_item WHERE is_correct = 1") == 2);
     REQUIRE(ScalarInt("SELECT COUNT(*) FROM task_item WHERE is_correct = 0") == 1);
-    REQUIRE(ScalarInt("SELECT COUNT(*) FROM task_item WHERE is_correct IS NULL") == 3);
+    REQUIRE(ScalarInt("SELECT COUNT(*) FROM task_item WHERE is_correct IS NULL") == 4);
+    REQUIRE(ScalarInt("SELECT COUNT(*) FROM task_item WHERE task_id=4 "
+                      "AND is_correct IS NULL") == 1);
     REQUIRE(ScalarInt("SELECT COUNT(*) FROM task_item WHERE side='left'") == 1);
     REQUIRE(ScalarInt("SELECT COUNT(*) FROM task_item WHERE task_id=5") == 1);
 }
@@ -187,6 +206,10 @@ TEST_CASE("Host message log handler accepts plain JSON numbers and rejects bad p
     REQUIRE(HandleContentMessage(L"task:log", LR"({"task":"english","ref":-1})",
                                  IgnoreReply, -1));
     REQUIRE_FALSE(HandleContentMessage(L"unknown:message", L"{}", IgnoreReply, -1));
+    REQUIRE_FALSE(HandleContentMessage(L"progress:get", L"{}", IgnoreReply, -1));
+    REQUIRE_FALSE(HandleContentMessage(L"word:correct", L"{}", IgnoreReply, -1));
+    REQUIRE_FALSE(HandleContentMessage(L"japanese:correct", L"{}", IgnoreReply, -1));
+    REQUIRE_FALSE(HandleContentMessage(L"kana:correct", L"{}", IgnoreReply, -1));
     REQUIRE(ScalarInt("SELECT COUNT(*) FROM task_item") == 1);
     REQUIRE(ScalarInt("SELECT ref_id FROM task_item") == 7);
 
@@ -198,7 +221,7 @@ TEST_CASE("Host message log handler accepts plain JSON numbers and rejects bad p
     REQUIRE(result.find(L"\"task\":\"english\"") != std::wstring::npos);
 }
 
-TEST_CASE("Least-attempted selection favors tasks with fewer sessions today",
+TEST_CASE("Least-attempted selection favors tasks with fewer sessions all-time",
           "[unit][tasks]") {
     DatabaseGuard databaseGuard;
     SettingsGuard settingsGuard;
@@ -222,14 +245,16 @@ TEST_CASE("Least-attempted selection favors tasks with fewer sessions today",
     REQUIRE(GetNextTaskType() == TaskType::Mcq);
 }
 
-TEST_CASE("Least-attempted selection ignores yesterday and randomizes ties",
+TEST_CASE("Least-attempted selection counts yesterday and randomizes ties",
           "[unit][tasks]") {
     DatabaseGuard databaseGuard;
     OpenInMemoryDatabase();
 
-    RecordTaskSession(TaskType::Mcq);
-    Execute("INSERT INTO task_session (task_id, finished_at) VALUES (0, "
-            "strftime('%Y%m%d %H%M%S','now','localtime','-1 day'))");
+    // Task selection uses all-time session counts, so yesterday still counts.
+    RecordTaskSession(TaskType::English);
+    Execute("INSERT INTO task_session (task_id, finished_at) VALUES (1, "
+            "strftime('%Y%m%d %H%M%S','now','localtime','-1 day')), (1, "
+            "strftime('%Y%m%d %H%M%S','now','localtime','-2 day'))");
 
     const std::vector<TaskType> enabled{TaskType::English, TaskType::Mcq};
     for (int i = 0; i < 20; ++i) {

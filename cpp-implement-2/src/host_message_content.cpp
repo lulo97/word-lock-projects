@@ -8,14 +8,6 @@ bool HandleContentMessage(const std::wstring& type, const std::wstring& message,
         reply(GetRandomEnglishWordJson());
     } else if (type == L"word:get") {
         reply(GetEnglishWordJson(number));
-    } else if (type == L"word:correct") {
-        RecordWordShow("english", number);
-        reply(L"{\"ok\":true}");
-    } else if (type == L"japanese:correct") {
-        RecordWordShow("japanese", number);
-        reply(L"{\"ok\":true}");
-    } else if (type == L"progress:get") {
-        reply(GetWordProgressJson());
     } else if (type == L"db:info") {
         reply(GetDatabaseInfoJson());
     } else if (type == L"mcq:getRandom") {
@@ -32,9 +24,6 @@ bool HandleContentMessage(const std::wstring& type, const std::wstring& message,
         reply(GetRandomKanaJson(script));
     } else if (type == L"kana:get") {
         reply(GetKanaJson(number));
-    } else if (type == L"kana:correct") {
-        RecordWordShow("kana", number);
-        reply(LR"({"ok":true})");
     } else if (type == L"settings:get") {
         reply(BuildSettingsDataJson());
     } else if (type == L"settings:set") {

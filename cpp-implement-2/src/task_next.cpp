@@ -1,40 +1,69 @@
 #include "app.h"
 
-#include <climits>
-#include <random>
+#include <algorithm>
 
 namespace wordlock {
 
 namespace {
 
-size_t RandomIndex(size_t count) {
-    static std::random_device seed;
-    static std::mt19937 generator(seed());
-    std::uniform_int_distribution<size_t> distribution(0, count - 1);
-    return distribution(generator);
+// Task attempts are completed sessions, never word/MCQ item attempts.
+std::vector<SelectionCandidate> EnabledTaskCandidates(
+    const std::vector<TaskType>& enabled, int rangeDays) {
+    std::vector<int> enabledIds;
+    for (TaskType task : enabled) {
+        enabledIds.push_back(static_cast<int>(task));
+    }
+
+    std::vector<SelectionCandidate> candidates;
+    for (const SelectionCandidate& candidate : GetTaskCandidates(rangeDays)) {
+        if (std::find(enabledIds.begin(), enabledIds.end(), candidate.id) != enabledIds.end()) {
+            candidates.push_back(candidate);
+        }
+    }
+
+    // A database that has not been initialized yet still has a usable list;
+    // every task simply has zero attempts.
+    if (candidates.empty()) {
+        for (int id : enabledIds) {
+            candidates.push_back(SelectionCandidate{id, 0});
+        }
+    }
+    return candidates;
+}
+
+void SyncLegacyTaskIndex(const std::vector<TaskType>& enabled, int selectedId) {
+    for (std::size_t i = 0; i < enabled.size(); ++i) {
+        if (static_cast<int>(enabled[i]) == selectedId) {
+            g_nextTaskIndex = (static_cast<int>(i) + 1) % kTaskIndexWrap;
+            return;
+        }
+    }
 }
 
 }  // namespace
 
-// Fewest finished sessions today wins; random tie-break. A new day resets
-// every count to 0 because only today's rows are counted.
 TaskType PickLeastAttemptedTask(const std::vector<TaskType>& enabled) {
-    if (enabled.empty()) return TaskType::English;
-    const std::map<int, int> counts = GetTodaySessionCounts();
-    int lowest = INT_MAX;
-    std::vector<TaskType> candidates;
-    for (TaskType task : enabled) {
-        const auto it = counts.find(static_cast<int>(task));
-        const int count = it == counts.end() ? 0 : it->second;
-        if (count < lowest) {
-            lowest = count;
-            candidates.clear();
-            candidates.push_back(task);
-        } else if (count == lowest) {
-            candidates.push_back(task);
-        }
+    if (enabled.empty()) {
+        return TaskType::English;
     }
-    return candidates[RandomIndex(candidates.size())];
+
+    const SelectionMethod method = GetSelectionMethod(SelectionCategory::Task);
+    // With no database and no test-mode override, keep the original index-based
+    // rotation. The configured methods need attempt counts from task_session.
+    if (g_db == nullptr && method != SelectionMethod::RoundRobin) {
+        const TaskType next = enabled[static_cast<std::size_t>(g_nextTaskIndex) % enabled.size()];
+        g_nextTaskIndex = (g_nextTaskIndex + 1) % kTaskIndexWrap;
+        return next;
+    }
+
+    const std::vector<SelectionCandidate> candidates =
+        EnabledTaskCandidates(enabled, GetAttemptRangeDays(SelectionCategory::Task));
+    const int id = SelectCandidateForCategory(SelectionCategory::Task, "task", candidates);
+    if (id < 0) {
+        return enabled.front();
+    }
+    SyncLegacyTaskIndex(enabled, id);
+    return static_cast<TaskType>(id);
 }
 
 TaskType GetNextTaskType() {
@@ -46,17 +75,7 @@ TaskType GetNextTaskType() {
     if (g_settings.tasks.japaneseAlphabet) enabled.push_back(TaskType::Alphabet);
     if (g_settings.tasks.squatWorkout) enabled.push_back(TaskType::Squat);
 
-    if (enabled.empty()) {
-        return TaskType::English;
-    }
-
-    if (kUseRandomTaskSelection && !IsTestModeEnabled() && g_db != nullptr) {
-        return PickLeastAttemptedTask(enabled);
-    }
-
-    const TaskType next = enabled[static_cast<size_t>(g_nextTaskIndex) % enabled.size()];
-    g_nextTaskIndex = (g_nextTaskIndex + 1) % kTaskIndexWrap;
-    return next;
+    return PickLeastAttemptedTask(enabled);
 }
 
 }  // namespace wordlock

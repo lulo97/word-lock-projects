@@ -41,7 +41,7 @@
     finalScore = S.total(scores, ov);
     const pass = finalScore >= S.PASS;
     refresh(pass ? `Great! ${finalScore}%. Press Enter to finish`
-                 : `${finalScore}%: you need ${S.PASS}%. Press Clear and try again`, pass ? 'ok' : 'bad');
+                 : `${finalScore}% below ${S.PASS}%. Press Enter to finish anyway`, pass ? 'ok' : 'bad');
     return true;
   }
 
@@ -57,11 +57,10 @@
     if (leaving) return;
     if (kana) {
       if (finalScore === null) { refresh('Finish all strokes first', 'bad'); return; }
-      if (finalScore < S.PASS) { refresh(`${finalScore}%: you need ${S.PASS}%. Press Clear and try again`, 'bad'); return; }
+      // Every finished drawing counts as an attempt, regardless of score.
     }
     leaving = true;
     if (kana) {
-      try { await app.call('kana:correct', { idValue: String(kana.id) }); } catch (e) {}
       app.send('task:log', { task: 'alphabet', ref: kana.id });
     }
     app.exitTask();                      // host then shows the countdown

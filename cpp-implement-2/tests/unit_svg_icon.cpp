@@ -98,9 +98,7 @@ TEST_CASE("Word queries expose the stored SVG icon", "[unit][database][svg-icon]
         "CREATE TABLE japanese_word (id INTEGER PRIMARY KEY, kanji TEXT NOT NULL, "
         "hiragana TEXT NOT NULL DEFAULT '', katakana TEXT NOT NULL DEFAULT '', "
         "romaji TEXT NOT NULL DEFAULT '', svg_icon TEXT NOT NULL DEFAULT '')"));
-    REQUIRE(ExecuteSql(
-        "CREATE TABLE word_show_progress (language TEXT NOT NULL, word_id INTEGER NOT NULL, "
-        "show_count INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(language, word_id))"));
+    EnsureTaskLogTables();
 
     char* insert = sqlite3_mprintf(
         "INSERT INTO english_word (id, word, svg_icon) VALUES (1, 'run', %Q), "

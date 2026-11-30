@@ -3,20 +3,10 @@
 namespace wordlock {
 
 std::wstring GetRandomEnglishWordJson() {
-    const std::vector<std::string> ignored = LowerUtf8List(g_settings.ignoreWords.english);
-    std::string sql =
-        "SELECT e.* FROM english_word e "
-        "LEFT JOIN word_show_progress p ON p.language='english' AND p.word_id=e.id";
-    if (!ignored.empty()) {
-        sql += " WHERE LOWER(e.word) NOT IN (";
-        for (size_t i = 0; i < ignored.size(); ++i) {
-            if (i != 0) sql += ",";
-            sql += "?";
-        }
-        sql += ")";
-    }
-    sql += " ORDER BY COALESCE(p.show_count,0) ASC, RANDOM() LIMIT 1";
-    return QueryRowJson(sql, ignored, {"examples", "examples_vi"});
+    const auto candidates =
+        GetEnglishCandidates(GetAttemptRangeDays(SelectionCategory::English));
+    const int id = SelectCandidateForCategory(SelectionCategory::English, "english", candidates);
+    return id < 0 ? L"null" : GetEnglishWordJson(id);
 }
 
 std::wstring GetEnglishWordJson(int id) {
@@ -25,7 +15,9 @@ std::wstring GetEnglishWordJson(int id) {
 }
 
 std::wstring GetRandomMcqJson() {
-    return QueryRowJson("SELECT * FROM mcq ORDER BY RANDOM() LIMIT 1", {}, {"answers"});
+    const auto candidates = GetMcqCandidates(GetAttemptRangeDays(SelectionCategory::Mcq));
+    const int id = SelectCandidateForCategory(SelectionCategory::Mcq, "mcq", candidates);
+    return id < 0 ? L"null" : GetMcqJson(id);
 }
 
 std::wstring GetMcqJson(int id) {
@@ -33,40 +25,11 @@ std::wstring GetMcqJson(int id) {
 }
 
 std::wstring GetRandomJapaneseWordJson() {
-    const std::vector<std::string> ignored = LowerUtf8List(g_settings.ignoreWords.japanese);
-    std::string sql =
-        "SELECT j.* FROM japanese_word j "
-        "LEFT JOIN word_show_progress p ON p.language='japanese' AND p.word_id=j.id";
-    if (!ignored.empty()) {
-        sql += " WHERE COALESCE(LOWER(j.kanji),'') NOT IN (";
-        for (size_t i = 0; i < ignored.size(); ++i) {
-            if (i != 0) sql += ",";
-            sql += "?";
-        }
-        sql += ") AND COALESCE(LOWER(j.hiragana),'') NOT IN (";
-        for (size_t i = 0; i < ignored.size(); ++i) {
-            if (i != 0) sql += ",";
-            sql += "?";
-        }
-        sql += ") AND COALESCE(LOWER(j.katakana),'') NOT IN (";
-        for (size_t i = 0; i < ignored.size(); ++i) {
-            if (i != 0) sql += ",";
-            sql += "?";
-        }
-        sql += ") AND COALESCE(LOWER(j.romaji),'') NOT IN (";
-        for (size_t i = 0; i < ignored.size(); ++i) {
-            if (i != 0) sql += ",";
-            sql += "?";
-        }
-        sql += ")";
-    }
-    sql += " ORDER BY COALESCE(p.show_count,0) ASC, RANDOM() LIMIT 1";
-
-    std::vector<std::string> parameters;
-    for (int repeat = 0; repeat < 4; ++repeat) {
-        parameters.insert(parameters.end(), ignored.begin(), ignored.end());
-    }
-    return QueryRowJson(sql, parameters, {"examples", "examples_en", "examples_vi"});
+    const auto candidates =
+        GetJapaneseCandidates(GetAttemptRangeDays(SelectionCategory::Japanese));
+    const int id = SelectCandidateForCategory(SelectionCategory::Japanese, "japanese",
+                                              candidates);
+    return id < 0 ? L"null" : GetJapaneseWordJson(id);
 }
 
 std::wstring GetJapaneseWordJson(int id) {

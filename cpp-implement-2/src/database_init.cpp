@@ -29,10 +29,6 @@ void InitializeDatabase() {
                "examples_vi TEXT NOT NULL DEFAULT '[]', "
                "part_of_speech TEXT NOT NULL DEFAULT 'noun', "
                "svg_icon TEXT NOT NULL DEFAULT '')");
-    ExecuteSql("CREATE TABLE IF NOT EXISTS word_show_progress ("
-               "language TEXT NOT NULL, word_id INTEGER NOT NULL, "
-               "show_count INTEGER NOT NULL DEFAULT 0, "
-               "PRIMARY KEY(language, word_id))");
     ExecuteSql("CREATE TABLE IF NOT EXISTS tts_cache ("
                "lang TEXT NOT NULL, voice TEXT NOT NULL, text TEXT NOT NULL, "
                "audio BLOB NOT NULL, byte_size INTEGER NOT NULL, "

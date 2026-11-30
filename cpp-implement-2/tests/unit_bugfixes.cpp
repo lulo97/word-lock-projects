@@ -40,9 +40,7 @@ TEST_CASE("Japanese ignore filter keeps rows with NULL columns",
     REQUIRE(ExecuteSql(
         "CREATE TABLE japanese_word (id INTEGER PRIMARY KEY, kanji TEXT, "
         "hiragana TEXT, katakana TEXT, romaji TEXT)"));
-    REQUIRE(ExecuteSql(
-        "CREATE TABLE word_show_progress (language TEXT NOT NULL, word_id INTEGER NOT NULL, "
-        "show_count INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(language, word_id))"));
+    EnsureTaskLogTables();
     REQUIRE(ExecuteSql(
         "INSERT INTO japanese_word (id, kanji, hiragana, katakana, romaji) VALUES "
         "(1, NULL, NULL, NULL, NULL), (2, '猫', 'ねこ', 'ネコ', 'neko')"));

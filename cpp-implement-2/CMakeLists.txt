@@ -15,7 +15,8 @@ find_package(unofficial-sqlite3 CONFIG REQUIRED)
 
 file(GLOB CORE_SOURCES CONFIGURE_DEPENDS
      "${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp"
-     "${CMAKE_CURRENT_SOURCE_DIR}/src/config/*.cpp")
+     "${CMAKE_CURRENT_SOURCE_DIR}/src/config/*.cpp"
+     "${CMAKE_CURRENT_SOURCE_DIR}/src/selection/*.cpp")
 list(REMOVE_ITEM CORE_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/src/main.cpp")
 
 # Both the app and the unit tests link this library, so pure helpers are

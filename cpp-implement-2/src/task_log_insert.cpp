@@ -25,9 +25,13 @@ bool RecordTaskItem(TaskType t, int refId, const std::string& side, int choice) 
             break;
         case TaskType::English:
         case TaskType::Japanese:
-        case TaskType::Alphabet:
             if (refId < 0) return false;
             correct = 1;  // JS only sends these on a correct answer
+            break;
+        case TaskType::Alphabet:
+            if (refId < 0) return false;
+            // Finishing the drawing is the attempt; its score is irrelevant.
+            correct = -1;  // NULL
             break;
         case TaskType::Dumbbell:
             if (side != "left" && side != "right") return false;

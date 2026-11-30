@@ -33,11 +33,6 @@
     if (answerEl.value.trim().toLowerCase() === String(currentWord.word).toLowerCase()) {
       solved = true;
       answerEl.disabled = true;
-      try {
-        await window.app.call('word:correct', { value: String(currentWord.id) });
-      } catch (error) {
-        // Keep the UI responsive if the host reply is lost.
-      }
       window.app.send('task:log', { task: 'english', ref: currentWord.id });
       feedbackEl.textContent = 'Correct';
       feedbackEl.dataset.state = 'ok';

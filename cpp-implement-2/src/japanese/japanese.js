@@ -39,11 +39,6 @@
     if (answerEl.value.trim().toLowerCase() === String(currentWord.romaji).toLowerCase()) {
       solved = true;
       answerEl.disabled = true;
-      try {
-        await window.app.call('japanese:correct', { value: String(currentWord.id) });
-      } catch (error) {
-        // Keep the UI responsive if the host reply is lost.
-      }
       window.app.send('task:log', { task: 'japanese', ref: currentWord.id });
       feedbackEl.textContent = 'Correct';
       feedbackEl.dataset.state = 'ok';

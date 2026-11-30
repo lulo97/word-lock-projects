@@ -5,6 +5,8 @@ namespace wordlock {
 void EnsureTaskLogTables() {
     if (g_db == nullptr) return;
     ExecuteSql("DROP TABLE IF EXISTS task_metadata");
+    // The show-count table is fully replaced by task_item; old data is not needed.
+    ExecuteSql("DROP TABLE IF EXISTS word_show_progress");
     ExecuteSql("CREATE TABLE IF NOT EXISTS task_type ("
                "id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE, unit TEXT NOT NULL)");
     ExecuteSql("CREATE TABLE IF NOT EXISTS task_session ("
@@ -23,6 +25,7 @@ void EnsureTaskLogTables() {
                "choice INTEGER, "
                "is_correct INTEGER CHECK (is_correct IN (0,1)))");
     ExecuteSql("CREATE INDEX IF NOT EXISTS idx_item_day ON task_item(day, task_id)");
+    ExecuteSql("CREATE INDEX IF NOT EXISTS idx_item_task_ref ON task_item(task_id, ref_id)");
 
     for (int v = 0; v <= static_cast<int>(TaskType::Squat); ++v) {
         sqlite3_stmt* statement = nullptr;

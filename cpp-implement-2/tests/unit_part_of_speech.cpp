@@ -91,9 +91,7 @@ TEST_CASE("Word queries expose the stored part of speech",
         "CREATE TABLE japanese_word (id INTEGER PRIMARY KEY, kanji TEXT NOT NULL, "
         "hiragana TEXT NOT NULL DEFAULT '', katakana TEXT NOT NULL DEFAULT '', "
         "romaji TEXT NOT NULL DEFAULT '', part_of_speech TEXT NOT NULL DEFAULT 'noun')"));
-    REQUIRE(ExecuteSql(
-        "CREATE TABLE word_show_progress (language TEXT NOT NULL, word_id INTEGER NOT NULL, "
-        "show_count INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(language, word_id))"));
+    EnsureTaskLogTables();
     REQUIRE(ExecuteSql(
         "INSERT INTO english_word (id, word, part_of_speech) VALUES "
         "(1, 'run', 'verb'), (2, 'apple', 'noun')"));

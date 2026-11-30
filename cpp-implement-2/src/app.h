@@ -14,6 +14,9 @@
 
 #include "app_messages.h"
 #include "config/config.h"
+#include "selection/selection.h"
+#include "selection/selection_config.h"
+#include "selection/selection_queries.h"
 
 #include <algorithm>
 #include <cctype>
@@ -244,8 +247,6 @@ void InitializeDatabase();
 void SeedTestData();
 void EnsureKanaTable();
 void SeedKanaData();
-void RecordWordShow(const std::string& language, int wordId);
-std::wstring GetWordProgressJson();
 std::wstring GetDatabaseInfoJson();
 void StartGpuInfoMonitor();
 std::wstring GetGpuInfoJson();

@@ -3,13 +3,26 @@ $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
 Set-Location $root
 
-Write-Host 'Building Release...'
+# Ninja is a single-config generator: output goes straight into build\
+$source = Join-Path $root 'build'
+
+# A leftover Visual Studio-generator cache would make Ninja fail or produce
+# output in build\Release again, so catch it early.
+$cache = Join-Path $source 'CMakeCache.txt'
+if (Test-Path -LiteralPath $cache) {
+    $gen = Select-String -LiteralPath $cache -Pattern '^CMAKE_GENERATOR:INTERNAL=(.*)$' |
+           ForEach-Object { $_.Matches[0].Groups[1].Value }
+    if ($gen -and $gen -ne 'Ninja') {
+        throw "build\ was configured with '$gen'. Delete the build folder so it can be reconfigured with Ninja."
+    }
+}
+
+Write-Host 'Building Release (Ninja)...'
 & cmd.exe /c 'build.bat'
 if ($LASTEXITCODE -ne 0) {
     throw "Build failed with exit code $LASTEXITCODE."
 }
 
-$source = Join-Path $root 'build\Release'
 $releaseRoot = Join-Path $root 'release'
 $packageDir = Join-Path $releaseRoot 'PomodoroLockCpp'
 
@@ -18,10 +31,28 @@ if (Test-Path -LiteralPath $packageDir) {
 }
 New-Item -ItemType Directory -Force -Path $packageDir | Out-Null
 
-# Everything at the top level of build\Release is an app asset or runtime DLL.
+# Top-level files in build\ are app assets/runtime DLLs mixed with CMake/Ninja
+# build artifacts. Exclude the build artifacts (and test binaries).
 # WebView2 user-data folders are intentionally excluded.
-Get-ChildItem -LiteralPath $source -File |
-    Where-Object { $_.Name -ne 'mainScreens.html' } |
+$excludeNames = @(
+    'mainScreens.html',
+    'build.ninja',
+    'CMakeCache.txt',
+    'cmake_install.cmake',
+    'compile_commands.json',
+    'install_manifest.txt',
+    '.ninja_deps',
+    '.ninja_log',
+    '.gitignore'
+)
+$excludePatterns = @('*.lib', '*.exp', '*.pdb', '*.ilk', '*.obj', '*.log', '*Test*.exe', '*test*.exe')
+
+Get-ChildItem -LiteralPath $source -File -Force |
+    Where-Object {
+        $name = $_.Name
+        ($excludeNames -notcontains $name) -and
+        -not ($excludePatterns | Where-Object { $name -like $_ })
+    } |
     ForEach-Object {
         Copy-Item -LiteralPath $_.FullName -Destination $packageDir -Force
     }

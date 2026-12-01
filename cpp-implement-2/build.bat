@@ -48,7 +48,8 @@ set "TOOLCHAIN=%VS_PATH%\VC\vcpkg\scripts\buildsystems\vcpkg.cmake"
 if defined VCPKG_ROOT set "TOOLCHAIN=%VCPKG_ROOT%/scripts/buildsystems/vcpkg.cmake"
 if not defined VCPKG_ROOT if defined VSINSTALLDIR set "TOOLCHAIN=%VSINSTALLDIR%VC\vcpkg\scripts\buildsystems\vcpkg.cmake"
 
-rem 5. Configure CMake with Ninja
+rem 5. Configure CMake with Ninja (only when the build dir is missing;
+rem    Ninja re-runs CMake automatically when CMakeLists.txt changes)
 if not exist "build\build.ninja" (
     if not exist "%TOOLCHAIN%" (
         echo vcpkg toolchain was not found: %TOOLCHAIN%

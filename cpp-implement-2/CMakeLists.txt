@@ -10,6 +10,11 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
+# Pin the exe location so assets and the exe always share one directory.
+# (Single-config generators such as Ninja: build/PomodoroLockCpp.exe)
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
+set(WEBVIEW_ASSET_DIR "${CMAKE_BINARY_DIR}")
+
 find_package(unofficial-webview2 CONFIG REQUIRED)
 find_package(unofficial-sqlite3 CONFIG REQUIRED)
 
@@ -39,13 +44,38 @@ add_executable(${PROJECT_NAME} WIN32
 )
 target_link_libraries(${PROJECT_NAME} PRIVATE pomodorolockcpp_core)
 
-# WebView2 screens are plain HTML/CSS copied next to the executable.
+# ---------------------------------------------------------------------------
+# WebView2 assets (plain HTML/CSS/JS/models) copied next to the executable.
+#
+# Each copy is a real OUTPUT rule with DEPENDS on the source file, so Ninja
+# re-copies it whenever the source changes, even if the exe does not relink.
+# Outputs are collected in a global property and hung off one ALL target that
+# the exe depends on.
+# ---------------------------------------------------------------------------
+set_property(GLOBAL PROPERTY WEBVIEW_ASSET_OUTPUTS "")
+
 function(copy_webview_asset source_file asset_name)
-    add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
-        COMMAND ${CMAKE_COMMAND} -E copy_if_different
-                "${source_file}"
-                "$<TARGET_FILE_DIR:${PROJECT_NAME}>/${asset_name}"
+    set(dest "${WEBVIEW_ASSET_DIR}/${asset_name}")
+    get_filename_component(dest_dir "${dest}" DIRECTORY)
+    add_custom_command(
+        OUTPUT "${dest}"
+        COMMAND ${CMAKE_COMMAND} -E make_directory "${dest_dir}"
+        COMMAND ${CMAKE_COMMAND} -E copy "${source_file}" "${dest}"
+        DEPENDS "${source_file}"
+        VERBATIM
     )
+    set_property(GLOBAL APPEND PROPERTY WEBVIEW_ASSET_OUTPUTS "${dest}")
+endfunction()
+
+# Copies every file under source_dir into dest_subdir, tracking each file.
+function(copy_webview_dir source_dir dest_subdir)
+    file(GLOB_RECURSE dir_files
+         RELATIVE "${source_dir}"
+         CONFIGURE_DEPENDS
+         "${source_dir}/*")
+    foreach(rel_file IN LISTS dir_files)
+        copy_webview_asset("${source_dir}/${rel_file}" "${dest_subdir}/${rel_file}")
+    endforeach()
 endfunction()
 
 foreach(asset settings.html settings.js ignoreWords.html ignoreWordsUI.js)
@@ -82,13 +112,6 @@ endforeach()
 # Both workout screens share the YOLO engine and its ONNX Runtime assets.
 # Scripts are deployed into per-task folders; the HTML pages stay at the asset
 # root so their relative model/asset URLs keep resolving correctly.
-add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
-    COMMAND ${CMAKE_COMMAND} -E make_directory
-            "$<TARGET_FILE_DIR:${PROJECT_NAME}>/workout"
-            "$<TARGET_FILE_DIR:${PROJECT_NAME}>/dumbbell"
-            "$<TARGET_FILE_DIR:${PROJECT_NAME}>/squat"
-)
-
 foreach(asset workout-pose.js workout-info.js calorie-popup.js yolo-tracker.js)
     copy_webview_asset("${CMAKE_CURRENT_SOURCE_DIR}/src/workout/${asset}" "workout/${asset}")
 endforeach()
@@ -106,24 +129,17 @@ endforeach()
 foreach(model yolo11n-pose.onnx yolo11s-pose.onnx)
     copy_webview_asset("${CMAKE_CURRENT_SOURCE_DIR}/${model}" "${model}")
 endforeach()
-add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
-    COMMAND ${CMAKE_COMMAND} -E copy_directory
-            "${CMAKE_CURRENT_SOURCE_DIR}/src/workout/onnxruntime"
-            "$<TARGET_FILE_DIR:${PROJECT_NAME}>/onnxruntime"
-)
+copy_webview_dir("${CMAKE_CURRENT_SOURCE_DIR}/src/workout/onnxruntime" "onnxruntime")
 
 copy_webview_asset("${CMAKE_CURRENT_SOURCE_DIR}/pose_landmarker_heavy.task"
                    "pose_landmarker_heavy.task")
-add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
-    COMMAND ${CMAKE_COMMAND} -E make_directory
-            "$<TARGET_FILE_DIR:${PROJECT_NAME}>/mediapipe/wasm"
-    COMMAND ${CMAKE_COMMAND} -E copy_if_different
-            "${CMAKE_CURRENT_SOURCE_DIR}/vendor/mediapipe/vision_bundle.mjs"
-            "$<TARGET_FILE_DIR:${PROJECT_NAME}>/mediapipe/vision_bundle.mjs"
-    COMMAND ${CMAKE_COMMAND} -E copy_directory
-            "${CMAKE_CURRENT_SOURCE_DIR}/vendor/mediapipe/wasm"
-            "$<TARGET_FILE_DIR:${PROJECT_NAME}>/mediapipe/wasm"
-)
+copy_webview_asset("${CMAKE_CURRENT_SOURCE_DIR}/vendor/mediapipe/vision_bundle.mjs"
+                   "mediapipe/vision_bundle.mjs")
+copy_webview_dir("${CMAKE_CURRENT_SOURCE_DIR}/vendor/mediapipe/wasm" "mediapipe/wasm")
+
+get_property(WEBVIEW_ALL_ASSET_OUTPUTS GLOBAL PROPERTY WEBVIEW_ASSET_OUTPUTS)
+add_custom_target(copy_webview_assets ALL DEPENDS ${WEBVIEW_ALL_ASSET_OUTPUTS})
+add_dependencies(${PROJECT_NAME} copy_webview_assets)
 
 # WebView2Loader.dll must sit next to the executable.
 set(WEBVIEW2_LOADER_RELEASE "${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/bin/WebView2Loader.dll")

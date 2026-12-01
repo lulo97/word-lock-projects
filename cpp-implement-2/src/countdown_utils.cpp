@@ -9,9 +9,12 @@ namespace {
 // separately by g_countdownPaused.
 bool g_countdownSettingsPaused = false;
 bool g_countdownTaskLogPaused = false;
+bool g_countdownEnglishWordLogPaused = false;
 
 bool& PauseFlag(CountdownPauseSource source) {
     switch (source) {
+    case CountdownPauseSource::EnglishWordLog:
+        return g_countdownEnglishWordLogPaused;
     case CountdownPauseSource::TaskLog:
         return g_countdownTaskLogPaused;
     case CountdownPauseSource::Settings:
@@ -43,10 +46,12 @@ void ResumeCountdownForWindow(CountdownPauseSource source) {
 void ClearCountdownWindowPauses() {
     g_countdownSettingsPaused = false;
     g_countdownTaskLogPaused = false;
+    g_countdownEnglishWordLogPaused = false;
 }
 
 bool IsCountdownPausedForWindow() {
-    return g_countdownSettingsPaused || g_countdownTaskLogPaused;
+    return g_countdownSettingsPaused || g_countdownTaskLogPaused ||
+           g_countdownEnglishWordLogPaused;
 }
 
 }  // namespace pomodorolockcpp

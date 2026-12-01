@@ -53,7 +53,8 @@ int Run(HINSTANCE hInstance, int nCmdShow) {
         WindowClassForCurrentProcess(kCountDownClass),
         WindowClassForCurrentProcess(kSettingClass),
         WindowClassForCurrentProcess(kIgnoreClass),
-        WindowClassForCurrentProcess(kTaskLogClass)};
+        WindowClassForCurrentProcess(kTaskLogClass),
+        WindowClassForCurrentProcess(kEnglishWordLogClass)};
     if (!RegisterAllWindowClasses(hInstance, classes)) {
         if (comInitialized) CoUninitialize();
         return 1;

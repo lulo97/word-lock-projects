@@ -60,6 +60,8 @@ bool HandleContentMessage(const std::wstring& type, const std::wstring& message,
         double days = 7;
         TryGetNumberField(message, L"days", days);
         reply(GetDailyReportJson(std::clamp(static_cast<int>(days), 1, 365)));
+    } else if (type == L"english-word-log:today") {
+        reply(GetTodayEnglishWordLogJson());
     } else {
         return false;
     }

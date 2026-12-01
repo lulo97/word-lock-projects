@@ -32,6 +32,7 @@ enum : UINT {
     ID_TRAY_EXIT = 3,
     ID_TRAY_COUNTDOWN = 4,
     ID_TRAY_TASK_LOG = 5,
+    ID_TRAY_ENGLISH_WORD_LOG = 6,
 };
 
 // Resource, window, tray, and layout.
@@ -43,11 +44,13 @@ extern const wchar_t kCountDownClass[];
 extern const wchar_t kSettingClass[];
 extern const wchar_t kIgnoreClass[];
 extern const wchar_t kTaskLogClass[];
+extern const wchar_t kEnglishWordLogClass[];
 extern const wchar_t kWindowTitle[];
 extern const wchar_t kCountDownTitle[];
 extern const wchar_t kSettingTitle[];
 extern const wchar_t kIgnoreTitle[];
 extern const wchar_t kTaskLogTitle[];
+extern const wchar_t kEnglishWordLogTitle[];
 extern const wchar_t kTrayTip[];
 extern const wchar_t kErrorDialogTitle[];
 extern const wchar_t kTrayIconFailureMessage[];
@@ -57,6 +60,7 @@ extern const wchar_t kTrayMenuPause[];
 extern const wchar_t kTrayMenuResume[];
 extern const wchar_t kTrayMenuSettings[];
 extern const wchar_t kTrayMenuTaskLog[];
+extern const wchar_t kTrayMenuEnglishWordLog[];
 extern const wchar_t kTrayMenuQuit[];
 extern const int kTrayIconSize;
 extern const UINT kTrayIconId;
@@ -73,6 +77,8 @@ extern const int kIgnoreWindowWidth;
 extern const int kIgnoreWindowHeight;
 extern const int kTaskLogWindowWidth;
 extern const int kTaskLogWindowHeight;
+extern const int kEnglishWordLogWindowWidth;
+extern const int kEnglishWordLogWindowHeight;
 
 // Countdown, timers, and normalization limits.
 extern const int kCountDownStartSeconds;
@@ -173,6 +179,7 @@ extern const wchar_t kRegisterClassCountDownError[];
 extern const wchar_t kRegisterClassSettingError[];
 extern const wchar_t kRegisterClassIgnoreError[];
 extern const wchar_t kRegisterClassTaskLogError[];
+extern const wchar_t kRegisterClassEnglishWordLogError[];
 extern const wchar_t kCreateCountDownWindowError[];
 extern const wchar_t kWebViewEnvironmentErrorMessage[];
 extern const wchar_t kWebViewControllerErrorMessage[];
@@ -189,6 +196,7 @@ extern const char kInMemoryDatabase[];
 extern const wchar_t kSettingsHtml[];
 extern const wchar_t kIgnoreWordsHtml[];
 extern const wchar_t kTaskLogHtml[];
+extern const wchar_t kEnglishWordLogHtml[];
 extern const wchar_t kDumbbellHtml[];
 extern const wchar_t kSquatHtml[];
 extern const wchar_t kAlphabetHtml[];

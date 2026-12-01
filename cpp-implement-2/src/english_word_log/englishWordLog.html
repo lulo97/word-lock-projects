@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en" data-loading>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>English Word Log Today</title>
+<link rel="stylesheet" href="ui.css">
+<link rel="stylesheet" href="themes.css">
+<style>
+  * { box-sizing: border-box; }
+
+  body {
+    padding: 20px;
+    margin: 0;
+    height: auto;
+    min-height: 100%;
+  }
+
+  .wrap {
+    max-width: 720px;
+    margin: 0 auto;
+  }
+
+  .header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  h1 {
+    font-size: 20px;
+    margin: 0;
+  }
+
+  .count {
+    font-size: 13px;
+    color: var(--c-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .panel {
+    background: var(--c-surface);
+    border: 1px solid var(--c-line);
+    border-radius: 12px;
+    padding: 8px 14px;
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  th {
+    text-align: left;
+    font-size: 12px;
+    color: var(--c-muted);
+    font-weight: 600;
+    padding: 10px 8px;
+  }
+
+  td {
+    padding: 11px 8px;
+    border-top: 1px solid var(--c-line);
+    vertical-align: middle;
+  }
+
+  tbody tr:hover td {
+    opacity: 0.88;
+  }
+
+  td.n, th.n {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .id-cell {
+    color: var(--c-muted);
+    font-size: 13px;
+    width: 64px;
+  }
+
+  .word-cell {
+    font-weight: 600;
+    font-size: 15px;
+  }
+
+  .attempts-cell {
+    width: 110px;
+  }
+
+  .attempt-pill {
+    display: inline-block;
+    min-width: 28px;
+    padding: 2px 8px;
+    border: 1px solid var(--c-line);
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    text-align: center;
+  }
+
+  .empty {
+    text-align: center;
+    color: var(--c-muted);
+    padding: 32px 12px;
+    font-size: 14px;
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="header">
+      <h1>English word log today</h1>
+      <span class="count" id="wordCount">0 words</span>
+    </div>
+
+    <section class="panel">
+      <table>
+        <thead>
+          <tr>
+            <th class="n id-cell">ID</th>
+            <th>Word</th>
+            <th class="n attempts-cell">Attempts</th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </section>
+  </div>
+
+<script src="englishWordLog.js"></script>
+</body>
+</html>

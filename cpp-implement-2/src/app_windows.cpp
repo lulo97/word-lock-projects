@@ -73,9 +73,10 @@ void HideSettingsWindows() {
     if (g_ignoreWordsWindow && IsWindow(g_ignoreWordsWindow)) {
         ShowWindow(g_ignoreWordsWindow, SW_HIDE);
     }
-    // Hiding the task log releases its own pause; each window's pause is
+    // Hiding these windows releases their own pauses; each window's pause is
     // independent of the tray pause.
     HideTaskLogWindow();
+    HideEnglishWordLogWindow();
     ResumeCountdownForWindow(CountdownPauseSource::Settings);
 }
 

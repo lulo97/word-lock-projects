@@ -36,8 +36,12 @@ bool RegisterAllWindowClasses(HINSTANCE hInstance, const WindowClasses& classes)
                              kRegisterClassIgnoreError)) {
         return false;
     }
-    return RegisterWindowClass(hInstance, classes.taskLog.c_str(), TaskLogWndProc,
-                               kRegisterClassTaskLogError);
+    if (!RegisterWindowClass(hInstance, classes.taskLog.c_str(), TaskLogWndProc,
+                             kRegisterClassTaskLogError)) {
+        return false;
+    }
+    return RegisterWindowClass(hInstance, classes.englishWordLog.c_str(),
+                               EnglishWordLogWndProc, kRegisterClassEnglishWordLogError);
 }
 
 }  // namespace pomodorolockcpp

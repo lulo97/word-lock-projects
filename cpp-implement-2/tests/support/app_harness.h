@@ -253,6 +253,7 @@ struct TestApp {
         settingClass = L"SettingWindows" + suffix;
         ignoreClass = L"IgnoreWordsWindows" + suffix;
         taskLogClass = L"TaskLogWindows" + suffix;
+        englishWordLogClass = L"EnglishWordLogWindows" + suffix;
     }
 
     TestApp(const TestApp&) = delete;
@@ -290,6 +291,7 @@ struct TestApp {
     std::wstring settingClass;
     std::wstring ignoreClass;
     std::wstring taskLogClass;
+    std::wstring englishWordLogClass;
     PROCESS_INFORMATION process{};
     HANDLE job = nullptr;
 

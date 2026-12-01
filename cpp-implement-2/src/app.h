@@ -94,7 +94,7 @@ extern int g_nextTaskIndex;
 extern TaskType g_currentTask;
 extern int g_countdownSeconds;
 extern bool g_countdownPaused;
-enum class CountdownPauseSource { Settings, TaskLog };
+enum class CountdownPauseSource { Settings, TaskLog, EnglishWordLog };
 extern POINT g_countDownPosition;
 extern bool g_countDownPositionValid;
 
@@ -134,6 +134,7 @@ extern HWND g_countDownWindow;
 extern HWND g_settingWindow;
 extern HWND g_ignoreWordsWindow;
 extern HWND g_taskLogWindow;
+extern HWND g_englishWordLogWindow;
 extern bool g_mainWebViewInitialized;
 extern bool g_isQuitting;
 extern NOTIFYICONDATAW g_trayIcon;
@@ -144,6 +145,7 @@ extern std::shared_ptr<ComPtr<ICoreWebView2Controller>>
 extern ComPtr<ICoreWebView2Controller> g_webViewController;
 extern ComPtr<ICoreWebView2Controller> g_ignoreWordsController;
 extern ComPtr<ICoreWebView2Controller> g_taskLogController;
+extern ComPtr<ICoreWebView2Controller> g_englishWordLogController;
 
 LRESULT CALLBACK CountDownWndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam);
 
@@ -175,6 +177,7 @@ struct WindowClasses {
     std::wstring setting;
     std::wstring ignore;
     std::wstring taskLog;
+    std::wstring englishWordLog;
 };
 
 std::wstring GetExecutableDirectory();
@@ -237,6 +240,7 @@ void RecordTaskSession(TaskType t);
 bool RecordTaskItem(TaskType t, int refId, const std::string& side, int choice);
 std::map<int, int> GetTodaySessionCounts();
 std::wstring GetDailyReportJson(int days);
+std::wstring GetTodayEnglishWordLogJson();
 TaskType PickLeastAttemptedTask(const std::vector<TaskType>& enabled);
 const wchar_t* TaskAsset(TaskType task);
 void NavigateMainToTask(TaskType task);
@@ -344,6 +348,9 @@ LRESULT CALLBACK SettingWndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM l
 void OpenTaskLogWindow();
 void HideTaskLogWindow();
 LRESULT CALLBACK TaskLogWndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam);
+void OpenEnglishWordLogWindow();
+void HideEnglishWordLogWindow();
+LRESULT CALLBACK EnglishWordLogWndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam);
 bool IsTestDomDumpEnabled();
 void WriteTestDomDump(const std::wstring& contents);
 void ResetTestDomDump();

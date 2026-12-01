@@ -80,6 +80,9 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam) 
         if (g_taskLogWindow && IsWindow(g_taskLogWindow)) {
             DestroyWindow(g_taskLogWindow);
         }
+        if (g_englishWordLogWindow && IsWindow(g_englishWordLogWindow)) {
+            DestroyWindow(g_englishWordLogWindow);
+        }
         if (g_countDownWindow && IsWindow(g_countDownWindow)) {
             DestroyWindow(g_countDownWindow);
         }

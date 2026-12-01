@@ -29,6 +29,7 @@ HWND g_countDownWindow = nullptr;
 HWND g_settingWindow = nullptr;
 HWND g_ignoreWordsWindow = nullptr;
 HWND g_taskLogWindow = nullptr;
+HWND g_englishWordLogWindow = nullptr;
 bool g_mainWebViewInitialized = false;
 bool g_isQuitting = false;
 NOTIFYICONDATAW g_trayIcon{};
@@ -38,5 +39,6 @@ std::shared_ptr<ComPtr<ICoreWebView2Controller>>
 ComPtr<ICoreWebView2Controller> g_webViewController;
 ComPtr<ICoreWebView2Controller> g_ignoreWordsController;
 ComPtr<ICoreWebView2Controller> g_taskLogController;
+ComPtr<ICoreWebView2Controller> g_englishWordLogController;
 
 }  // namespace pomodorolockcpp

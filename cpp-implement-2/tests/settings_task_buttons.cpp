@@ -42,7 +42,9 @@ constexpr char kTaskButtonsScript[] = R"JS((async function () {
   var deviceOptions = Array.prototype.map.call(deviceSelect.options, function (option) {
     return option.value;
   });
-  if (deviceOptions.indexOf('cpu') >= 0 && deviceOptions.indexOf('igpu') >= 0 &&
+  if (deviceOptions.indexOf('cpu') >= 0 &&
+      deviceOptions.indexOf('cpu-lerp-ema') >= 0 &&
+      deviceOptions.indexOf('igpu') >= 0 &&
       deviceOptions.indexOf('gpu') >= 0 && deviceSelect.value === 'gpu') {
     send('settings:device-options');
   }

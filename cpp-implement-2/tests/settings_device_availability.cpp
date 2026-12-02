@@ -72,7 +72,7 @@ void CheckAvailability(const std::wstring& igpu, const std::wstring& gpu,
 
 TEST_CASE("Settings hide unavailable inference devices",
           "[settings][runtime][webview][hardware]") {
-    CheckAvailability(L"0", L"1", "cpu,gpu", "gpu", "shown", "hidden");
-    CheckAvailability(L"1", L"0", "cpu,igpu", "igpu", "hidden", "shown");
-    CheckAvailability(L"0", L"0", "cpu", "cpu", "shown", "shown");
+    CheckAvailability(L"0", L"1", "cpu,cpu-lerp-ema,gpu", "gpu", "shown", "hidden");
+    CheckAvailability(L"1", L"0", "cpu,cpu-lerp-ema,igpu", "igpu", "hidden", "shown");
+    CheckAvailability(L"0", L"0", "cpu,cpu-lerp-ema", "cpu", "shown", "shown");
 }

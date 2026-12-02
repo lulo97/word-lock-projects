@@ -14,9 +14,9 @@ std::wstring BuildWebViewConfigUiJson() {
 
     json += L",\"settings\":{\"defaultTheme\":" + Quoted(kDefaultThemeId);
     json += L",\"defaultDevice\":" + Quoted(kDefaultYoloDevice);
-    json += L",\"deviceOrder\":[" + Quoted(kYoloDeviceCpu) + L"," + Quoted(kYoloDeviceIgpu) + L"," + Quoted(kYoloDeviceGpu) + L"]";
-    json += L",\"deviceLabels\":{\"cpu\":" + Quoted(kCpuDelegate) + L",\"igpu\":\"iGPU\",\"gpu\":" + Quoted(kGpuDelegate) + L"}";
-    json += L",\"deviceHintPrefix\":\"CPU (WASM), iGPU (integrated), or GPU (NVIDIA\"";
+    json += L",\"deviceOrder\":[" + Quoted(kYoloDeviceCpu) + L"," + Quoted(kYoloDeviceCpuLerpEma) + L"," + Quoted(kYoloDeviceIgpu) + L"," + Quoted(kYoloDeviceGpu) + L"]";
+    json += L",\"deviceLabels\":{\"cpu\":" + Quoted(kCpuDelegate) + L",\"cpu-lerp-ema\":" + Quoted(kYoloCpuLerpEmaLabel) + L",\"igpu\":\"iGPU\",\"gpu\":" + Quoted(kGpuDelegate) + L"}";
+    json += L",\"deviceHintPrefix\":\"CPU (WASM), CPU Lerp EMA, iGPU (integrated), or GPU (NVIDIA\"";
     json += L",\"deviceHintSuffix\":\")\"";
     json += L",\"checkboxIds\":[" + Quoted(L"englishWord") + L"," + Quoted(L"multipleChoice") + L"," + Quoted(L"japaneseWord") + L"," + Quoted(L"dumbbellWorkout") + L"," + Quoted(L"squatWorkout") + L"," + Quoted(L"japaneseAlphabet") + L"," + Quoted(L"chromeFreeze") + L"," + Quoted(L"autoStart") + L"," + Quoted(L"autoTheme") + L"]";
     json += L",\"taskCheckboxIds\":[" + Quoted(L"englishWord") + L"," + Quoted(L"multipleChoice") + L"," + Quoted(L"japaneseWord") + L"," + Quoted(L"dumbbellWorkout") + L"," + Quoted(L"squatWorkout") + L"," + Quoted(L"japaneseAlphabet") + L"]}";

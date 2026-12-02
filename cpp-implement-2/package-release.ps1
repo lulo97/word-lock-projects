@@ -87,9 +87,11 @@ $required = @(
     'mediapipe\vision_bundle.mjs',
     'mediapipe\wasm\vision_wasm_internal.wasm',
     'workout\workout-pose.js',
+    'workout\cpu-lerp-ema.js',
     'workout\workout-info.js',
     'workout\calorie-popup.js',
     'workout\yolo-tracker.js',
+    'workout\yolo-worker.js',
     'dumbbell\rep-counter.js',
     'dumbbell\overlay.js',
     'dumbbell\pose-tracker.js',
@@ -97,8 +99,7 @@ $required = @(
     'dumbbell\dumbbell.js',
     'squat\squat-counter.js',
     'squat\squat.js',
-    'yolo11n-pose.onnx',
-    'yolo11s-pose.onnx',
+    'yolo11n-pose-img-size-320.onnx',
     'marked.min.js',
     'purify.min.js',
     'onnxruntime\ort.wasm.min.js',
@@ -135,7 +136,7 @@ Requirements:
   secure origin.
 
 Do not copy only PomodoroLockCpp.exe: the HTML/CSS/JS, MediaPipe WebAssembly,
-pose_landmarker_heavy.task, yolo11s-pose.onnx, the onnxruntime folder and the
+pose_landmarker_heavy.task, yolo11n-pose-img-size-320.onnx, the onnxruntime folder and the
 DLLs must stay next to the executable.
 '@
 Set-Content -LiteralPath (Join-Path $packageDir 'README.txt') -Value $readme -Encoding UTF8

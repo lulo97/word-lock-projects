@@ -70,7 +70,7 @@ struct AppSettings {
     bool autoStart = kDefaultAutoStart;
     bool autoTheme = kDefaultAutoTheme;
     std::wstring theme = kDefaultThemeId;
-    std::wstring yoloDevice = kDefaultYoloDevice;  // "cpu", "igpu", or "gpu"
+    std::wstring yoloDevice = kDefaultYoloDevice;  // "cpu", "cpu-lerp-ema", "igpu", or "gpu"
     bool isGPU = false;  // cached dedicated-GPU probe; persisted in settings.json
     std::wstring gpuName;  // short GPU model number, persisted in settings.json
     IgnoreWords ignoreWords;
@@ -199,6 +199,7 @@ bool RelaunchApp();
 void WaitForPreviousInstanceIfRelaunched();
 void HideSettingsWindows();
 void UpdateWebViewBounds(HWND hwnd, ComPtr<ICoreWebView2Controller>& controller);
+void DestroyMainWindowResources();
 std::wstring GetLaunchExecutablePath();
 bool IsAutoStartDisabledByWindows(const std::wstring& valueName);
 void RemoveLegacyAutoStartEntry(HKEY key, const std::wstring& launchPath);

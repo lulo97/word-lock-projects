@@ -1,18 +1,30 @@
-// Selects the configured pose backend. Change it in src/config/webview_config.cpp.
+// Select the dumbbell pose backend.
+// CPU Lerp EMA always requires the shared YOLO tracker.
 (function () {
   'use strict';
 
-  var BACKEND = window.appConfig.dumbbell.backend;
+  var CFG = window.appConfig;
+  var BACKEND = CFG.dumbbell.backend;
 
   var mock = window.__POMODOROLOCKCPP_DUMBBELL_MOCK__ === true ||
-      window.location.search.indexOf(window.appConfig.app.mockQuery) !== -1;
-  var createMediapipe = window.DumbbellPose.createPoseTracker;  // set by pose-tracker.js
+      window.location.search.indexOf(CFG.app.mockQuery) !== -1;
+
+  var createMediapipe = window.DumbbellPose.createPoseTracker;
   var createYolo = window.WorkoutPose.createYoloTracker;
 
-  window.DumbbellPose.createPoseTracker = function () {
-    // Tests use the synthetic MediaPipe mock, so keep that path for them.
-    var cfg = window.appConfig.dumbbell;
-    if (BACKEND === cfg.yoloBackend && !mock) return createYolo();
+  window.DumbbellPose.createPoseTracker = async function () {
+    // Preserve the existing synthetic MediaPipe test path.
+    if (mock) {
+      return createMediapipe();
+    }
+
+    var preferredDevice = await window.WorkoutPose.getPreferredDevice();
+    var forceYolo = preferredDevice === CFG.yolo.devices.cpuLerpEma;
+
+    if (BACKEND === CFG.dumbbell.yoloBackend || forceYolo) {
+      return createYolo();
+    }
+
     return createMediapipe();
   };
 })();

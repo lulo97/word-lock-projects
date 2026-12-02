@@ -116,7 +116,7 @@ endforeach()
 # Both workout screens share the YOLO engine and its ONNX Runtime assets.
 # Scripts are deployed into per-task folders; the HTML pages stay at the asset
 # root so their relative model/asset URLs keep resolving correctly.
-foreach(asset workout-pose.js workout-info.js calorie-popup.js yolo-tracker.js)
+foreach(asset workout-pose.js cpu-lerp-ema.js cpu-lerp-ema-pipeline.js workout-info.js calorie-popup.js yolo-tracker.js yolo-worker.js)
     copy_webview_asset("${CMAKE_CURRENT_SOURCE_DIR}/src/workout/${asset}" "workout/${asset}")
 endforeach()
 
@@ -130,7 +130,7 @@ foreach(asset squat-counter.js squat.js)
     copy_webview_asset("${CMAKE_CURRENT_SOURCE_DIR}/src/squat/${asset}" "squat/${asset}")
 endforeach()
 
-foreach(model yolo11n-pose.onnx yolo11s-pose.onnx)
+foreach(model yolo11n-pose-img-size-320.onnx)
     copy_webview_asset("${CMAKE_CURRENT_SOURCE_DIR}/${model}" "${model}")
 endforeach()
 copy_webview_dir("${CMAKE_CURRENT_SOURCE_DIR}/src/workout/onnxruntime" "onnxruntime")
@@ -140,6 +140,9 @@ copy_webview_asset("${CMAKE_CURRENT_SOURCE_DIR}/pose_landmarker_heavy.task"
 copy_webview_asset("${CMAKE_CURRENT_SOURCE_DIR}/vendor/mediapipe/vision_bundle.mjs"
                    "mediapipe/vision_bundle.mjs")
 copy_webview_dir("${CMAKE_CURRENT_SOURCE_DIR}/vendor/mediapipe/wasm" "mediapipe/wasm")
+copy_webview_dir(
+    "${CMAKE_CURRENT_SOURCE_DIR}/tests/data/cpu_lerp_ema/frames"
+    "cpu_lerp_ema_reference_frames")
 
 get_property(WEBVIEW_ALL_ASSET_OUTPUTS GLOBAL PROPERTY WEBVIEW_ASSET_OUTPUTS)
 add_custom_target(copy_webview_assets ALL DEPENDS ${WEBVIEW_ALL_ASSET_OUTPUTS})

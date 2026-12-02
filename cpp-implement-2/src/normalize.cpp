@@ -38,6 +38,7 @@ std::wstring NormalizeYoloDevice(const std::wstring& value) {
         ch = static_cast<wchar_t>(std::towlower(ch));
     }
     if (normalized == L"cpu") return L"cpu";
+    if (normalized == L"cpu-lerp-ema") return L"cpu-lerp-ema";
     if (normalized == L"igpu") return L"igpu";
     return kDefaultYoloDevice;
 }

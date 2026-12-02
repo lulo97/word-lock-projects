@@ -3,9 +3,20 @@
 (function () {
   'use strict';
 
+  window.addEventListener('error', function (event) {
+    if (window.__POMODOROLOCKCPP_CPU_LERP_EMA_REFERENCE__ !== true) return;
+    var message = event.message || 'Unknown JavaScript error';
+    var status = document.getElementById('status');
+    if (status) status.textContent = 'JavaScript error: ' + message;
+    console.error('[CPU-LERP-EMA] JavaScript error:', event.error || message);
+    if (window.app && window.app.send) {
+      window.app.send('cpu-lerp-ema:reference-error', { stage: 'javascript', message: message });
+    }
+  });
+
   var CFG = window.appConfig;
+  var DB = CFG.dumbbell;
   var WORKOUT = CFG.workout;
-  var RepCounter = window.DumbbellPose.RepCounter;
   var drawArms = window.DumbbellPose.drawArms;
   var createPoseTracker = window.DumbbellPose.createPoseTracker;
 
@@ -24,7 +35,25 @@
   var vramInfoEl = $('vram-info');
   var doneEl = $('done');
   var overallEl = $('overall');
-  var arms = { left: new RepCounter(TARGET_REPS), right: new RepCounter(TARGET_REPS) };
+  // CPU Lerp EMA settings - match Python reference.
+  var EMA_ALPHA = 0.4;
+  var LERP_INTERVAL_MS = 100;
+  var HOLD_RESULTS = Number(DB.holdResults) || 2;
+  var INFER_FPS = 10;
+  var INFER_PERIOD_MS = 1000 / INFER_FPS;
+
+  var pipeline = window.WorkoutPose.Pipeline.createPipeline({
+    emaAlpha: EMA_ALPHA,
+    lerpIntervalMs: LERP_INTERVAL_MS,
+    holdResults: HOLD_RESULTS,
+    target: TARGET_REPS,
+    upAngle: DB.upAngle,
+    downAngle: DB.downAngle
+  });
+  var arms = pipeline.arms;
+
+  var cpuLerpEmaActive = false;
+  var latestLerpResult = null;
 
   var stream = null;
   var pose = null;
@@ -32,7 +61,29 @@
   var testPaused = false;
   var mockMode = window.__POMODOROLOCKCPP_DUMBBELL_MOCK__ === true ||
       window.location.search.indexOf(CFG.app.mockQuery) !== -1;
+  var referenceVideo = String(window.__POMODOROLOCKCPP_DUMBBELL_VIDEO__ || '');
+  var referenceMode = window.__POMODOROLOCKCPP_CPU_LERP_EMA_REFERENCE__ === true ||
+      referenceVideo.length > 0;
   var gpuInfo = null;
+  var referenceFrames = [];
+  var referenceFrameIndex = 0;
+  var refSize = null;
+  var referenceNextInferMs = 0;
+  var lastInferMs = null;
+  var referenceInferredThisFrame = false;
+
+  function referenceDebug(stage, details) {
+    if (!referenceMode) return;
+    var message = '[CPU-LERP-EMA] ' + stage;
+    console.log(message, details || '');
+    if (statusEl) statusEl.textContent = message;
+    if (window.app && window.app.send) {
+      window.app.send('cpu-lerp-ema:reference-debug', {
+        stage: stage,
+        details: details == null ? '' : String(typeof details === 'string' ? details : JSON.stringify(details))
+      });
+    }
+  }
 
   function installMockVideo() {
     Object.defineProperty(videoEl, 'videoWidth', {
@@ -66,8 +117,9 @@
   function processPose(result, now) {
     var leftBefore = arms.left.reps;
     var rightBefore = arms.right.reps;
-    arms.left.update(result.left ? result.left.angle : null, now);
-    arms.right.update(result.right ? result.right.angle : null, now);
+
+    pipeline.process(result, now, cpuLerpEmaActive);
+    if (cpuLerpEmaActive) latestLerpResult = result;
 
     for (var leftRep = leftBefore; leftRep < arms.left.reps; leftRep++) {
       window.WorkoutPose.showCaloriePopup();
@@ -78,25 +130,53 @@
       window.app.send('task:log', { task: 'dumbbell', side: 'right' });
     }
 
-    drawArms(overlayEl, videoEl, result);
+    if (!cpuLerpEmaActive) drawArms(overlayEl, videoEl, result);
     renderReps();
+    if (!referenceMode && arms.left.done && arms.right.done) complete();
+  }
 
-    if (arms.left.done && arms.right.done) complete();
+  function drawInterpolatedArms(now) {
+    if (finished) return;
+
+    if (cpuLerpEmaActive && latestLerpResult) {
+      var left = latestLerpResult.left
+          ? Object.assign({}, latestLerpResult.left)
+          : null;
+      var right = latestLerpResult.right
+          ? Object.assign({}, latestLerpResult.right)
+          : null;
+
+      if (left) left.points = pipeline.sample('left', now);
+      if (right) right.points = pipeline.sample('right', now);
+
+      drawArms(overlayEl, videoEl, { left: left, right: right });
+    }
+
+    requestAnimationFrame(drawInterpolatedArms);
   }
 
   var lastVideoTime = -1;
   var busy = false;
+  // Match the Python reference: at most one inference every 100 ms.
+  var INFER_INTERVAL_MS = 100;
+  var lastInferenceTime = -Infinity;
   function poseLoop() {
     if (finished) return;
 
-    if (!testPaused && pose && !busy && videoEl.readyState >= 2 &&
+    var now = performance.now();
+    var inferenceDue = mockMode || now - lastInferenceTime >= INFER_INTERVAL_MS;
+    if (!testPaused && pose && !busy && inferenceDue &&
+        videoEl.readyState >= 2 &&
         videoEl.currentTime !== lastVideoTime) {
       lastVideoTime = videoEl.currentTime;
+      lastInferenceTime = now;
       busy = true;
-      var now = performance.now();
       Promise.resolve(pose.detect(videoEl, now))
         .then(function (result) {
-          if (!finished && pose) processPose(result, now);
+          if (!finished && pose) {
+            processPose(result, now);
+            lastInferMs = now;
+          }
         })
         .catch(function (error) { console.error(error); })
         .then(function () { busy = false; });
@@ -155,15 +235,99 @@
     videoEl.srcObject = null;
   }
 
+  async function loadFrame(dir, i) {
+    var name = 'frame_' + String(i).padStart(6, '0') + '.png';
+    var res = await fetch(new URL(dir + '/' + name, document.baseURI).href);
+    if (!res.ok) throw new Error('Missing frame ' + name);
+    // 'none' avoids color-management differences versus cv2.imread.
+    return createImageBitmap(await res.blob(), { colorSpaceConversion: 'none' });
+  }
+
+  async function recordReferenceFrame(simMs) {
+    var width = refSize ? refSize.width : WORKOUT.mockVideoSize;
+    var height = refSize ? refSize.height : WORKOUT.mockVideoSize;
+    referenceFrames.push({
+      frame: referenceFrameIndex,
+      time_sec: Number((simMs / 1000).toFixed(4)),
+      inferred_this_frame: referenceInferredThisFrame,
+      left: pipeline.snapshot('left', simMs, width, height),
+      right: pipeline.snapshot('right', simMs, width, height)
+    });
+    referenceFrameIndex += 1;
+  }
+
+  async function finishReference(fps) {
+    var payload = {
+      video: referenceVideo || 'video.mp4',
+      fps: Number(fps.toFixed(4)),
+      width: refSize ? refSize.width : 0,
+      height: refSize ? refSize.height : 0,
+      total_frames: referenceFrames.length,
+      frames: referenceFrames
+    };
+    statusEl.textContent = 'Saving reference...';
+    try {
+      await window.app.call('cpu-lerp-ema:reference', { json: JSON.stringify(payload) });
+      statusEl.textContent = 'Reference saved';
+      referenceDebug('REPLAY_SAVED', { frames: referenceFrames.length });
+      window.app.send('cpu-lerp-ema:reference-saved');
+    } catch (error) {
+      statusEl.textContent = 'Reference save error: ' + error.message;
+      window.app.send('cpu-lerp-ema:reference-error', { stage: 'save', message: error.message });
+    }
+    stop();
+  }
+
+  async function runReferenceLoop() {
+    try {
+      var dir = referenceVideo.replace(/\/$/, '');
+      var meta = await (await fetch(new URL(dir + '/meta.json', document.baseURI).href)).json();
+      var fps = meta.fps;
+      if (Math.abs(fps - Math.round(fps)) < 0.02) fps = Math.round(fps);
+      refSize = { width: meta.width, height: meta.height };
+
+      referenceFrames = []; referenceFrameIndex = 0;
+      var nextInferT = 0, inferPeriod = 1 / INFER_FPS; lastInferMs = null;
+
+      for (var frame = 0; frame < meta.total_frames && !finished; frame++) {
+        var simT = frame / fps, simMs = simT * 1000;
+        referenceInferredThisFrame = false;
+        if (simT >= nextInferT) {
+          var bmp = await loadFrame(dir, frame);
+          var result = await pose.detect(bmp, simMs);
+          bmp.close();
+          processPose(result, simMs);
+          lastInferMs = simMs;
+          referenceInferredThisFrame = true;
+          while (nextInferT <= simT + 1e-9) nextInferT += inferPeriod;
+        }
+        await recordReferenceFrame(simMs);
+        if (frame % 30 === 0) window.app.send('cpu-lerp-ema:ref-frame-' + frame);
+      }
+      await finishReference(fps);
+    } catch (e) {
+      statusEl.textContent = 'Reference replay error: ' + e.message;
+      window.app.send('cpu-lerp-ema:reference-error', { stage: 'replay', message: e.message });
+      stop();
+    }
+  }
+
   async function start() {
+    referenceDebug('START_ENTER');
     buildProgress();
     renderReps();
-    window.app.reveal();   // the layout is static, no need to wait for camera or model
+    window.app.reveal();
 
     gpuInfo = window.WorkoutPose.startGpuInfo(gpuInfoEl, vramInfoEl,
-        { mock: mockMode });
+        { mock: mockMode && !referenceMode });
 
-    if (mockMode) {
+    if (referenceMode) {
+      if (!referenceVideo) {
+        statusEl.textContent = 'Reference video missing';
+        window.app.send('cpu-lerp-ema:reference-error', { stage: 'video', message: 'missing' });
+        return;
+      }
+    } else if (mockMode) {
       installMockVideo();
     } else {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
@@ -191,6 +355,7 @@
     if (finished) return;
 
     try {
+      referenceDebug('POSE_INITIALIZING');
       statusEl.textContent = 'Loading pose model...';
       pose = await createPoseTracker();
       if (finished) {
@@ -201,8 +366,19 @@
     } catch (error) {
       statusEl.textContent = 'Pose model error: ' + error.message;
       poseInfoEl.textContent = 'Pose: unavailable';
+      window.app.send('cpu-lerp-ema:reference-error', { stage: 'pose', message: error.message });
       return;
     }
+
+    cpuLerpEmaActive = pose && pose.useCpuLerpEma === true;
+    referenceDebug('POSE_INITIALIZED', { model: pose.model, device: pose.device, useCpuLerpEma: cpuLerpEmaActive });
+    if (referenceMode && !cpuLerpEmaActive) {
+      var errMsg = 'Expected CPU Lerp EMA but selected tracker does not use it';
+      statusEl.textContent = errMsg;
+      window.app.send('cpu-lerp-ema:reference-error', { stage: 'pose', message: errMsg });
+      return;
+    }
+    if (cpuLerpEmaActive && !referenceMode) requestAnimationFrame(drawInterpolatedArms);
 
     var poseDetails = [];
     if (pose.model) poseDetails.push('model: ' + pose.model);
@@ -210,7 +386,13 @@
     poseInfoEl.textContent = 'Pose: ' +
         (poseDetails.length ? poseDetails.join(' · ') : 'ready');
 
-    statusEl.textContent = 'Pose tracker ready';
+    statusEl.textContent = referenceMode ? 'Running reference...' : 'Pose tracker ready';
+    if (referenceMode) {
+      window.app.send('cpu-lerp-ema:ref-pose-ready');
+      referenceDebug('REPLAY_STARTED');
+      await runReferenceLoop();
+      return;
+    }
     requestAnimationFrame(poseLoop);
   }
 

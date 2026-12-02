@@ -71,25 +71,7 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam) 
         return 0;
 
     case WM_DESTROY:
-        if (g_ignoreWordsWindow && IsWindow(g_ignoreWordsWindow)) {
-            DestroyWindow(g_ignoreWordsWindow);
-        }
-        if (g_settingWindow && IsWindow(g_settingWindow)) {
-            DestroyWindow(g_settingWindow);
-        }
-        if (g_taskLogWindow && IsWindow(g_taskLogWindow)) {
-            DestroyWindow(g_taskLogWindow);
-        }
-        if (g_englishWordLogWindow && IsWindow(g_englishWordLogWindow)) {
-            DestroyWindow(g_englishWordLogWindow);
-        }
-        if (g_countDownWindow && IsWindow(g_countDownWindow)) {
-            DestroyWindow(g_countDownWindow);
-        }
-        Shell_NotifyIconW(NIM_DELETE, &g_trayIcon);
-        DestroyMainWebView();
-        UnfreezeChromeOnExit();
-        g_mainWindow = nullptr; g_countDownWindow = nullptr; g_ignoreWordsWindow = nullptr;
+        DestroyMainWindowResources();
         PostQuitMessage(0);
         return 0;
 

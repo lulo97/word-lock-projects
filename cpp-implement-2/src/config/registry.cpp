@@ -42,7 +42,14 @@ const wchar_t kCreateCountDownWindowError[] = L"CreateWindowExW for CountDownWin
 const wchar_t kWebViewEnvironmentErrorMessage[] = L"WebView2 environment initialization failed.";
 const wchar_t kWebViewControllerErrorMessage[] = L"WebView2 controller initialization failed.";
 std::wstring BrowserArgumentsForDevice(const std::wstring& device) {
-    if (device == L"cpu") return L"--disable-gpu --disable-gpu-compositing";
+    if (device == L"cpu") {
+        return L"--disable-gpu --disable-gpu-compositing";
+    }
+    if (device == L"cpu-lerp-ema") {
+        // Only inference runs on the CPU. Keep WebView compositing accelerated
+        // so camera/video presentation stays smooth.
+        return L"";
+    }
     if (device == L"igpu") {
         return L"--use-angle=d3d11 --force_low_power_gpu --ignore-gpu-blocklist";
     }

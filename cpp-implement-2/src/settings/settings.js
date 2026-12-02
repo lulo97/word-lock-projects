@@ -26,7 +26,12 @@
   var savedYoloDevice = CFG.defaultDevice;
   var deviceOrder = CFG.deviceOrder;
   var deviceLabels = Object.assign({}, CFG.deviceLabels);
-  var deviceAvailability = { cpu: true, igpu: true, gpu: true };
+  var deviceAvailability = {
+    cpu: true,
+    'cpu-lerp-ema': true,
+    igpu: true,
+    gpu: true
+  };
   var themeGridEl = document.getElementById('themeGrid');
   var selectedTheme = CFG.defaultTheme;
 
@@ -38,6 +43,7 @@
   function renderDeviceOptions(availability, requested, gpuName) {
     deviceAvailability = {
       cpu: true,
+      'cpu-lerp-ema': true,
       igpu: availability.igpu !== false,
       gpu: availability.gpu !== false
     };

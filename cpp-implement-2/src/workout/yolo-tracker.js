@@ -10,6 +10,9 @@
   // bare specifier cannot be resolved by the browser without an import map.
   var ORT_SCRIPT = new URL(CFG.ortScript, document.baseURI).href;
   var ORT_WASM_DIR = new URL(CFG.ortWasmDir, document.baseURI).href;
+  var WORKER_SCRIPT = CFG.workerScript
+      ? new URL(CFG.workerScript, document.baseURI).href : '';
+  var WORKER_MODEL_PATH = new URL(MODEL_PATH, document.baseURI).href;
   var IMG_SIZE = CFG.imgSize;        // must match the export imgsz
   var CONF_PERSON = CFG.confPerson;
   var CONF_KP = CFG.confKp;
@@ -51,7 +54,10 @@
   async function getPreferredDevice() {
     try {
       var settings = await window.app.call('settings:get');
-      if (settings && (settings.yoloDevice === CFG.devices.cpu || settings.yoloDevice === CFG.devices.igpu)) {
+      if (settings && (
+            settings.yoloDevice === CFG.devices.cpu ||
+            settings.yoloDevice === CFG.devices.cpuLerpEma ||
+            settings.yoloDevice === CFG.devices.igpu)) {
         return settings.yoloDevice;
       }
     } catch (e) { /* keep the GPU default */ }
@@ -84,6 +90,182 @@
     } catch (e) { return ''; }
   }
 
+  function emptyResult() {
+    return { left: null, right: null, keypoints: null };
+  }
+
+  // CPU Lerp EMA runs in a dedicated worker: preprocessing, inference and
+  // output decoding stay off the WebView main thread, so the camera and the
+  // interpolation loop keep painting while a frame is being processed.
+  // Resolves to null when the worker cannot start, letting the caller fall
+  // back to the in-page WASM session.
+  function createWorkerTracker() {
+    return new Promise(function (resolve) {
+      if (!WORKER_SCRIPT || typeof Worker !== 'function' ||
+          typeof createImageBitmap !== 'function') {
+        resolve(null);
+        return;
+      }
+
+      var worker;
+      try {
+        worker = new Worker(WORKER_SCRIPT);
+      } catch (error) {
+        console.warn('Cannot start the YOLO worker:', error);
+        resolve(null);
+        return;
+      }
+
+      var settled = false;
+      var closed = false;
+      var pending = null;
+      var capturing = false;
+      var seqCounter = 0;
+
+      var workerTimeoutMs =
+          window.__POMODOROLOCKCPP_CPU_LERP_EMA_REFERENCE__
+              ? Math.min(CFG.workerStartTimeoutMs, 6000)
+              : CFG.workerStartTimeoutMs;
+      var timer = setTimeout(function () {
+        if (settled) return;
+        settled = true;
+        worker.terminate();
+        console.warn('YOLO worker did not start in time');
+        resolve(null);
+      }, workerTimeoutMs);
+
+      function failPending() {
+        if (!pending) return;
+        var waiter = pending;
+        pending = null;
+        waiter.resolve(emptyResult());
+      }
+
+      var tracker = {
+        model: MODEL_PATH,
+        device: CFG.labels.cpuLerpEma,
+        useCpuLerpEma: true,
+        detect: async function (source, nowMs) {
+          if (closed || capturing || pending) return emptyResult();
+          var vw = source.videoWidth || source.width;
+          var vh = source.videoHeight || source.height;
+          if (!vw || !vh) return emptyResult();
+
+          capturing = true;
+          var bitmap;
+          try {
+            bitmap = await createImageBitmap(source);
+          } catch (error) {
+            capturing = false;
+            return emptyResult();
+          }
+          capturing = false;
+          if (closed) {
+            if (bitmap && bitmap.close) bitmap.close();
+            return emptyResult();
+          }
+
+          var seq = ++seqCounter;
+          return new Promise(function (done) {
+            pending = { seq: seq, resolve: done };
+            try {
+              worker.postMessage({
+                type: 'frame',
+                bitmap: bitmap,
+                vw: vw,
+                vh: vh,
+                now: nowMs,
+                seq: seq
+              }, [bitmap]);
+            } catch (error) {
+              pending = null;
+              if (bitmap && bitmap.close) bitmap.close();
+              done(emptyResult());
+            }
+          });
+        },
+        close: function () {
+          closed = true;
+          failPending();
+          try { worker.terminate(); } catch (error) { /* already gone */ }
+        }
+      };
+
+      worker.onmessage = function (event) {
+        var message = event.data;
+        if (!message) return;
+
+        if (message.type === 'ready') {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          console.log('YOLO running on CPU (Lerp EMA worker)');
+          resolve(tracker);
+          return;
+        }
+
+        if (message.type === 'init-error') {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          try { worker.terminate(); } catch (error) { /* already gone */ }
+          console.warn('YOLO worker init failed:', message.message);
+          resolve(null);
+          return;
+        }
+
+
+        if (message.type === 'result') {
+          if (pending && message.seq === pending.seq) {
+            var waiter = pending;
+            pending = null;
+            waiter.resolve({
+              left: message.left,
+              right: message.right,
+              keypoints: message.keypoints
+            });
+          }
+          return;
+        }
+
+        if (message.type === 'frame-error') {
+          if (pending && message.seq === pending.seq) failPending();
+        }
+      };
+
+      worker.onerror = function (event) {
+        console.warn('YOLO worker error:', event && event.message);
+        if (!settled) {
+          settled = true;
+          clearTimeout(timer);
+          try { worker.terminate(); } catch (error) { /* already gone */ }
+          resolve(null);
+          return;
+        }
+        failPending();
+      };
+
+      worker.postMessage({
+        type: 'init',
+        config: {
+          modelPath: WORKER_MODEL_PATH,
+          ortScript: ORT_SCRIPT,
+          ortWasmDir: ORT_WASM_DIR,
+          imgSize: IMG_SIZE,
+          confPerson: CONF_PERSON,
+          confKp: CONF_KP,
+          keypointCount: CFG.keypointCount,
+          arms: ARMS,
+          maxThreads: CFG.maxThreads,
+          wasmProvider: CFG.wasmProvider,
+          graphOptimizationLevel: CFG.graphOptimizationLevel,
+          pixelScale: CFG.pixelScale,
+          letterboxColor: CFG.letterboxColor
+        }
+      });
+    });
+  }
+
   async function createYoloTracker() {
     var head = null;
     try { head = await fetch(MODEL_PATH, { method: 'HEAD' }); } catch (e) { head = null; }
@@ -91,25 +273,38 @@
       throw new Error('YOLO model is not installed: ' + MODEL_PATH);
     }
 
+    var preferredDevice = await getPreferredDevice();
+    var gpuName = await getGpuName();
+    var useCpuLerpEma = preferredDevice === CFG.devices.cpuLerpEma;
+
+    if (useCpuLerpEma) {
+      var workerTracker = await createWorkerTracker();
+      if (workerTracker) return workerTracker;
+      if (window.__POMODOROLOCKCPP_CPU_LERP_EMA_REFERENCE__) {
+        throw new Error('Reference test failed: CPU Lerp EMA worker could not initialize');
+      }
+      console.warn('CPU Lerp EMA worker unavailable; using the main thread');
+    }
+
     if (!window.ort) await loadScript(ORT_SCRIPT);
     ort.env.wasm.wasmPaths = ORT_WASM_DIR;
     ort.env.wasm.numThreads = Math.min(CFG.maxThreads, navigator.hardwareConcurrency || 1);
 
-    var preferredDevice = await getPreferredDevice();
-    var gpuName = await getGpuName();
     if (ort.env.webgpu) {
       ort.env.webgpu.powerPreference =
           preferredDevice === CFG.devices.igpu ? CFG.lowPower : CFG.highPerformance;
     }
     var session;
     var device;
-    if (preferredDevice === CFG.devices.cpu) {
+    if (preferredDevice === CFG.devices.cpu || useCpuLerpEma) {
       session = await ort.InferenceSession.create(MODEL_PATH, {
         executionProviders: [CFG.wasmProvider],
         graphOptimizationLevel: CFG.graphOptimizationLevel
       });
-      device = CFG.labels.cpu;
-      console.log('YOLO running on CPU (wasm, selected in settings)');
+      device = useCpuLerpEma ? CFG.labels.cpuLerpEma : CFG.labels.cpu;
+      console.log(useCpuLerpEma
+          ? 'YOLO running on CPU with Lerp EMA'
+          : 'YOLO running on CPU (wasm, selected in settings)');
     } else {
       try {
         session = await ort.InferenceSession.create(MODEL_PATH, {
@@ -230,14 +425,19 @@
       // Shared OneEuro smoothing applies to every keypoint. Low-confidence
       // detections are passed through with their filter reset so stale state
       // does not pull the next valid detection off target.
-      var kp = raw.map(function (p, index) {
-        if (p.c <= CONF_KP) {
-          filters[index] = new OneEuro();
-          return p;
-        }
-        var s = filters[index].filter([p.x, p.y], t);
-        return { x: s[0], y: s[1], c: p.c };
-      });
+      // CPU Lerp EMA bypasses OneEuro and lets the workout-specific EMA/LERP
+      // pipeline smooth the raw model output instead.
+      var kp = raw;
+      if (!useCpuLerpEma) {
+        kp = raw.map(function (p, index) {
+          if (p.c <= CONF_KP) {
+            filters[index] = new OneEuro();
+            return p;
+          }
+          var s = filters[index].filter([p.x, p.y], t);
+          return { x: s[0], y: s[1], c: p.c };
+        });
+      }
 
       // Expose all 17 smoothed keypoints, normalized to the video dimensions.
       out.keypoints = kp.map(function (p) {
@@ -267,6 +467,7 @@
     return {
       model: MODEL_PATH,
       device: device,
+      useCpuLerpEma: useCpuLerpEma,
       detect: detect,
       close: function () {
         closed = true;

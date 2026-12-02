@@ -66,7 +66,9 @@ TEST_CASE("Workout scripts are deployed in task folders", "[unit][assets]") {
     REQUIRE(std::filesystem::exists(dir / L"workout" / L"workout-pose.js"));
     REQUIRE(std::filesystem::exists(dir / L"workout" / L"workout-info.js"));
     REQUIRE(std::filesystem::exists(dir / L"workout" / L"calorie-popup.js"));
+    REQUIRE(std::filesystem::exists(dir / L"workout" / L"cpu-lerp-ema.js"));
     REQUIRE(std::filesystem::exists(dir / L"workout" / L"yolo-tracker.js"));
+    REQUIRE(std::filesystem::exists(dir / L"workout" / L"yolo-worker.js"));
     REQUIRE(std::filesystem::exists(dir / L"dumbbell" / L"rep-counter.js"));
     REQUIRE(std::filesystem::exists(dir / L"dumbbell" / L"overlay.js"));
     REQUIRE(std::filesystem::exists(dir / L"dumbbell" / L"pose-tracker.js"));
@@ -84,6 +86,6 @@ TEST_CASE("WebGPU assets are deployed next to the app", "[unit][assets]") {
     REQUIRE(std::filesystem::exists(runtime / L"ort.webgpu.min.js"));
     REQUIRE(std::filesystem::exists(runtime / L"ort-wasm-simd-threaded.jsep.mjs"));
     REQUIRE(std::filesystem::exists(runtime / L"ort-wasm-simd-threaded.jsep.wasm"));
-    REQUIRE(std::filesystem::exists(dir / L"yolo11s-pose.onnx"));
+    REQUIRE(std::filesystem::exists(dir / L"yolo11n-pose-img-size-320.onnx"));
     REQUIRE_FALSE(std::filesystem::exists(dir / L"mainScreens.html"));
 }

@@ -131,3 +131,12 @@ cpp-implement-2/src/dumbbell/onnxruntime
 cpp-implement-2/yolo11s-pose.onnx
 cpp-implement-2/src/workout/onnxruntime
 cpp-implement-2/todo.txt
+cpp-implement-2/cpu_lerp_ema.md
+cpp-implement-2/python-cpu-lerp-ema-dumbbell-reference-code
+*.onnx
+cpp-implement-2/i_ask_a_senior_why_cpp_lag_and_he_said_this.md
+cpp-implement-2/i_ask_a_senior_to_add_a_test.md
+cpp-implement-2/vendor/json.hpp
+cpp-implement-2/i_ask_a_senior_to_fix_test_failed.md
+*.pt
+cpp-implement-2/tests/data/cpu_lerp_ema/frames

@@ -12,6 +12,10 @@ void LoadSettings() {
             try { g_settings.countdownSeconds = NormalizeCountdownSeconds(std::stod(seconds)); }
             catch (...) { /* keep the default */ }
         }
+        const std::wstring testYolo = GetEnvironmentValue(kTestYoloDeviceEnv);
+        if (!testYolo.empty()) {
+            g_settings.yoloDevice = NormalizeYoloDevice(testYolo);
+        }
         g_settings.isGPU = IsGPU();
         g_settings.gpuName = GetGpuName();
         g_settings.yoloDevice = EffectiveYoloDevice();

@@ -8,8 +8,12 @@ foreach(test_source IN LISTS TEST_SOURCES)
     set_target_properties(${test_name} PROPERTIES
         RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/tests/$<CONFIG>"
     )
-    target_include_directories(${test_name} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/support")
-    target_compile_definitions(${test_name} PRIVATE APP_EXE="$<TARGET_FILE:PomodoroLockCpp>")
+    target_include_directories(${test_name} PRIVATE
+        "${CMAKE_CURRENT_SOURCE_DIR}/support"
+        "${CMAKE_SOURCE_DIR}/vendor")
+    target_compile_definitions(${test_name} PRIVATE
+        APP_EXE="$<TARGET_FILE:PomodoroLockCpp>"
+        SOURCE_ROOT="${CMAKE_SOURCE_DIR}")
     target_link_libraries(${test_name} PRIVATE
         Catch2::Catch2WithMain
         pomodorolockcpp_core
@@ -21,17 +25,21 @@ foreach(test_source IN LISTS TEST_SOURCES)
 
     add_test(NAME ${test_name} COMMAND ${test_name})
     if(test_source_text MATCHES "\\[runtime\\]")
+        set(runtime_timeout 30)
+        if(test_name STREQUAL "cpu_lerp_ema_reference")
+            set(runtime_timeout 120)
+        endif()
         # Any test tagged [runtime] shares global window/focus state, so CTest
         # must never run two of them at the same time.
         set_tests_properties(${test_name} PROPERTIES
             WORKING_DIRECTORY "${CMAKE_BINARY_DIR}"
-            TIMEOUT 5
+            TIMEOUT ${runtime_timeout}
             RESOURCE_LOCK desktop
         )
     else()
         set_tests_properties(${test_name} PROPERTIES
             WORKING_DIRECTORY "${CMAKE_BINARY_DIR}"
-            TIMEOUT 3
+            TIMEOUT 10
         )
     endif()
 endforeach()

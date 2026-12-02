@@ -56,6 +56,8 @@ std::wstring BuildBootScript(const std::wstring& theme) {
   window.app = api;
   window.__POMODOROLOCKCPP_DUMBBELL_MOCK__ = __DUMBBELL_MOCK__;
   window.__POMODOROLOCKCPP_SQUAT_MOCK__ = __SQUAT_MOCK__;
+  window.__POMODOROLOCKCPP_DUMBBELL_VIDEO__ = __DUMBBELL_VIDEO__;
+  window.__POMODOROLOCKCPP_CPU_LERP_EMA_REFERENCE__ = __CPU_LERP_EMA_REFERENCE__;
   applyTheme(api.theme);
   api.on('theme:changed', function (data) { try { if (document.documentElement && data && data.theme) document.documentElement.dataset.theme = data.theme; } catch (error) {} });
   if (window.chrome && window.chrome.webview) {
@@ -90,6 +92,10 @@ std::wstring BuildBootScript(const std::wstring& theme) {
                         BoolLiteral(EnvFlagEnabled(kDumbbellMockEnv)));
     replace_placeholder(L"__SQUAT_MOCK__",
                         BoolLiteral(EnvFlagEnabled(kSquatMockEnv)));
+    replace_placeholder(L"__DUMBBELL_VIDEO__",
+                        JsLiteral(GetEnvironmentValue(kDumbbellVideoEnv)));
+    replace_placeholder(L"__CPU_LERP_EMA_REFERENCE__",
+                        BoolLiteral(!GetEnvironmentValue(kCpuLerpEmaReferenceOutEnv).empty()));
     replace_placeholder(L"__EXIT_FALLBACK_MS__", std::to_wstring(kExitFallbackMs));
     replace_placeholder(L"__LOADING_SAFETY_MS__", std::to_wstring(kLoadingSafetyMs));
     return script;

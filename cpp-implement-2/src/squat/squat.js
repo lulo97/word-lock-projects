@@ -51,6 +51,19 @@
 
   var counter = new window.SquatPose.Counter(TARGET_REPS);
 
+  // CPU Lerp EMA settings for squat.
+  var EMA_ALPHA = 0.4;
+  var LERP_INTERVAL_MS = 100;
+
+  var squatPointEma = window.WorkoutPose.createPointEma(
+      EMA_ALPHA,
+      SQUAT.kpConfidence
+  );
+
+  var squatPointLerp = window.WorkoutPose.createPointLerp(LERP_INTERVAL_MS);
+
+  var cpuLerpEmaActive = false;
+
   var stream = null;
   var pose = null;
 
@@ -58,6 +71,9 @@
   var busy = false;
   var testPaused = false;
   var lastVideoTime = -1;
+  // Match the Python reference: at most one inference every 100 ms.
+  var INFER_INTERVAL_MS = 100;
+  var lastInferenceTime = -Infinity;
   var gpuInfo = null;
 
   var segments = [];
@@ -402,17 +418,47 @@
   function processPose(result, now) {
     var kpts = result ? result.keypoints : null;
 
-    // Counting uses the raw pose data; drawing is independent of counting.
+    if (cpuLerpEmaActive) {
+      if (Array.isArray(kpts)) {
+        // Smooth actual landmark coordinates for the squat counter.
+        kpts = squatPointEma.update(kpts);
+
+        // Give the overlay a new target.
+        squatPointLerp.update(kpts, now);
+      } else {
+        // Do not keep drawing stale landmarks after losing the person.
+        squatPointEma.reset();
+        squatPointLerp.clear();
+      }
+    }
+
+    // Rep counting happens only once per new inference result.
     var repsBefore = counter.reps;
     counter.update(kpts, now);
     for (var rep = repsBefore; rep < counter.reps; rep++) {
       window.WorkoutPose.showCaloriePopup();
       window.app.send('task:log', { task: 'squat' });
     }
-    drawPose(kpts);
+
+    // Existing drawing remains unchanged for non-EMA modes.
+    if (!cpuLerpEmaActive) drawPose(kpts);
+
     renderUI();
 
     if (counter.done) complete();
+  }
+
+  function drawInterpolatedSquat(now) {
+    if (finished) return;
+
+    if (cpuLerpEmaActive) {
+      var displayedPoints = squatPointLerp.sample(now);
+
+      // drawPose already handles missing keypoints.
+      drawPose(displayedPoints);
+    }
+
+    requestAnimationFrame(drawInterpolatedSquat);
   }
 
   // Synthetic keypoints let tests drive the counter without a camera/model.
@@ -465,11 +511,15 @@
   function poseLoop() {
     if (finished) return;
 
-    if (!testPaused && pose && !busy &&
+    var throttleNow = performance.now();
+    var inferenceDue = mockMode ||
+        throttleNow - lastInferenceTime >= INFER_INTERVAL_MS;
+    if (!testPaused && pose && !busy && inferenceDue &&
         videoEl.readyState >= 2 &&
         videoEl.currentTime !== lastVideoTime) {
 
       lastVideoTime = videoEl.currentTime;
+      lastInferenceTime = throttleNow;
       busy = true;
       var now = clockNow();
 
@@ -592,6 +642,9 @@
         pose = null;
         return;
       }
+
+      cpuLerpEmaActive = pose && pose.useCpuLerpEma === true;
+      if (cpuLerpEmaActive) requestAnimationFrame(drawInterpolatedSquat);
 
       poseInfoEl.textContent = 'Model: ' + pose.model + ' · Device: ' + pose.device;
       startCountingAfterCountdown();

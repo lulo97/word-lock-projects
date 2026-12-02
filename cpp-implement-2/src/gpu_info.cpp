@@ -46,6 +46,9 @@ std::wstring QueryGpuInfoJson() {
     if (mode == L"cpu") {
         return ModeJson(mode, L"CPU (WASM)", false, 0, 0, 0, gpuName);
     }
+    if (mode == L"cpu-lerp-ema") {
+        return ModeJson(mode, L"CPU (Lerp EMA / WASM)", false, 0, 0, 0, gpuName);
+    }
     if (mode == L"igpu") {
         return ModeJson(mode, L"Integrated GPU (iGPU)", true, 0, 0, -1, gpuName);
     }

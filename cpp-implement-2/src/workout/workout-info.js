@@ -35,9 +35,15 @@
         }
         var gpuLabel = info.gpuName || info.name || 'GPU';
 
-        if (info.mode === 'cpu') {
-          if (gpuEl) gpuEl.textContent = 'Device: CPU (WASM)';
-          if (vramEl) vramEl.textContent = 'VRAM: ' + gpuLabel + ' = 0 MB · iGPU = 0 MB';
+        if (info.mode === 'cpu' || info.mode === 'cpu-lerp-ema') {
+          if (gpuEl) {
+            gpuEl.textContent = info.mode === 'cpu-lerp-ema'
+                ? 'Device: CPU (Lerp EMA / WASM)'
+                : 'Device: CPU (WASM)';
+          }
+          if (vramEl) {
+            vramEl.textContent = 'VRAM: ' + gpuLabel + ' = 0 MB · iGPU = 0 MB';
+          }
           return;
         }
 

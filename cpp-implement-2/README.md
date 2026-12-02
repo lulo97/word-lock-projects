@@ -9,8 +9,9 @@ Chrome freeze) through an injected `window.app` bridge.
 - **MainWindow** — WebView2 client area that navigates directly to the next enabled task:
   - `english.html` → `englishInfo.html` after the typed word matches.
   - `japanese.html` → `japaneseInfo.html` after the typed romaji matches.
-  - `mcq.html` → `mcqResult.html` after an option is chosen.
+  - `mcq.html` → `mcqResult.html` after an option is chosen; MCQ screens include a chat sidebar.
   - `dumbbell.html` — live camera stage, pose overlay, and two 10-rep counters.
+  - `squat.html` — live camera stage and YOLO-based squat counting.
   - `alphabet.html` — trace one hiragana stroke by stroke; strokes are scored on release and
     **Enter** finishes the task once the score reaches 70%.
   - Info/result screens render database rows via `info-render.js` and share `ui.css` +
@@ -18,10 +19,14 @@ Chrome freeze) through an injected `window.app` bridge.
 - **CountDownWindow** — frameless `100x50`, 50% alpha, bottom-right of the primary monitor's
   work area. Counts down from the configured 1–3600 second interval.
 - **SettingWindows** — full Settings UI with task toggles, countdown/volume controls,
-  Chrome freeze, auto-start, auto-theme, theme picker, and an Ignore Words editor.
-  Hidden at startup; opened from **Tray → Settings**.
-- **IgnoreWordsWindows** — English/Japanese tabs with per-tab drafts, host-side validation,
-  duplicate retention, and persistence to `settings.json`.
+  workout inference device selection, Chrome freeze, auto-start, auto-theme, theme picker,
+  and an Ignore Words editor. Hidden at startup; opened from **Tray → Settings**.
+- **IgnoreWordsWindows** — English/Japanese/Alphabet tabs with per-tab drafts, host-side
+  validation, duplicate retention, and persistence to `settings.json`.
+- **TaskLogWindow** — shows the task log / daily report. Opened from **Tray → Task log**;
+  while open it pauses the countdown.
+- **EnglishWordLogWindow** — shows today's English word log. Opened from
+  **Tray → English word log today**; while open it pauses the countdown.
 
 The app is per-monitor DPI-aware; window sizes are kept in logical pixels and scaled
 automatically.
@@ -30,15 +35,46 @@ automatically.
 
 - **First launch:** only **CountDownWindow** is visible.
 - When the countdown reaches 0, MainWindow opens with the next enabled task.
-- **Tray → Show App** opens MainWindow. Clicking the tray icon toggles between MainWindow
-  and the countdown.
+- **Left-clicking the tray icon** toggles between MainWindow and the countdown.
+- **Tray menu:** Show App, Pause/Resume Countdown, Settings, Task log, English word log today,
+  and Quit.
 - **Closing MainWindow** hides it and restarts the countdown.
 - **Tray → Settings** shows SettingWindows. Closing it only hides it and reverts any
   unconfirmed theme preview.
-- **Confirm** saves settings, resets task rotation, syncs Chrome freeze and auto-start,
-  rebroadcasts the theme, hides secondary windows, and hides MainWindow.
-- **Cancel** rebroadcasts the saved theme and hides Settings/Ignore Words.
+- **Tray → Task log / English word log today** opens the corresponding window and pauses the
+  countdown while it is open.
+- **Confirm** in Settings saves settings, resets task rotation/selection state as configured,
+  syncs Chrome freeze and auto-start, rebroadcasts the theme, hides secondary windows, and
+  hides MainWindow.
+- **Cancel** in Settings rebroadcasts the saved theme and hides Settings/Ignore Words.
 - **Tray → Quit** unfreezes Chrome, removes the tray icon, and exits completely.
+
+## Project structure
+
+```text
+.
+├── src/                  # C++ app code and WebView assets
+│   ├── config/           # Centralized config/constants and WebView boot config
+│   ├── selection/        # Task/content selection logic
+│   ├── settings/         # Settings window UI
+│   ├── task_log/         # Task log window UI
+│   ├── english_word_log/ # English word log window UI
+│   ├── english/          # English task pages
+│   ├── japanese/         # Japanese task pages
+│   ├── mcq/              # MCQ task pages
+│   ├── alphabet/         # Japanese alphabet drawing task
+│   ├── workout/          # Shared workout/pose/YOLO pipeline
+│   ├── dumbbell/         # Dumbbell task
+│   ├── squat/            # Squat task
+│   └── ui/               # Shared CSS/JS (themes, info render, chat, etc.)
+├── tests/                # Catch2 tests (unit_*.cpp and [runtime] app tests)
+├── vendor/               # Third-party assets/models (ONNX, MediaPipe, JSON)
+├── build.bat             # Configure/build with Ninja + vcpkg
+├── test.bat              # Build and run CTest
+├── build-release.bat     # Build release package
+├── package-release.ps1   # Release packaging script
+└── CMakeLists.txt
+```
 
 ## Task screen flow
 
@@ -57,6 +93,8 @@ automatically.
   integrated one. Switch `BACKEND` in `pose-select.js` to `'mediapipe'` to use MediaPipe instead.
   The tracker still exposes `window.__dumbbellTest.feedPose(left, right, null, now)` for
   synthetic poses.
+- **Squat:** YOLO-based squat counting workout task. It uses the shared workout pose/YOLO
+  pipeline and can be enabled from Settings.
 - **Japanese alphabet:** 46 hiragana are seeded into `japanese_draw_unit` from KanjiVG SVG stroke
   paths. One character is chosen at a time (least practised first, with randomness), and the
   WebView canvas scores stroke accuracy and whole-shape overlap locally. Romaji and an example
@@ -118,30 +156,45 @@ automatically.
 
 ## Build
 
-Dependencies are declared in `vcpkg.json` (`webview2`, `sqlite3`). Build with one command from
-this folder:
+Dependencies are declared in `vcpkg.json` (`webview2`, `sqlite3`, `catch2`). Build with one
+command from this folder:
 
 ```bat
 build.bat
 ```
 
-`build.bat` configures `build` with the vcpkg toolchain when needed, then builds Release. The
-equivalent manual commands are:
+`build.bat` finds CMake/Ninja/MSVC, configures `build/` with the Ninja generator and vcpkg
+toolchain when needed, and builds Release. The build output is placed directly in `build/`
+(for example `build\PomodoroLockCpp.exe`), with WebView assets, DLLs, and model/runtime files
+copied next to the executable.
+
+Equivalent manual configure/build flow (adjust paths for your environment):
 
 ```powershell
-cmake -S . -B build -A x64 `
-  "-DCMAKE_TOOLCHAIN_FILE=C:/Program Files/Microsoft Visual Studio/18/Community/VC/vcpkg/scripts/buildsystems/vcpkg.cmake" `
+cmake -S . -B build -G Ninja `
+  -DCMAKE_BUILD_TYPE=Release `
+  "-DCMAKE_TOOLCHAIN_FILE=C:/path/to/vcpkg/scripts/buildsystems/vcpkg.cmake" `
   -DVCPKG_TARGET_TRIPLET=x64-windows
-cmake --build build --config Release
+cmake --build build
 ```
 
-CMake copies all HTML/CSS/JS assets, `sqlite3.dll`, `WebView2Loader.dll`, and the executable
-into `build\Release`.
-
 Stroke data for the alphabet task is generated once with
-`python tools/build_japanese_draw_unit_seed.py` (requires internet) and committed as `src/japanese_draw_unit_seed_data.cpp`.
-Stroke shapes are derived from [KanjiVG](https://kanjivg.tagaini.net/) by Ulrich Apel,
-licensed under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
+`python tools/build_japanese_draw_unit_seed.py` (requires internet) and committed as
+`src/japanese_draw_unit_seed_data.cpp`. Stroke shapes are derived from
+[KanjiVG](https://kanjivg.tagaini.net/) by Ulrich Apel, licensed under
+[CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
+
+## Release packaging
+
+Create a distributable Windows 11 x64 package with:
+
+```bat
+build-release.bat
+```
+
+This runs `package-release.ps1`, builds Release, assembles `release/PomodoroLockCpp/`,
+and creates `release/PomodoroLockCpp-win11-x64.zip`. The package includes the executable,
+WebView assets, ONNX/MediaPipe runtime files, and required DLLs.
 
 ## Configuration policy
 
@@ -157,7 +210,7 @@ local config constants.
 ## Run
 
 ```powershell
-.\build\Release\PomodoroLockCpp.exe
+.\build\PomodoroLockCpp.exe
 ```
 
 The WebView2 Runtime is normally preinstalled on Windows 11. If it is missing, install the

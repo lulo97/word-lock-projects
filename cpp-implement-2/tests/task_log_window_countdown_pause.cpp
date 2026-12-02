@@ -24,7 +24,7 @@ void WaitForMainVisible(HWND mainWindow) {
 }  // namespace
 
 TEST_CASE("Task log window stops the countdown and closing it resumes the countdown",
-          "[task-log][countdown][runtime]") {
+          "[task-log][countdown][runtime_parallel]") {
     REQUIRE(std::filesystem::exists(AppExecutablePath()));
 
     TestApp app(TaskLogCountdownOptions());
@@ -53,7 +53,7 @@ TEST_CASE("Task log window stops the countdown and closing it resumes the countd
 }
 
 TEST_CASE("Settings and task log pauses are released independently",
-          "[task-log][settings][countdown][runtime]") {
+          "[task-log][settings][countdown][runtime_parallel]") {
     REQUIRE(std::filesystem::exists(AppExecutablePath()));
 
     TestApp app(TaskLogCountdownOptions());

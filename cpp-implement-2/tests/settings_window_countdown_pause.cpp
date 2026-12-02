@@ -16,7 +16,7 @@ TestApp::Options SettingsCountdownOptions() {
 }  // namespace
 
 TEST_CASE("Settings window stops the countdown and closing it resumes the countdown",
-          "[settings][countdown][runtime]") {
+          "[settings][countdown][runtime_parallel]") {
     REQUIRE(std::filesystem::exists(AppExecutablePath()));
 
     TestApp app(SettingsCountdownOptions());
@@ -49,7 +49,7 @@ TEST_CASE("Settings window stops the countdown and closing it resumes the countd
 }
 
 TEST_CASE("Tray pause keeps the countdown stopped after the settings window closes",
-          "[settings][countdown][pause][runtime]") {
+          "[settings][countdown][pause][runtime_parallel]") {
     REQUIRE(std::filesystem::exists(AppExecutablePath()));
 
     TestApp app(SettingsCountdownOptions());

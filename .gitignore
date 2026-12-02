@@ -140,3 +140,8 @@ cpp-implement-2/vendor/json.hpp
 cpp-implement-2/i_ask_a_senior_to_fix_test_failed.md
 *.pt
 cpp-implement-2/tests/data/cpu_lerp_ema/frames
+*.mjs
+*.wasm
+*.min.js
+*.task
+cpp-implement-2/test-report.md

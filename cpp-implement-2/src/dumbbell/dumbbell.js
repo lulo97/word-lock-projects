@@ -172,15 +172,13 @@
       lastVideoTime = videoEl.currentTime;
       lastInferenceTime = now;
       busy = true;
-      Promise.resolve(pose.detect(videoEl, now))
-        .then(function (result) {
+      window.WorkoutPose.detectTimed(pose, videoEl, now)
+        .then(function (r) {
           if (!finished && pose) {
-            // Use the time the result ARRIVED, not the time inference started.
-            var arrived = performance.now();
-            processPose(result, arrived);
-            lastInferMs = arrived;
+            processPose(r.result, r.arrived);
+            lastInferMs = r.arrived;
             poseInfoEl.textContent = 'Pose: ' + (pose.device || 'ready') +
-              ' · infer ' + Math.round(arrived - now) + ' ms';
+              ' · infer ' + r.inferMs + ' ms';
           }
         })
         .catch(function (error) { console.error(error); })

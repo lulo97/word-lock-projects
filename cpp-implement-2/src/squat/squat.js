@@ -448,8 +448,9 @@
     if (counter.done) complete();
   }
 
-  function drawInterpolatedSquat(now) {
+  function drawInterpolatedSquat() {
     if (finished) return;
+    var now = performance.now();
 
     if (cpuLerpEmaActive) {
       var displayedPoints = squatPointLerp.sample(now);
@@ -523,10 +524,12 @@
       busy = true;
       var now = clockNow();
 
-      Promise.resolve(pose.detect(videoEl, now))
-        .then(function (result) {
+      window.WorkoutPose.detectTimed(pose, videoEl, now)
+        .then(function (r) {
           if (!finished && pose) {
-            processPose(result, now);
+            processPose(r.result, r.arrived);
+            poseInfoEl.textContent = 'Pose: ' + (pose.device || 'ready') +
+              ' · infer ' + r.inferMs + ' ms';
           }
         })
         .catch(function (error) {

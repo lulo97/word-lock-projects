@@ -116,7 +116,7 @@ endforeach()
 # Both workout screens share the YOLO engine and its ONNX Runtime assets.
 # Scripts are deployed into per-task folders; the HTML pages stay at the asset
 # root so their relative model/asset URLs keep resolving correctly.
-foreach(asset workout-pose.js cpu-lerp-ema.js cpu-lerp-ema-pipeline.js workout-info.js calorie-popup.js yolo-tracker.js yolo-worker.js)
+foreach(asset workout-pose.js pose-detect.js cpu-lerp-ema.js cpu-lerp-ema-pipeline.js workout-info.js calorie-popup.js yolo-tracker.js yolo-worker.js)
     copy_webview_asset("${CMAKE_CURRENT_SOURCE_DIR}/src/workout/${asset}" "workout/${asset}")
 endforeach()
 

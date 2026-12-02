@@ -24,19 +24,7 @@ foreach(test_source IN LISTS TEST_SOURCES)
     add_dependencies(${test_name} PomodoroLockCpp)
 
     add_test(NAME ${test_name} COMMAND ${test_name})
-    if(test_source_text MATCHES "\\[runtime_parallel\\]")
-        set(runtime_timeout 30)
-        if(test_name STREQUAL "cpu_lerp_ema_reference")
-            set(runtime_timeout 120)
-        endif()
-        # [runtime_parallel] tests launch the app but have been verified safe to
-        # run concurrently with other tests, so they keep the runtime timeout
-        # without taking the desktop lock.
-        set_tests_properties(${test_name} PROPERTIES
-            WORKING_DIRECTORY "${CMAKE_BINARY_DIR}"
-            TIMEOUT ${runtime_timeout}
-        )
-    elseif(test_source_text MATCHES "\\[runtime\\]")
+    if(test_source_text MATCHES "\\[runtime\\]")
         set(runtime_timeout 30)
         if(test_name STREQUAL "cpu_lerp_ema_reference")
             set(runtime_timeout 120)

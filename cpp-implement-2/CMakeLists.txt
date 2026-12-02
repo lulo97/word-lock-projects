@@ -131,11 +131,11 @@ foreach(asset squat-counter.js squat.js)
 endforeach()
 
 foreach(model yolo11n-pose-img-size-320.onnx)
-    copy_webview_asset("${CMAKE_CURRENT_SOURCE_DIR}/${model}" "${model}")
+    copy_webview_asset("${CMAKE_CURRENT_SOURCE_DIR}/vendor/${model}" "${model}")
 endforeach()
-copy_webview_dir("${CMAKE_CURRENT_SOURCE_DIR}/src/workout/onnxruntime" "onnxruntime")
+copy_webview_dir("${CMAKE_CURRENT_SOURCE_DIR}/vendor/onnxruntime" "onnxruntime")
 
-copy_webview_asset("${CMAKE_CURRENT_SOURCE_DIR}/pose_landmarker_heavy.task"
+copy_webview_asset("${CMAKE_CURRENT_SOURCE_DIR}/vendor/pose_landmarker_heavy.task"
                    "pose_landmarker_heavy.task")
 copy_webview_asset("${CMAKE_CURRENT_SOURCE_DIR}/vendor/mediapipe/vision_bundle.mjs"
                    "mediapipe/vision_bundle.mjs")

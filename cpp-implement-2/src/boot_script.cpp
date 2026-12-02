@@ -79,25 +79,20 @@ std::wstring BuildBootScript(const std::wstring& theme) {
   });
   api.call('theme:get').then(function (value) { if (value) applyTheme(value); }).catch(function () {});
 })();)JS";
-    auto replace_placeholder = [&script](const std::wstring& placeholder,
-                                         const std::wstring& value) {
-        const size_t position = script.find(placeholder);
-        if (position != std::wstring::npos) {
-            script.replace(position, placeholder.size(), value);
-        }
+    const std::pair<std::wstring, std::wstring> replacements[] = {
+        {L"__APP_CONFIG__", BuildWebViewConfigJson()},
+        {L"__THEME__", JsonEscape(theme)},
+        {L"__DUMBBELL_MOCK__", BoolLiteral(EnvFlagEnabled(kDumbbellMockEnv))},
+        {L"__SQUAT_MOCK__", BoolLiteral(EnvFlagEnabled(kSquatMockEnv))},
+        {L"__DUMBBELL_VIDEO__", JsLiteral(GetEnvironmentValue(kDumbbellVideoEnv))},
+        {L"__CPU_LERP_EMA_REFERENCE__", BoolLiteral(!GetEnvironmentValue(kCpuLerpEmaReferenceOutEnv).empty())},
+        {L"__EXIT_FALLBACK_MS__", std::to_wstring(kExitFallbackMs)},
+        {L"__LOADING_SAFETY_MS__", std::to_wstring(kLoadingSafetyMs)},
     };
-    replace_placeholder(L"__APP_CONFIG__", BuildWebViewConfigJson());
-    replace_placeholder(L"__THEME__", JsonEscape(theme));
-    replace_placeholder(L"__DUMBBELL_MOCK__",
-                        BoolLiteral(EnvFlagEnabled(kDumbbellMockEnv)));
-    replace_placeholder(L"__SQUAT_MOCK__",
-                        BoolLiteral(EnvFlagEnabled(kSquatMockEnv)));
-    replace_placeholder(L"__DUMBBELL_VIDEO__",
-                        JsLiteral(GetEnvironmentValue(kDumbbellVideoEnv)));
-    replace_placeholder(L"__CPU_LERP_EMA_REFERENCE__",
-                        BoolLiteral(!GetEnvironmentValue(kCpuLerpEmaReferenceOutEnv).empty()));
-    replace_placeholder(L"__EXIT_FALLBACK_MS__", std::to_wstring(kExitFallbackMs));
-    replace_placeholder(L"__LOADING_SAFETY_MS__", std::to_wstring(kLoadingSafetyMs));
+    for (const auto& [placeholder, value] : replacements) {
+        const size_t pos = script.find(placeholder);
+        if (pos != std::wstring::npos) script.replace(pos, placeholder.size(), value);
+    }
     return script;
 }
 

@@ -9,8 +9,7 @@ void LoadSettings() {
         g_settings.autoTheme = EnvFlagEnabled(kTestAutoThemeEnv);
         const std::wstring seconds = GetEnvironmentValue(kTestCountdownSecondsEnv);
         if (!seconds.empty()) {
-            try { g_settings.countdownSeconds = NormalizeCountdownSeconds(std::stod(seconds)); }
-            catch (...) { /* keep the default */ }
+            try { g_settings.countdownSeconds = NormalizeCountdownSeconds(std::stod(seconds)); } catch (...) {}
         }
         const std::wstring testYolo = GetEnvironmentValue(kTestYoloDeviceEnv);
         if (!testYolo.empty()) {
@@ -90,11 +89,9 @@ void SaveSettings() {
     json += L"  \"yoloDevice\": \"" + JsonEscape(g_settings.yoloDevice) + L"\",\n";
     json += L"  \"isGPU\": " + std::wstring(BoolLiteral(g_settings.isGPU)) + L",\n";
     json += L"  \"gpuName\": \"" + JsonEscape(g_settings.gpuName) + L"\",\n";
-    json += L"  \"ignoreWords\": {\n";
-    json += L"    \"english\": " + JsonStringArray(g_settings.ignoreWords.english) + L",\n";
-    json += L"    \"japanese\": " + JsonStringArray(g_settings.ignoreWords.japanese) + L",\n";
-    json += L"    \"japaneseDrawUnit\": " + JsonStringArray(g_settings.ignoreWords.japaneseDrawUnit) + L"\n";
-    json += L"  }\n}\n";
+    json += L"  \"ignoreWords\": { \"english\": " + JsonStringArray(g_settings.ignoreWords.english) +
+            L", \"japanese\": " + JsonStringArray(g_settings.ignoreWords.japanese) +
+            L", \"japaneseDrawUnit\": " + JsonStringArray(g_settings.ignoreWords.japaneseDrawUnit) + L" }\n}\n";
     const std::string bytes = WideToUtf8(json);
     file.write(bytes.data(), static_cast<std::streamsize>(bytes.size()));
 }

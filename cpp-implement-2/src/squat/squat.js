@@ -527,7 +527,8 @@
       window.WorkoutPose.detectTimed(pose, videoEl, now)
         .then(function (r) {
           if (!finished && pose) {
-            processPose(r.result, r.arrived);
+            var processNow = mockMode ? now : r.arrived;
+            processPose(r.result, processNow);
             poseInfoEl.textContent = 'Pose: ' + (pose.device || 'ready') +
               ' · infer ' + r.inferMs + ' ms';
           }

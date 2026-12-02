@@ -22,6 +22,7 @@ file(GLOB CORE_SOURCES CONFIGURE_DEPENDS
      "${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp"
      "${CMAKE_CURRENT_SOURCE_DIR}/src/config/*.cpp"
      "${CMAKE_CURRENT_SOURCE_DIR}/src/selection/*.cpp")
+list(APPEND CORE_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/vendor/japanese_draw_unit_seed_data.cpp")
 list(REMOVE_ITEM CORE_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/src/main.cpp")
 
 # Both the app and the unit tests link this library, so pure helpers are
@@ -78,11 +79,11 @@ function(copy_webview_dir source_dir dest_subdir)
     endforeach()
 endfunction()
 
-foreach(asset settings.html settings.js ignoreWords.html ignoreWordsUI.js)
+foreach(asset settings.html settings.js settings-device.js settings-init.js ignoreWords.html ignoreWordsUI.js)
     copy_webview_asset("${CMAKE_CURRENT_SOURCE_DIR}/src/settings/${asset}" "${asset}")
 endforeach()
 
-foreach(asset taskLog.html taskLog.js)
+foreach(asset taskLog.html taskLog.js taskLog-view.js taskLog-init.js)
     copy_webview_asset("${CMAKE_CURRENT_SOURCE_DIR}/src/task_log/${asset}" "${asset}")
 endforeach()
 
@@ -90,11 +91,14 @@ foreach(asset englishWordLog.html englishWordLog.js)
     copy_webview_asset("${CMAKE_CURRENT_SOURCE_DIR}/src/english_word_log/${asset}" "${asset}")
 endforeach()
 
-foreach(asset ui.css themes.css info-render.js chat.js chat.css marked.min.js purify.min.js)
+foreach(asset ui.css themes.css info-render.js chat.js chat-render.js chat-health.js chat-send.js chat-ui-resize.js chat-ui.js chat.css marked.min.js purify.min.js)
     copy_webview_asset("${CMAKE_CURRENT_SOURCE_DIR}/src/ui/${asset}" "${asset}")
 endforeach()
 
 copy_webview_asset("${CMAKE_CURRENT_SOURCE_DIR}/src/tts/speakUI.js" "speakUI.js")
+copy_webview_asset("${CMAKE_CURRENT_SOURCE_DIR}/src/tts/speakUI-actions.js" "speakUI-actions.js")
+copy_webview_asset("${CMAKE_CURRENT_SOURCE_DIR}/src/boot_script.js" "boot_script.js")
+copy_webview_asset("${CMAKE_CURRENT_SOURCE_DIR}/src/boot_script_events.js" "boot_script_events.js")
 copy_webview_asset("${CMAKE_CURRENT_SOURCE_DIR}/favicon.ico" "favicon.ico")
 
 foreach(asset english.html englishInfo.html english.js englishInfo.js)
@@ -105,28 +109,28 @@ foreach(asset japanese.html japaneseInfo.html japanese.js japaneseInfo.js)
     copy_webview_asset("${CMAKE_CURRENT_SOURCE_DIR}/src/japanese/${asset}" "${asset}")
 endforeach()
 
-foreach(asset alphabet.html alphabet.css japanese-draw-unit-score.js japanese-draw-unit-pad.js alphabet.js)
+foreach(asset alphabet.html alphabet.css japanese-draw-unit-score.js japanese-draw-unit-score-shape.js japanese-draw-unit-pad.js japanese-draw-unit-pad-draw.js alphabet-state.js alphabet.js)
     copy_webview_asset("${CMAKE_CURRENT_SOURCE_DIR}/src/alphabet/${asset}" "${asset}")
 endforeach()
 
-foreach(asset mcq.html mcqResult.html mcq.js mcqResult.js)
+foreach(asset mcq.html mcqResult.html mcq-clipboard.js mcq.js mcqResult.js)
     copy_webview_asset("${CMAKE_CURRENT_SOURCE_DIR}/src/mcq/${asset}" "${asset}")
 endforeach()
 
 # Both workout screens share the YOLO engine and its ONNX Runtime assets.
 # Scripts are deployed into per-task folders; the HTML pages stay at the asset
 # root so their relative model/asset URLs keep resolving correctly.
-foreach(asset workout-pose.js pose-detect.js cpu-lerp-ema.js cpu-lerp-ema-pipeline.js workout-info.js calorie-popup.js yolo-tracker.js yolo-worker.js)
+foreach(asset workout-pose.js pose-detect.js cpu-lerp-ema.js cpu-lerp-ema-lerp.js cpu-lerp-ema-pipeline.js cpu-lerp-ema-pipeline-run.js workout-info.js calorie-popup.js yolo-tracker-filter.js yolo-tracker.js yolo-tracker-worker.js yolo-tracker-worker-msg.js yolo-tracker-detect.js yolo-tracker-backend.js yolo-tracker-session.js yolo-worker.js yolo-worker-decode.js yolo-worker-run.js)
     copy_webview_asset("${CMAKE_CURRENT_SOURCE_DIR}/src/workout/${asset}" "workout/${asset}")
 endforeach()
 
 copy_webview_asset("${CMAKE_CURRENT_SOURCE_DIR}/src/dumbbell/dumbbell.html" "dumbbell.html")
-foreach(asset rep-counter.js overlay.js pose-tracker.js pose-select.js dumbbell.js)
+foreach(asset rep-counter.js overlay.js pose-tracker-mock.js pose-tracker-detect.js pose-tracker.js pose-select.js dumbbell.js dumbbell-ui.js dumbbell-pose.js dumbbell-reference.js dumbbell-start.js dumbbell-main.js)
     copy_webview_asset("${CMAKE_CURRENT_SOURCE_DIR}/src/dumbbell/${asset}" "dumbbell/${asset}")
 endforeach()
 
 copy_webview_asset("${CMAKE_CURRENT_SOURCE_DIR}/src/squat/squat.html" "squat.html")
-foreach(asset squat-counter.js squat.js)
+foreach(asset squat-counter.js squat-counter-rep.js squat-counter-calib.js squat-counter-two-point.js squat-counter-four-point.js squat.js squat-mock.js squat-ui.js squat-draw-four.js squat-draw-two.js squat-pose.js squat-main.js squat-start.js)
     copy_webview_asset("${CMAKE_CURRENT_SOURCE_DIR}/src/squat/${asset}" "squat/${asset}")
 endforeach()
 

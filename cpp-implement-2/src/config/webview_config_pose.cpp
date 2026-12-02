@@ -26,7 +26,8 @@ std::wstring BuildWebViewConfigPoseJson() {
     json += L",\"minTrackingConfidence\":" + std::to_wstring(kDumbbellMinTrackingConfidence);
     json += L",\"numPoses\":" + std::to_wstring(kDumbbellNumPoses);
     json += L",\"landmarkCount\":" + std::to_wstring(kDumbbellLandmarkCount);
-    json += L",\"arms\":{\"left\":{\"shoulder\":11,\"elbow\":13,\"wrist\":15},\"right\":{\"shoulder\":12,\"elbow\":14,\"wrist\":16}}}";
+    json += L",\"arms\":{\"left\":{\"shoulder\":11,\"elbow\":13,\"wrist\":15},"
+            L"\"right\":{\"shoulder\":12,\"elbow\":14,\"wrist\":16}}}";
     json += L",\"mock\":{\"angleSwitchMs\":" + std::to_wstring(kDumbbellMockAngleSwitchMs);
     json += L",\"downAngle\":" + std::to_wstring(kDumbbellMockDownAngle);
     json += L",\"upAngle\":" + std::to_wstring(kDumbbellMockUpAngle);
@@ -58,8 +59,15 @@ std::wstring BuildWebViewConfigPoseJson() {
     json += L",\"webGpuProvider\":" + Quoted(kYoloWebGpuProvider);
     json += L",\"lowPower\":" + Quoted(kYoloLowPower);
     json += L",\"highPerformance\":" + Quoted(kYoloHighPerformance);
-    json += L",\"devices\":{\"cpu\":" + Quoted(kYoloDeviceCpu) + L",\"cpuLerpEma\":" + Quoted(kYoloDeviceCpuLerpEma) + L",\"igpu\":" + Quoted(kYoloDeviceIgpu) + L",\"gpu\":" + Quoted(kYoloDeviceGpu) + L"}";
-    json += L",\"labels\":{\"cpu\":" + Quoted(kYoloCpuLabel) + L",\"cpuLerpEma\":" + Quoted(kYoloCpuLerpEmaLabel) + L",\"wasmFallback\":" + Quoted(kYoloWasmFallbackLabel) + L",\"igpu\":" + Quoted(kYoloIgpuLabel) + L",\"gpu\":" + Quoted(kYoloGpuLabel) + L"}";
+    json += L",\"devices\":{\"cpu\":" + Quoted(kYoloDeviceCpu);
+    json += L",\"cpuLerpEma\":" + Quoted(kYoloDeviceCpuLerpEma);
+    json += L",\"igpu\":" + Quoted(kYoloDeviceIgpu);
+    json += L",\"gpu\":" + Quoted(kYoloDeviceGpu) + L"}";
+    json += L",\"labels\":{\"cpu\":" + Quoted(kYoloCpuLabel);
+    json += L",\"cpuLerpEma\":" + Quoted(kYoloCpuLerpEmaLabel);
+    json += L",\"wasmFallback\":" + Quoted(kYoloWasmFallbackLabel);
+    json += L",\"igpu\":" + Quoted(kYoloIgpuLabel);
+    json += L",\"gpu\":" + Quoted(kYoloGpuLabel) + L"}";
     json += L",\"integratedAdapterPattern\":" + Quoted(kYoloIntegratedPattern);
     json += L",\"arms\":{\"left\":[5,7,9],\"right\":[6,8,10]},\"shoulders\":[5,6],\"hips\":[11,12]}";
     return json;

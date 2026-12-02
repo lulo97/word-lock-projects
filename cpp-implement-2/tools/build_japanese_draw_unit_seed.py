@@ -1,5 +1,5 @@
 """Run once:  python tools/build_japanese_draw_unit_seed.py   (needs internet)
-Writes src/japanese_draw_unit_seed_data.cpp. Fields: glyph romaji example reading meaning (_ = space).
+Writes vendor/japanese_draw_unit_seed_data.cpp. Fields: glyph romaji example reading meaning (_ = space).
 Stroke shapes come from KanjiVG (CC BY-SA 3.0).
 """
 import re
@@ -84,7 +84,7 @@ def main():
         "}  // namespace pomodorolockcpp",
         "",
     ]
-    with open("src/japanese_draw_unit_seed_data.cpp", "w", encoding="utf-8") as f:
+    with open("vendor/japanese_draw_unit_seed_data.cpp", "w", encoding="utf-8") as f:
         f.write("\n".join(out))
     print("wrote", len(rows), "rows")
 

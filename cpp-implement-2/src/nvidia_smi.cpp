@@ -6,7 +6,11 @@ namespace pomodorolockcpp {
 namespace {
 
 double ParseMb(const std::string& text) {
-    try { return std::stod(text); } catch (...) { return -1; }
+    try {
+        return std::stod(text);
+    } catch (...) {
+        return -1;
+    }
 }
 
 }  // namespace

@@ -65,3 +65,64 @@ TEST_CASE("All src .cpp files are under 100 lines", "[structure][maintainability
         REQUIRE(lines < 100);
     }
 }
+
+constexpr size_t kMaxLineLength = 120;
+
+// Strips string/char literals and comments so we only look at real code.
+std::string StripLiteralsAndComments(const std::string& line, bool& inBlockComment) {
+    std::string out;
+    char quote = 0;
+    for (size_t i = 0; i < line.size(); ++i) {
+        const char c = line[i];
+        const char next = i + 1 < line.size() ? line[i + 1] : '\0';
+        if (inBlockComment) {
+            if (c == '*' && next == '/') { inBlockComment = false; ++i; }
+            continue;
+        }
+        if (quote) {
+            if (c == '\\') { ++i; }
+            else if (c == quote) { quote = 0; }
+            continue;
+        }
+        if (c == '/' && next == '/') { break; }
+        if (c == '/' && next == '*') { inBlockComment = true; ++i; continue; }
+        if (c == '"' || c == '\'') { quote = c; continue; }
+        out.push_back(c);
+    }
+    return out;
+}
+
+// True if the (already stripped) line has more than one top-level statement.
+bool HasMultipleStatements(const std::string& code) {
+    int semicolons = 0;
+    int parenDepth = 0;
+    for (const char c : code) {
+        if (c == '(') { ++parenDepth; }
+        else if (c == ')') { --parenDepth; }
+        else if (c == ';' && parenDepth == 0) { ++semicolons; }
+    }
+    return semicolons > 1;
+}
+
+TEST_CASE("src .cpp files have one statement per line and bounded width",
+          "[structure][maintainability]") {
+    const auto files = CppFilesIn(RepositoryRoot() / "src");
+    REQUIRE(!files.empty());
+
+    for (const auto& file : files) {
+        std::ifstream input(file, std::ios::binary);
+        std::string line;
+        bool inBlockComment = false;
+        int n = 0;
+        while (std::getline(input, line)) {
+            ++n;
+            INFO(file.generic_string() << ":" << n << " is " << line.size()
+                                       << " chars (max " << kMaxLineLength << ")");
+            REQUIRE(line.size() <= kMaxLineLength);
+
+            const std::string code = StripLiteralsAndComments(line, inBlockComment);
+            INFO(file.generic_string() << ":" << n << " has multiple statements: " << line);
+            REQUIRE(!HasMultipleStatements(code));
+        }
+    }
+}

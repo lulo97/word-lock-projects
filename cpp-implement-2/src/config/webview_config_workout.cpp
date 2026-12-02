@@ -37,7 +37,8 @@ std::wstring BuildWebViewConfigWorkoutJson() {
     json += L",\"fourPointDownOffset\":" + std::to_wstring(kSquatMockFourPointDownOffset);
     json += L",\"confidence\":" + std::to_wstring(kSquatMockPointConfidence);
     json += L",\"center\":" + std::to_wstring(kSquatMockCenter);
-    json += L",\"shoulderX\":[" + std::to_wstring(kSquatMockShoulderXLeft) + L"," + std::to_wstring(kSquatMockShoulderXRight) + L"]";
+    json += L",\"shoulderX\":[" + std::to_wstring(kSquatMockShoulderXLeft) + L",";
+    json += std::to_wstring(kSquatMockShoulderXRight) + L"]";
     json += L",\"shoulderY\":" + std::to_wstring(kSquatMockShoulderY);
     json += L",\"hipX\":[" + std::to_wstring(kSquatMockHipXLeft) + L"," + std::to_wstring(kSquatMockHipXRight) + L"]";
     json += L",\"hipY\":" + std::to_wstring(kSquatMockHipY);

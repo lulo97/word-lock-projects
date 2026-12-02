@@ -6,9 +6,12 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam) 
     switch (message) {
     case WM_CREATE:
         g_mainWindow = hwnd;
-        g_trayIcon.cbSize = sizeof(g_trayIcon); g_trayIcon.hWnd = hwnd;
-        g_trayIcon.uID = kTrayIconId; g_trayIcon.uFlags = NIF_MESSAGE | NIF_ICON | NIF_TIP;
-        g_trayIcon.uCallbackMessage = kTrayMessage; g_trayIcon.hIcon = LoadAppIcon(kTrayIconSize, kTrayIconSize);
+        g_trayIcon.cbSize = sizeof(g_trayIcon);
+        g_trayIcon.hWnd = hwnd;
+        g_trayIcon.uID = kTrayIconId;
+        g_trayIcon.uFlags = NIF_MESSAGE | NIF_ICON | NIF_TIP;
+        g_trayIcon.uCallbackMessage = kTrayMessage;
+        g_trayIcon.hIcon = LoadAppIcon(kTrayIconSize, kTrayIconSize);
         wcscpy_s(g_trayIcon.szTip, kTrayTip);
 
         if (!Shell_NotifyIconW(NIM_ADD, &g_trayIcon))
@@ -34,7 +37,11 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam) 
     case kTestQuitMessage:
     case kTestOpenSettingsMessage:
         if (IsTestModeEnabled()) {
-            if (message == kTestQuitMessage) QuitApp(); else OpenSettingWindow();
+            if (message == kTestQuitMessage) {
+                QuitApp();
+            } else {
+                OpenSettingWindow();
+            }
             return 0;
         }
         break;

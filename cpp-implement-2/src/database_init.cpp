@@ -68,7 +68,8 @@ void InitializeDatabase() {
         "ON CONFLICT(id) DO UPDATE SET word=excluded.word, meaning_vi=excluded.meaning_vi, "
         "examples=excluded.examples, examples_vi=excluded.examples_vi, "
         "part_of_speech=excluded.part_of_speech, svg_icon=excluded.svg_icon", kAppleIcon);
-    runSeed(sql); sqlite3_free(sql);
+    runSeed(sql);
+    sqlite3_free(sql);
 
     runSeed("INSERT OR IGNORE INTO mcq (id, question, answers, correct_answer_idx, explanation) "
             "VALUES (0, '1+1=?', '[\"1\",\"2\",\"3\",\"4\"]', 1, '1+1=2')");
@@ -86,7 +87,8 @@ void InitializeDatabase() {
         "examples=excluded.examples, examples_en=excluded.examples_en, "
         "examples_vi=excluded.examples_vi, part_of_speech=excluded.part_of_speech, "
         "svg_icon=excluded.svg_icon", kCherryBlossomIcon);
-    runSeed(sql); sqlite3_free(sql);
+    runSeed(sql);
+    sqlite3_free(sql);
 
     SeedJapaneseDrawUnitData();
     SeedTestData();

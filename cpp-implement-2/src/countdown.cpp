@@ -27,7 +27,8 @@ void StartCountdown() {
     }
     if (g_countDownWindow && IsWindow(g_countDownWindow)) {
         ApplyCountDownPosition(g_countDownWindow);
-        ShowWindow(g_countDownWindow, SW_SHOW); UpdateWindow(g_countDownWindow);
+        ShowWindow(g_countDownWindow, SW_SHOW);
+    UpdateWindow(g_countDownWindow);
         // Sync only after the window is visible: the timer must not tick while
         // the main task window is on screen.
         SyncCountdownTimer();

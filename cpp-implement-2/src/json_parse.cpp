@@ -25,9 +25,12 @@ bool TryGetStringField(const std::wstring& json, const std::wstring& key, std::w
         if (ch == L'\\' && index < json.size()) {
             ch = json[index++];
             switch (ch) {
-            case L'n': ch = L'\n'; break;
-            case L'r': ch = L'\r'; break;
-            case L't': ch = L'\t'; break;
+            case L'n': ch = L'\n';
+                break;
+            case L'r': ch = L'\r';
+                break;
+            case L't': ch = L'\t';
+                break;
             case L'"': break;
             case L'\\': break;
             default: break;

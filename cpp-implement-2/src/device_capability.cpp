@@ -26,7 +26,6 @@ std::wstring ProcessorName() {
     const LSTATUS opened = RegOpenKeyExW(
         HKEY_LOCAL_MACHINE, kProcessorRegistryKey, 0, KEY_READ, &key);
     if (opened != ERROR_SUCCESS) return L"";
-
     wchar_t name[kProcessorNameBufferChars]{};
     DWORD size = sizeof(name);
     const LSTATUS queried = RegQueryValueExW(
@@ -34,7 +33,6 @@ std::wstring ProcessorName() {
         reinterpret_cast<BYTE*>(name), &size);
     RegCloseKey(key);
     if (queried != ERROR_SUCCESS) return L"";
-
     name[255] = L'\0';
     return Trim(LowerWide(std::wstring(name)));
 }
@@ -46,8 +44,14 @@ bool MatchesIgpuCpu(const std::wstring& cpuName) {
     return false;
 }
 
-int& IgpuCache() { static int value = -1; return value; }
-int& GpuCache() { static int value = -1; return value; }
+int& IgpuCache() {
+    static int value = -1;
+    return value;
+}
+int& GpuCache() {
+    static int value = -1;
+    return value;
+}
 
 }  // namespace
 
@@ -55,13 +59,11 @@ void SetGpuAvailability(bool available) { GpuCache() = available ? 1 : 0; }
 
 bool IsIGPU() {
     bool overrideValue = true;
-    if (TestAvailabilityOverride(kTestIgpuAvailableEnv, overrideValue)) {
-        return overrideValue;
-    }
+    if (TestAvailabilityOverride(kTestIgpuAvailableEnv, overrideValue)) return overrideValue;
     int& cached = IgpuCache();
     if (cached >= 0) return cached == 1;
     if (IsTestModeEnabled()) {
-        cached = 1;  // Tests default to all options unless they force a probe result.
+        cached = 1;
     } else {
         cached = MatchesIgpuCpu(ProcessorName()) ? 1 : 0;
     }
@@ -70,13 +72,11 @@ bool IsIGPU() {
 
 bool IsGPU() {
     bool overrideValue = true;
-    if (TestAvailabilityOverride(kTestGpuAvailableEnv, overrideValue)) {
-        return overrideValue;
-    }
+    if (TestAvailabilityOverride(kTestGpuAvailableEnv, overrideValue)) return overrideValue;
     int& cached = GpuCache();
     if (cached >= 0) return cached == 1;
     if (IsTestModeEnabled()) {
-        cached = 1;  // Tests default to all options unless they force a probe result.
+        cached = 1;
     } else {
         std::string output;
         DWORD exitCode = 1;
@@ -86,13 +86,10 @@ bool IsGPU() {
     return cached == 1;
 }
 
-WorkoutDeviceCapabilities GetDeviceCapabilities() {
-    return WorkoutDeviceCapabilities{IsIGPU(), IsGPU()};
-}
+WorkoutDeviceCapabilities GetDeviceCapabilities() { return {IsIGPU(), IsGPU()}; }
 
 std::wstring EffectiveYoloDevice() {
-    return NormalizeYoloDeviceForCapabilities(g_settings.yoloDevice,
-                                              GetDeviceCapabilities());
+    return NormalizeYoloDeviceForCapabilities(g_settings.yoloDevice, GetDeviceCapabilities());
 }
 
 }  // namespace pomodorolockcpp

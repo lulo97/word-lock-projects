@@ -33,7 +33,8 @@
     window.infoUI.renderExamples('examples', rows, 'ja');
 
     var icon = document.getElementById('svg_icon');
-    try { if (icon.src) await icon.decode(); } catch (e) {}
+    try { if (icon.src) await icon.decode();
+    } catch (e) {}
     window.app.reveal();
 
     // Speak after the first paint, so audio work can't delay it.

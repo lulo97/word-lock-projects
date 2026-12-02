@@ -32,11 +32,16 @@ std::wstring JsonEscape(const std::wstring& value) {
     std::wstring out;
     for (wchar_t ch : value) {
         switch (ch) {
-        case L'"': out += L"\\\""; break;
-        case L'\\': out += L"\\\\"; break;
-        case L'\n': out += L"\\n"; break;
-        case L'\r': out += L"\\r"; break;
-        case L'\t': out += L"\\t"; break;
+        case L'"': out += L"\\\"";
+            break;
+        case L'\\': out += L"\\\\";
+            break;
+        case L'\n': out += L"\\n";
+            break;
+        case L'\r': out += L"\\r";
+            break;
+        case L'\t': out += L"\\t";
+            break;
         default:
             if (ch < 0x20) {
                 static const wchar_t* digits = L"0123456789abcdef";

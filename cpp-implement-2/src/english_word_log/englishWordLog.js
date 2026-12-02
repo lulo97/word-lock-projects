@@ -1,7 +1,8 @@
 (function () {
   'use strict';
 
-  var $ = function (id) { return document.getElementById(id); };
+  var $ = function (id) { return document.getElementById(id);
+  };
 
   function load() {
     if (!window.app || !window.app.call) return Promise.resolve([]);

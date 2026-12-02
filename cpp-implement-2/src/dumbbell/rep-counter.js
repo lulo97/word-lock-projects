@@ -38,7 +38,8 @@
   };
 
   Object.defineProperty(RepCounter.prototype, 'done', {
-    get: function () { return this.reps >= this.target; }
+    get: function () { return this.reps >= this.target;
+    }
   });
 
   window.DumbbellPose = {

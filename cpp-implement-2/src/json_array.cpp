@@ -51,9 +51,12 @@ bool TryGetStringArrayField(const std::wstring& json,
             if (ch == L'\\' && index < json.size()) {
                 ch = json[index++];
                 switch (ch) {
-                case L'n': ch = L'\n'; break;
-                case L'r': ch = L'\r'; break;
-                case L't': ch = L'\t'; break;
+                case L'n': ch = L'\n';
+                    break;
+                case L'r': ch = L'\r';
+                    break;
+                case L't': ch = L'\t';
+                    break;
                 case L'"': break;
                 case L'\\': break;
                 case L'/': break;

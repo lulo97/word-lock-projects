@@ -40,7 +40,9 @@ std::wstring BuildWebViewConfigFeatureJson() {
     json += L",\"badgeTextDy\":" + std::to_wstring(kJapaneseDrawUnitBadgeTextDy);
     json += L",\"guideSampleCount\":" + std::to_wstring(kJapaneseDrawUnitGuideSampleCount);
     json += L",\"badgeFont\":" + Quoted(kJapaneseDrawUnitBadgeFont);
-    json += L",\"paletteFallbacks\":{\"ink\":\"#111\",\"muted\":\"#888\",\"accent\":\"#2563eb\",\"ok\":\"#16a34a\",\"bad\":\"#dc2626\",\"surface\":\"#fff\",\"font\":\"sans-serif\"}}";
+    json += L",\"paletteFallbacks\":{\"ink\":\"#111\",\"muted\":\"#888\","
+            L"\"accent\":\"#2563eb\",\"ok\":\"#16a34a\",\"bad\":\"#dc2626\","
+            L"\"surface\":\"#fff\",\"font\":\"sans-serif\"}}";
 
     json += L",\"chat\":{\"base\":" + Quoted(kChatBase);
     json += L",\"healthPath\":" + Quoted(kChatHealthPath);
@@ -64,7 +66,11 @@ std::wstring BuildWebViewConfigFeatureJson() {
     json += L",\"locale\":" + Quoted(kTaskLogLocale);
     json += L",\"dateLength\":" + std::to_wstring(kTaskLogDateLength);
     json += L",\"chartHeightPx\":" + std::to_wstring(kTaskLogChartHeight);
-    json += L",\"tasks\":{\"english\":[\"English word\",\"word\"],\"japanese\":[\"Japanese word\",\"word\"],\"alphabet\":[\"Japanese draw\",\"char\"],\"mcq\":[\"Multiple choice\",\"question\"],\"squat\":[\"Squat\",\"rep\"],\"dumbbell\":[\"Dumbbell\",\"rep\"]}}";
+    json += L",\"tasks\":{\"english\":[\"English word\",\"word\"],"
+            L"\"japanese\":[\"Japanese word\",\"word\"],"
+            L"\"alphabet\":[\"Japanese draw\",\"char\"],"
+            L"\"mcq\":[\"Multiple choice\",\"question\"],"
+            L"\"squat\":[\"Squat\",\"rep\"],\"dumbbell\":[\"Dumbbell\",\"rep\"]}}";
     return json;
 }
 

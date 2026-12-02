@@ -73,6 +73,8 @@
     window.app.reveal();
   }
 
+  window.app.onCloseRequest(() => window.app.exitTask());
+
   window.addEventListener('keydown', function (event) {
     if (event.target.closest && event.target.closest('#chatPanel')) return;
     if (event.key === 'Enter') {

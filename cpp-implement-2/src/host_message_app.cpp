@@ -9,8 +9,12 @@ void HandleAppMessage(const std::wstring& type, const std::wstring& message,
     } else if (type == L"gpu:info") {
         reply(GetGpuInfoJson());
     } else if (type == L"app:exitInfo") {
+        CancelCloseRequest();
         RecordTaskSession(g_currentTask);
+        AppendTestMessageLog(L"test:task-session-recorded");
         FinishCurrentTask();
+    } else if (type == L"app:skipInfo") {
+        if (ConsumeCloseRequest()) FinishCurrentTask();
     } else if (type == L"tts:speak") {
         std::wstring text;
         std::wstring lang;

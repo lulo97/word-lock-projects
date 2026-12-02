@@ -155,6 +155,7 @@ extern const wchar_t kTestHomeEnv[];
 extern const wchar_t kTestDomDumpFileEnv[];
 extern const wchar_t kDumbbellMockEnv[];
 extern const wchar_t kSquatMockEnv[];
+extern const wchar_t kAlphabetAutoDoneEnv[];
 extern const wchar_t kTestCommandFileEnv[];
 extern const wchar_t kTestIgnoreCommandFileEnv[];
 extern const wchar_t kTestMessageLogFileEnv[];

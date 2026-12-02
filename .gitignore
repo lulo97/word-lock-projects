@@ -145,3 +145,4 @@ cpp-implement-2/tests/data/cpu_lerp_ema/frames
 *.min.js
 *.task
 cpp-implement-2/test-report.md
+cpp-implement-2/bug.txt

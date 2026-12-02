@@ -20,6 +20,7 @@ const wchar_t kTestModeEnv[] = L"POMODOROLOCKCPP_TEST_MODE";
 const wchar_t kTestHomeEnv[] = L"POMODOROLOCKCPP_TEST_HOME";
 const wchar_t kDumbbellMockEnv[] = L"POMODOROLOCKCPP_DUMBBELL_MOCK";
 const wchar_t kSquatMockEnv[] = L"POMODOROLOCKCPP_SQUAT_MOCK";
+const wchar_t kAlphabetAutoDoneEnv[] = L"POMODOROLOCKCPP_ALPHABET_AUTO_DONE";
 
 // Single-instance switches.
 const wchar_t kTestSingleInstanceEnv[] = L"POMODOROLOCKCPP_TEST_SINGLE_INSTANCE";

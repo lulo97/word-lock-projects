@@ -45,6 +45,8 @@
     return document.getElementById('word').textContent;
   }, 'en');
 
+  window.app.onCloseRequest(() => window.app.exitTask());
+
   window.addEventListener('keydown', function (event) {
     if (event.key === 'Enter') {
       event.preventDefault();

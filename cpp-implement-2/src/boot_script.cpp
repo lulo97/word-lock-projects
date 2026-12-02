@@ -53,9 +53,13 @@ std::wstring BuildBootScript(const std::wstring& theme) {
       setTimeout(go, __EXIT_FALLBACK_MS__);
     }
   };
+  var closeHandled = false;
+  api.onCloseRequest = function (fn) { closeHandled = true; api.on('app:requestClose', fn); };
+  api.on('app:requestClose', function () { if (!closeHandled) send({ type: 'app:skipInfo' }); });
   window.app = api;
   window.__POMODOROLOCKCPP_DUMBBELL_MOCK__ = __DUMBBELL_MOCK__;
   window.__POMODOROLOCKCPP_SQUAT_MOCK__ = __SQUAT_MOCK__;
+  window.__POMODOROLOCKCPP_ALPHABET_AUTO_DONE__ = __ALPHABET_AUTO_DONE__;
   window.__POMODOROLOCKCPP_DUMBBELL_VIDEO__ = __DUMBBELL_VIDEO__;
   window.__POMODOROLOCKCPP_CPU_LERP_EMA_REFERENCE__ = __CPU_LERP_EMA_REFERENCE__;
   applyTheme(api.theme);
@@ -84,6 +88,7 @@ std::wstring BuildBootScript(const std::wstring& theme) {
         {L"__THEME__", JsonEscape(theme)},
         {L"__DUMBBELL_MOCK__", BoolLiteral(EnvFlagEnabled(kDumbbellMockEnv))},
         {L"__SQUAT_MOCK__", BoolLiteral(EnvFlagEnabled(kSquatMockEnv))},
+        {L"__ALPHABET_AUTO_DONE__", BoolLiteral(EnvFlagEnabled(kAlphabetAutoDoneEnv))},
         {L"__DUMBBELL_VIDEO__", JsLiteral(GetEnvironmentValue(kDumbbellVideoEnv))},
         {L"__CPU_LERP_EMA_REFERENCE__", BoolLiteral(!GetEnvironmentValue(kCpuLerpEmaReferenceOutEnv).empty())},
         {L"__EXIT_FALLBACK_MS__", std::to_wstring(kExitFallbackMs)},

@@ -53,6 +53,8 @@
     return document.getElementById('katakana').textContent;
   }, 'ja');
 
+  window.app.onCloseRequest(() => window.app.exitTask());
+
   window.addEventListener('keydown', function (event) {
     if (event.key === 'Enter') {
       event.preventDefault();

@@ -230,6 +230,12 @@ void ClearCountdownWindowPauses();
 bool IsCountdownPausedForWindow();
 bool IsCountdownRunning();   // visible and not paused by the tray or an auxiliary window
 void AdvanceTheme();
+constexpr UINT_PTR kCloseFallbackTimerId = 0x7F01;
+constexpr UINT kCloseFallbackMs = 1000;
+void RequestCloseCurrentTask();
+void CancelCloseRequest();
+bool ConsumeCloseRequest();
+void OnCloseFallbackTimer();
 void FinishCurrentTask();
 void RememberCountDownPosition(HWND hwnd);
 void ApplyCountDownPosition(HWND hwnd);

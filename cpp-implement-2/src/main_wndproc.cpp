@@ -58,6 +58,10 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam) 
         return TRUE;
 
     case WM_TIMER:
+        if (wParam == kCloseFallbackTimerId) {
+            OnCloseFallbackTimer();
+            return 0;
+        }
         if (wParam == kChromeFreezeTimerId && g_settings.chromeFreeze && IsWindowVisible(hwnd))
             FreezeChromeProcesses();
         return 0;
@@ -66,7 +70,7 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam) 
         if (g_isQuitting) {
             QuitApp();
         } else {
-            FinishCurrentTask();
+            RequestCloseCurrentTask();
         }
         return 0;
 

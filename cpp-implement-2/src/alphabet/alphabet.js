@@ -90,7 +90,12 @@
     pad.setReference(unit.strokes);
     app.on('theme:changed', () => pad.restyle());
     $('undo').onclick = undo; $('clear').onclick = clearAll; $('guide').onclick = toggleGuide;
+    app.onCloseRequest(() => {
+      if (finalScore !== null) finish();   // same as Enter: task:log + exitTask
+      else app.send('app:skipInfo');       // not done: plain skip, as today
+    });
     refresh();
+    if (window.__POMODOROLOCKCPP_ALPHABET_AUTO_DONE__) finalScore = 100;  // test only
     app.reveal();                        // lifts the data-loading curtain
   }
   start();

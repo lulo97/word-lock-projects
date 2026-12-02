@@ -7,8 +7,8 @@ namespace {
 TestApp::Options SettingsCountdownOptions() {
     TestApp::Options options;
     options.args = L"--test-open-settings";
-    options.env = {{L"POMODOROLOCKCPP_TEST_COUNTDOWN_SECONDS", L"3"}};
-    options.countdownTickMs = 100;
+    options.env = {{L"POMODOROLOCKCPP_TEST_COUNTDOWN_SECONDS", L"1"}};
+    options.countdownTickMs = 20;
     options.prefix = L"PomodoroLockSettingsCountdown";
     return options;
 }
@@ -30,7 +30,7 @@ TEST_CASE("Settings window stops the countdown and closing it resumes the countd
 
     // Longer than the whole countdown: if the timer were still running while
     // settings were open, the main window would have replaced it by now.
-    std::this_thread::sleep_for(std::chrono::milliseconds(4000));
+    std::this_thread::sleep_for(std::chrono::milliseconds(1500));
     REQUIRE(IsWindow(countdown));
     REQUIRE(IsWindowVisible(countdown));
     REQUIRE(!IsWindowVisible(mainWindow));
@@ -67,7 +67,7 @@ TEST_CASE("Tray pause keeps the countdown stopped after the settings window clos
     PostMessageW(settingWindow, WM_CLOSE, 0, 0);
     REQUIRE(WaitForHiddenWindow(settingWindow, 3000));
 
-    std::this_thread::sleep_for(std::chrono::milliseconds(4000));
+    std::this_thread::sleep_for(std::chrono::milliseconds(1500));
     REQUIRE(IsWindowVisible(countdown));
     REQUIRE(!IsWindowVisible(mainWindow));
 

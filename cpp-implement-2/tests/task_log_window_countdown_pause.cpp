@@ -7,8 +7,8 @@ namespace {
 TestApp::Options TaskLogCountdownOptions() {
     TestApp::Options options;
     options.args = L"--test-open-task-log";
-    options.env = {{L"POMODOROLOCKCPP_TEST_COUNTDOWN_SECONDS", L"3"}};
-    options.countdownTickMs = 100;
+    options.env = {{L"POMODOROLOCKCPP_TEST_COUNTDOWN_SECONDS", L"1"}};
+    options.countdownTickMs = 20;
     options.prefix = L"PomodoroLockTaskLogCountdown";
     return options;
 }
@@ -39,7 +39,7 @@ TEST_CASE("Task log window stops the countdown and closing it resumes the countd
 
     // Longer than the whole countdown: if the timer were still running while
     // the task log were open, the main window would have replaced it by now.
-    std::this_thread::sleep_for(std::chrono::milliseconds(4000));
+    std::this_thread::sleep_for(std::chrono::milliseconds(1500));
     REQUIRE(IsWindow(countdown));
     REQUIRE(IsWindowVisible(countdown));
     REQUIRE(!IsWindowVisible(mainWindow));
@@ -73,7 +73,7 @@ TEST_CASE("Settings and task log pauses are released independently",
     REQUIRE(WaitForHiddenWindow(taskLog, 3000));
 
     // The task log closed, but Settings still holds its own pause.
-    std::this_thread::sleep_for(std::chrono::milliseconds(4000));
+    std::this_thread::sleep_for(std::chrono::milliseconds(1500));
     REQUIRE(IsWindowVisible(countdown));
     REQUIRE(!IsWindowVisible(mainWindow));
 

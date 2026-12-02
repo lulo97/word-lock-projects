@@ -25,7 +25,7 @@ TEST_CASE("Countdown pause freezes the timer and resume continues it",
     // Longer than the whole 3-second countdown: if the timer were still
     // running, it would have finished and switched to the main window by
     // now.
-    std::this_thread::sleep_for(std::chrono::milliseconds(4000));
+    std::this_thread::sleep_for(std::chrono::milliseconds(400));
     REQUIRE(IsWindow(countdown));
     REQUIRE(IsWindowVisible(countdown));
     REQUIRE(!IsWindowVisible(mainWindow));

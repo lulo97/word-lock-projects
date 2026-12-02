@@ -199,6 +199,8 @@
           if (settled) return;
           settled = true;
           clearTimeout(timer);
+          tracker.device = CFG.labels.cpuLerpEma +
+              ' [isolated=' + message.isolated + ' threads=' + message.threads + ']';
           console.log('YOLO running on CPU (Lerp EMA worker)');
           resolve(tracker);
           return;

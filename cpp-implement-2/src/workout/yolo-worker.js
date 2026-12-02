@@ -73,7 +73,11 @@ async function init(config) {
     ]),
   });
 
-  self.postMessage({ type: "ready" });
+  self.postMessage({
+    type: "ready",
+    isolated: !!self.crossOriginIsolated,
+    threads: self.ort.env.wasm.numThreads,
+  });
 }
 
 function emptyResult() {

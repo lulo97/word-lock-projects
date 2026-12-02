@@ -135,8 +135,9 @@
     if (!referenceMode && arms.left.done && arms.right.done) complete();
   }
 
-  function drawInterpolatedArms(now) {
+  function drawInterpolatedArms() {
     if (finished) return;
+    var now = performance.now();
 
     if (cpuLerpEmaActive && latestLerpResult) {
       var left = latestLerpResult.left
@@ -174,8 +175,12 @@
       Promise.resolve(pose.detect(videoEl, now))
         .then(function (result) {
           if (!finished && pose) {
-            processPose(result, now);
-            lastInferMs = now;
+            // Use the time the result ARRIVED, not the time inference started.
+            var arrived = performance.now();
+            processPose(result, arrived);
+            lastInferMs = arrived;
+            poseInfoEl.textContent = 'Pose: ' + (pose.device || 'ready') +
+              ' · infer ' + Math.round(arrived - now) + ' ms';
           }
         })
         .catch(function (error) { console.error(error); })

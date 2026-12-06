@@ -64,6 +64,15 @@ LRESULT CALLBACK CountDownWndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM
 
     case WM_TIMER:
         if (wParam == kCountDownTimerId && g_countdownSeconds > 0) {
+            if (g_settings.chromeFreeze && !g_heldChromeProcesses.empty()) {
+                // Temporary fix: release any held Chrome processes.
+                UnfreezeHeldChromeProcesses();
+                MessageBoxW(
+                    hwnd,
+                    L"Chrome freeze feature bug, still freeze when task done and countdown active, fix it",
+                    L"Chrome Freeze Bug",
+                    MB_OK | MB_ICONERROR | MB_SETFOREGROUND);
+            }
             --g_countdownSeconds;
             if (g_countdownSeconds == 0) {
                 // Countdown finished: switch back to MainWindow.

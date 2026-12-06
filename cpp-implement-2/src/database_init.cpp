@@ -49,49 +49,51 @@ void InitializeDatabase() {
     EnsureColumn("japanese_word", "part_of_speech", "TEXT NOT NULL DEFAULT 'noun'");
     EnsureColumn("japanese_word", "svg_icon", "TEXT NOT NULL DEFAULT ''");
 
-    auto runSeed = [](const char* sql) {
-        char* error = nullptr;
-        const int result = sqlite3_exec(g_db, sql, nullptr, nullptr, &error);
-        if (error != nullptr) {
-            sqlite3_free(error);
-        }
-        (void)result;
-    };
+    if (IsTestDataMode()) {
+        auto runSeed = [](const char* sql) {
+            char* error = nullptr;
+            const int result = sqlite3_exec(g_db, sql, nullptr, nullptr, &error);
+            if (error != nullptr) {
+                sqlite3_free(error);
+            }
+            (void)result;
+        };
 
-    char* sql = sqlite3_mprintf(
-        "INSERT INTO english_word "
-        "(id, word, meaning_vi, examples, examples_vi, part_of_speech, svg_icon) VALUES "
-        "(0, 'apple', 'quả táo', "
-        "'[\"he has an apple\",\"apple is a popular company\",\"an apple a day keep the doctor away\"]', "
-        "'[\"anh ấy có một quả táo\",\"Apple là một công ty nổi tiếng\","
-        "\"một quả táo mỗi ngày giúp không cần gặp bác sĩ\"]', 'noun', %Q) "
-        "ON CONFLICT(id) DO UPDATE SET word=excluded.word, meaning_vi=excluded.meaning_vi, "
-        "examples=excluded.examples, examples_vi=excluded.examples_vi, "
-        "part_of_speech=excluded.part_of_speech, svg_icon=excluded.svg_icon", kAppleIcon);
-    runSeed(sql);
-    sqlite3_free(sql);
+        char* sql = sqlite3_mprintf(
+            "INSERT INTO english_word "
+            "(id, word, meaning_vi, examples, examples_vi, part_of_speech, svg_icon) VALUES "
+            "(0, 'apple', 'quả táo', "
+            "'[\"he has an apple\",\"apple is a popular company\",\"an apple a day keep the doctor away\"]', "
+            "'[\"anh ấy có một quả táo\",\"Apple là một công ty nổi tiếng\","
+            "\"một quả táo mỗi ngày giúp không cần gặp bác sĩ\"]', 'noun', %Q) "
+            "ON CONFLICT(id) DO UPDATE SET word=excluded.word, meaning_vi=excluded.meaning_vi, "
+            "examples=excluded.examples, examples_vi=excluded.examples_vi, "
+            "part_of_speech=excluded.part_of_speech, svg_icon=excluded.svg_icon", kAppleIcon);
+        runSeed(sql);
+        sqlite3_free(sql);
 
-    runSeed("INSERT OR IGNORE INTO mcq (id, question, answers, correct_answer_idx, explanation) "
-            "VALUES (0, '1+1=?', '[\"1\",\"2\",\"3\",\"4\"]', 1, '1+1=2')");
+        runSeed("INSERT OR IGNORE INTO mcq (id, question, answers, correct_answer_idx, explanation) "
+                "VALUES (0, '1+1=?', '[\"1\",\"2\",\"3\",\"4\"]', 1, '1+1=2')");
 
-    sql = sqlite3_mprintf(
-        "INSERT INTO japanese_word "
-        "(id, kanji, hiragana, katakana, romaji, meaning_en, examples, examples_en, "
-        "examples_vi, part_of_speech, svg_icon) "
-        "VALUES (0, '桜', 'さくら', 'サクラ', 'sakura', 'cherry blossom', "
-        "'[\"桜が咲きました。\",\"春に桜を見ます。\"]', "
-        "'[\"The cherry blossoms bloomed.\",\"I see cherry blossoms in spring.\"]', "
-        "'[\"Hoa anh đào đã nở.\",\"Tôi nhìn hoa anh đào vào mùa xuân.\"]', 'noun', %Q) "
-        "ON CONFLICT(id) DO UPDATE SET kanji=excluded.kanji, hiragana=excluded.hiragana, "
-        "katakana=excluded.katakana, romaji=excluded.romaji, meaning_en=excluded.meaning_en, "
-        "examples=excluded.examples, examples_en=excluded.examples_en, "
-        "examples_vi=excluded.examples_vi, part_of_speech=excluded.part_of_speech, "
-        "svg_icon=excluded.svg_icon", kCherryBlossomIcon);
-    runSeed(sql);
-    sqlite3_free(sql);
+        sql = sqlite3_mprintf(
+            "INSERT INTO japanese_word "
+            "(id, kanji, hiragana, katakana, romaji, meaning_en, examples, examples_en, "
+            "examples_vi, part_of_speech, svg_icon) "
+            "VALUES (0, '桜', 'さくら', 'サクラ', 'sakura', 'cherry blossom', "
+            "'[\"桜が咲きました。\",\"春に桜を見ます。\"]', "
+            "'[\"The cherry blossoms bloomed.\",\"I see cherry blossoms in spring.\"]', "
+            "'[\"Hoa anh đào đã nở.\",\"Tôi nhìn hoa anh đào vào mùa xuân.\"]', 'noun', %Q) "
+            "ON CONFLICT(id) DO UPDATE SET kanji=excluded.kanji, hiragana=excluded.hiragana, "
+            "katakana=excluded.katakana, romaji=excluded.romaji, meaning_en=excluded.meaning_en, "
+            "examples=excluded.examples, examples_en=excluded.examples_en, "
+            "examples_vi=excluded.examples_vi, part_of_speech=excluded.part_of_speech, "
+            "svg_icon=excluded.svg_icon", kCherryBlossomIcon);
+        runSeed(sql);
+        sqlite3_free(sql);
 
-    SeedJapaneseDrawUnitData();
-    SeedTestData();
+        SeedJapaneseDrawUnitData();
+        SeedTestData();
+    }
 }
 
 }  // namespace pomodorolockcpp
